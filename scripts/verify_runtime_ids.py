@@ -18,7 +18,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE = Path(os.environ.get("FIFIX_BUNDLE", "/home/user/inspect/assets/index.android.bundle"))
+# The pristine 355.10 bundle is not in the repo (it is Discord's), so the checked-in index is what CI checks against;
+# FIFIX_BUNDLE points at a real bundle when the index has to be rebuilt.
+BUNDLE = Path(os.environ.get("FIFIX_BUNDLE", Path.home() / "inspect/assets/index.android.bundle"))
 CACHE = ROOT / "work" / "bundle_exports.pkl"
 RUNTIME = ROOT / "patches/src/main/resources/fifix/bootstrap.js"
 
@@ -26,6 +28,11 @@ RUNTIME = ROOT / "patches/src/main/resources/fifix/bootstrap.js"
 def index():
     if CACHE.exists():
         return pickle.loads(CACHE.read_bytes())
+    if not BUNDLE.is_file():
+        # CI builds from a clean checkout, so there is no Discord bundle to ask. The checked-in index is the same
+        # table for the version this repo targets; the full file is only needed to regenerate it.
+        raise SystemExit(f"verify-runtime-ids: no bundle at {BUNDLE} and no cached module index "
+                         f"({CACHE.relative_to(ROOT)}); set FIFIX_BUNDLE to a Discord 355.10 bundle to rebuild the index")
     sys.path.insert(0, str(ROOT / "scripts/hbc"))
     import hbc
     bundle = hbc.Bundle(str(BUNDLE))
