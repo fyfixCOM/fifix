@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+import urllib.error
 import urllib.request
 import zipfile
 import tarfile
@@ -81,10 +82,21 @@ def tools():
             print(f"Downloading {name}", flush=True)
             temporary = path.with_suffix(".download")
             try:
-                # registries answer 500 to urllib's default user agent; say who we are.
+                # registries answer 500 to urllib's default user agent; say who we are. Maven Central also
+                # answers 429 when two runs start together (a branch push and its tag, which is one workflow
+                # each), so a busy registry is waited out instead of failing the release on it.
                 request = urllib.request.Request(url, headers={"User-Agent": f"fifix-build/{VERSION}"})
-                with urllib.request.urlopen(request, timeout=120) as response, temporary.open("wb") as out:
-                    shutil.copyfileobj(response, out)
+                for attempt in range(1, 6):
+                    try:
+                        with urllib.request.urlopen(request, timeout=120) as response, temporary.open("wb") as out:
+                            shutil.copyfileobj(response, out)
+                        break
+                    except urllib.error.HTTPError as error:
+                        if error.code not in (429, 500, 502, 503, 504) or attempt == 5:
+                            raise
+                        wait = 15 * attempt
+                        print(f"  {name}: {error.code} from the registry, retrying in {wait}s ({attempt}/5)", flush=True)
+                        time.sleep(wait)
                 if digest(temporary) != sha:
                     raise SystemExit(f"Checksum mismatch for downloaded {name}")
                 temporary.replace(path)
