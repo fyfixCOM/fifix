@@ -2,6 +2,7 @@ package app.fifix.chat
 
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.content.res.Resources
 import android.graphics.Path
 import android.view.View
 
@@ -27,12 +28,32 @@ object BulkDeleteDrawer {
     @Volatile private var cachedDensity = 0f
     @Volatile private var cachedGutterPx = 0
 
+    /**
+     * Width of Discord's message gutter, times [mult].
+     *
+     * R.dimen.message_gutter_width is compiled into this patch as a fixed id, and a resource id only resolves inside
+     * the package that shipped it: Discord renumbers resources between builds, so the same number ends up belonging to
+     * something else or to nothing at all. Reading it threw Resources$NotFoundException inside RecyclerView.onDraw,
+     * which is a fatal main-thread crash (0.1.0, Redmi 13C / Android 15: Resource ID #0x7f0703b1). The id is only a
+     * shortcut, so a failed lookup now falls back to Discord's own 2dp gutter instead of killing the app, and the result
+     * is cached so a stale id throws once rather than once per row per frame.
+     */
     @JvmStatic
     fun gutterWidthPx(view: View, dimenId: Int, mult: Int): Int {
         val density = view.resources.displayMetrics.density
         var base = cachedGutterPx
         if (base <= 0 || cachedDensity != density) {
-            base = view.resources.getDimensionPixelSize(dimenId)
+            base = try {
+                view.resources.getDimensionPixelSize(dimenId)
+            } catch (_: Resources.NotFoundException) {
+                0
+            }
+            // Plain arithmetic on purpose: an extension may not call a Kotlin stdlib helper, because Discord's
+            // minified stdlib is all that ships with the app (Compat_relocate fails the build otherwise).
+            if (base <= 0) {
+                val fallback = (2f * density).toInt()
+                base = if (fallback < 1) 1 else fallback
+            }
             cachedDensity = density
             cachedGutterPx = base
         }

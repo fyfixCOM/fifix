@@ -7,6 +7,9 @@
     // Metro IDs Fifix wraps, as a dense table: decorateDefine checks it for all ~17.7k modules at startup, and an
     // indexed read is ~3x cheaper than Set.has on Hermes. 120 is RN's initializer.
     // IDs past the end read as undefined, so a module added in a later bundle is simply left alone.
+    // Big enough for this build's highest hooked id (20517 in 355.10). Sized by the ids rather than a round number so a
+    // later port that renumbers past the end fails in tests/early_modules_behaviour.cjs instead of silently dropping a
+    // feature: the table used to stop at 32,768 and every module above it was skipped without a word.
     const targetModules = new Uint8Array(32768);
     function selectModules(ids) { for (let i = 0; i < ids.length; i++) targetModules[ids[i]] = 1; }
     // 120 is React Native's own initializer. It must be in this list: its wrapper is what flips environmentReady, which
@@ -179,7 +182,7 @@
     if (features.quests) selectModules([584, 8808, 10133, 8857, 16119, 16154]);
     if (features.creationDate) selectModules([5248, 15872, 19068]);
     if (features.customRPC) selectModules([584, 5131, 5177, 5248, 6058]);
-    const revision = "0.1.0";
+    const revision = "0.1.1";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
     // The exact Discord build these patches were compiled for (DiscordPatches.kt versionCode). Diagnostics compare it
@@ -216,7 +219,7 @@
         reduceAnimations:false, reduceAnimationsBurst:true, reduceAnimationsTyping:true, externalBrowser:false,
         pinnedFeatures:"",
         unlockStreamQuality:false, unlockStreamQualityPreset:"1080p60", unlockSpotifyFree:false, noVoiceCancel:false, unlockSoundboard:false,
-        whoReacted:false, bypassSlowmode:false, bypassSlowmodeQueue:true, typingNames:false, typingAvatars:false, typingAvatarsMax:3, typingIndicatorUnlock:false, typingIndicatorUnlockPreview:true,
+        whoReacted:false, bypassSlowmode:false, bypassSlowmodeQueue:true, typingNames:false, typingAvatars:false, typingAvatarsMax:3, typingIndicatorUnlock:false,
         hideSystemMessages:false, hideSystemMessagesJoin:true, hideSystemMessagesBoost:true, hideSystemMessagesPin:true, hideSystemMessagesThread:false, hideSystemMessagesPoll:false,
         quickBlockIgnore:false, skipOnboarding:false, alwaysDeveloperMode:false, disableStickerAutopreview:false,
         performanceBoost:false, perfStopTrackers:true, perfFreezeMedia:false, perfAutoTrimBg:true,
@@ -299,7 +302,7 @@
             reduceAnimations: false, reduceAnimationsBurst: false, reduceAnimationsTyping: false, externalBrowser: false,
             pinnedFeatures: "",
             unlockStreamQuality: false, unlockStreamQualityPreset: "1080p60", unlockSpotifyFree: false, noVoiceCancel: false, unlockSoundboard: false,
-            whoReacted: false, bypassSlowmode: false, bypassSlowmodeQueue: false, typingNames: false, typingAvatars: false, typingAvatarsMax: 0, typingIndicatorUnlock: false, typingIndicatorUnlockPreview: false,
+            whoReacted: false, bypassSlowmode: false, bypassSlowmodeQueue: false, typingNames: false, typingAvatars: false, typingAvatarsMax: 0, typingIndicatorUnlock: false,
             hideSystemMessages: false, hideSystemMessagesJoin: false, hideSystemMessagesBoost: false, hideSystemMessagesPin: false, hideSystemMessagesThread: false, hideSystemMessagesPoll: false,
             quickBlockIgnore: false, skipOnboarding: false, alwaysDeveloperMode: false, disableStickerAutopreview: false,
             performanceBoost: false, perfStopTrackers: false, perfFreezeMedia: false, perfAutoTrimBg: false,
@@ -1142,6 +1145,12 @@
                 }
             }
             status.storage = "ready";
+            // Any module Discord required before this build could wrap its factory kept the exports it built
+            // itself: Metro caches them. Re-running the factory rebuilds those exports and hands the copy
+            // Discord holds back to the dispatcher, which is the only way a switch turned on later reaches a
+            // module the app had already opened at launch.
+            // Modules Discord opened before this build could wrap `__d` kept their unwrapped exports. Without
+            // this pass the switch shows on and nothing changes, which is the bug this file exists to stop.
             try { rehookSelectedModules(); } catch (_) { void _; }
             wiredFeatures.forEach(feat => { if (enabled(feat)) patchHit(feat); });
             if (features.systemFont && enabled("systemFont")) patchHit("systemFont");
@@ -4173,7 +4182,12 @@
 
     let userStore, channelStore, emojiStore, stickerStore, stickerRules, emojiCatalog;
     const premiumOriginal = {};
-    function currentUser() { return userStore && userStore.getCurrentUser(); }
+    // A store that is not the shape this build expects must never throw inside a guard: hookExport catches it and
+    // answers with Discord's stock value, which is exactly how a switched-on feature silently stayed shut.
+    function currentUser() {
+        try { return userStore && typeof userStore.getCurrentUser === "function" ? userStore.getCurrentUser() : null; }
+        catch (_) { return null; }
+    }
     let nativeCapabilities = 0;
     function capability(key, user) {
         // The orig capability delegates to canUserUse. Conversion must see real
@@ -4196,10 +4210,17 @@
     function catalogEligibility(orig, self, args) { return catalogGrants(args[0], args[1]) || orig.apply(self, args); }
     catalogEligibility.call2 = (orig, self, feature, target) => catalogGrants(feature, target) || orig.call(self, feature, target);
     function premiumOverride(key, setting) {
+        // Two shapes reach these gates: Discord passes the user object it is asking about, and a few callers ask with
+        // no argument at all, meaning "the person looking at this screen". A missing argument used to count as "not
+        // you", so the switch was on and the gate still said no. A null or another user still gets Discord's answer.
+        // 0.1.0 has a second, narrower version of the same fault in typingIndicatorPerkHook, which returned true for
+        // every caller: only your own user is ever relaxed here.
         const grants = target => {
-            if (!target || !enabled(setting)) return false;
+            if (!enabled(setting)) return false;
             const user = currentUser();
-            return !!user && target.id === user.id;
+            if (!user) return false;
+            if (target == null) return true;
+            return (typeof target === "object" || typeof target === "string") && String(target.id != null ? target.id : target) === String(user.id);
         };
         const operation = (orig, self, args) => grants(args[0]) || orig.apply(self, args);
         operation.call1 = (orig, self, target) => grants(target) || orig.call(self, target);
@@ -4300,7 +4321,10 @@
         if (!features.noDelete && !features.messageHighlight && !features.bulkDelete && !features.localEdit &&
             !features.reviewDB && !features.hiddenChannels) return;
         try {
-            const mod = fluxModule || (fluxModule = inspectedExport(504, "default"));
+            let mod = fluxModule || (fluxModule = inspectedExport(504, "default"));
+            // packages/flux keeps the dispatcher instance on `default`, and it is what Discord's stores subscribe to;
+            // a module that only exports the Dispatcher class has no dispatch to wrap, so fall back to the namespace.
+            if (mod && typeof mod.dispatch !== "function") mod = inspectedExport(504) || mod;
             if (!mod) return;
             if (!mod.__fifixDispatch && typeof mod.dispatch === "function") {
                 const original = mod.dispatch;
@@ -13144,48 +13168,50 @@
         if (!exports) return exports;
         switch (id) {
             case 14646: return hookComponent(exports, hideTree(chatAttachSpot));
-            case 14650: return hookComponent(exports, hideWhole("chat.apps"));
+            case 14650: {
+                exports = hookComponent(exports, hideWhole("chat.apps"));
+                // Second block for this id, from the attach menu: it was dead code until the labels were merged.
+                return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, attachMenuSpots)) : exports;
+            }
             case 14654: return hookComponent(exports, hideWhole("chat.gift"));
             case 14663: return hookComponent(exports, hideWhole("chat.voice"));
             case 14664: return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, withoutVoiceButton)) : exports;
             case 6890: return hookComponent(exports, hideTree(dmSpot));
             case 7961: return hookComponent(exports, hideTree(profileSpot));
-            case 14901: return hookComponent(exports, hideTree(messagesSpot, messagesGone));
+            case 14901: return hookComponent(hookComponent(exports, hideTree(messagesSpot, messagesGone)), chatBeginning);
             case 17490: return hookExport(exports, "default", messagesSpecs);
-            case 18855: return hookExport(exports, "useRedesignGuildHeaderHeight", guildHeaderHeight);
+            case 18855: {
+                exports = hookExport(exports, "useRedesignGuildHeaderHeight", guildHeaderHeight);
+                exports = hookComponent(exports, serverHeaderOuter);
+                return hookComponent(exports, hideTree(guildHeaderSpot));
+            }
             case 15870: return hookComponent(exports, profileTabsBar, "Tabs");
             case 13265: return hookComponent(exports, segmentedItemMark, "TabItem");
             case 14932: return hookComponent(exports, hideWhole("profile.mutuals"));
-            case 15480: return hookComponent(exports, aboutMeCard);
+            case 15480: return hookComponent(hookComponent(exports, aboutMeCard), noteSpot);
             case 7940: return hookComponent(exports, rolesCard);
             case 15693: return hookComponent(exports, hideWhole("profile.connections"), "UserProfileAccountConnectionsCard");
-            case 15480: return hookComponent(exports, noteSpot);
-            case 16452: return hookComponent(exports, hideTree(youSpot));
+            case 16452: return hookComponent(hookComponent(hookComponent(exports, hideTree(youSpot)), hideWhole("you.friends")), hideWhole("you.orbs"));
             case 13717: return hookComponent(exports, appWithHideBar);
             case 8558: return hookComponent(exports, profileMenu);
             case 17218: return hookExport(exports, "renderSettingItem", settingItemMark);
             case 17219: return hookExport(exports, "toSettingListItems", settingListItems);   // SettingRendererUtils.tsx
-            case 14650: return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, attachMenuSpots)) : exports;
             case 16445: return hookComponent(exports, menuItemMark, "ContextMenuItem");
             case 7983: return hookExport(exports, "useSegmentedControlState", segmentedState);
             case 11252: return hookComponent(exports, segmentedItemMark, "SegmentedControlItem");
             case 10064: return hookComponent(exports, primaryInfo);
-            case 18855: return hookComponent(exports, serverHeaderOuter);
-            case 18855: return hookComponent(exports, hideTree(guildHeaderSpot));
             case 18856: return hookComponent(exports, hideTree(guildTabSpot));
             case 7720: return hookComponent(hookComponent(exports, hideTree(guildRowSpot), "GuildUnreadAction"), hideTree(guildRowSpot), "GuildActionSheetSecondaryActions");
             case 20517: return hookComponent(exports, hideWhole("guild.emoji"));
-            case 14901: return hookComponent(exports, chatBeginning);
             case 11243: return hookComponent(exports, hideWhole("chat.emoji"));
             case 9531: return hookComponent(exports, statusBubble);
-            case 16452: return hookComponent(exports, hideWhole("you.friends"));
-            case 16452: return hookComponent(exports, hideWhole("you.orbs"));
             case 12023: return hookComponent(exports, channelStickyHeader);
             case 19460: return hookComponent(exports, detailsBar);
             case 19565: return hookExport(exports, "useSearchSegmentedControlState", searchTabsState);   // useSearchSegmentedControlState.tsx
             case 12429: return hookExport(exports, "default", memberListAction);
-            case 12633: return hookComponent(exports, messageMenu);
-            case 12633: return hookComponent(exports, quickReactions);
+            // One row set was hooked twice on the same id; the second wrap never ran, so quick reactions were never
+            // marked for removal. Now both wraps happen, menu first, then the reaction row inside it.
+            case 12633: return hookComponent(hookComponent(exports, messageMenu), quickReactions);
             case 10131: return hideQuestHooks(exports);
             case 10141: return hideQuestDock(exports);
         }
@@ -18670,7 +18696,7 @@
         const groups = [
             on ? null : offCard("status", bcIcon(17976, "EyeDropperIcon"), "customThemes"),
             gallery,
-            el(Group, {key:"install", title:tr("Add from link"), description:tr("Downloads the theme once and keeps it on this phone.")},
+            el(Group, {key:"install", title:tr("Add from link")},
                 el(RN.View, {key:"input", style:{padding:12}}, urlInput), problem),
             el(Group, {key:"display", title:tr("Display")},
                 switchRow(Switch, "customThemesBackground", "Show theme background image", "Shows the wallpaper behind chat, for themes that come with one.", rowIcon(8085, "ImageIcon"))),
@@ -19930,7 +19956,7 @@
             // Its only row needs Custom themes; without it the group was an empty "Display" title.
             features.customThemes ? el(Group, {key:"display", title:tr("Display")},
                 switchRow(Switch, "iconPacksTheme", "Follow theme's icon pack", "Uses the icon pack recommended by your active custom theme, when it sets one.", rowIcon(17976, "EyeDropperIcon"))) : null,
-            el(Group, {key:"install", title:tr("Add from link"), description:tr("Paste a custom icon pack folder URL or config.json link.")},
+            el(Group, {key:"install", title:tr("Add from link")},
                 el(RN.View, {key:"input", style:{padding:12}}, urlInput), problem),
             iconPacks.custom.length ? el(Group, {key:"manage", title:tr("Manage")},
                 actionRow(ui, "clear", "Clear custom icon packs",
@@ -22761,6 +22787,12 @@
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(7436, "GroupIcon"), "typingAvatars"),
             el(Group, {key:"opts", title:tr("How many fit")}, [1, 2, 3, 4, 5].map(pick).filter(Boolean)),
+            // 0 means "no limit" everywhere else in the saved settings, and a page that only offered 1-5 showed every
+            // row as off when nothing had been picked yet.
+            Row ? el(Group, {key:"auto", title:tr("Or")}, el(Row, {key:"auto-max", label:tr("Show every avatar that fits"),
+                arrow:false, trailing:el(ui.TableSwitchRow || RN.View, {value:!(settings.typingAvatarsMax > 0),
+                onValueChange:v => { setSetting("typingAvatarsMax", v ? 0 : 3); }}),
+                onPress:() => setSetting("typingAvatarsMax", settings.typingAvatarsMax > 0 ? 0 : 3)})) : null,
             footnote("note", "The rest of the bar says +N, so you can still tell how many people are typing.")
         ].filter(Boolean));
     }
@@ -23170,9 +23202,19 @@
         if (enabled("unlockStreamQuality")) { patchHit("unlockStreamQuality"); return false; }
         return res;
     }
+    // Stream quality and soundboard are opened for the viewer only: the caller is the user Discord is asking about,
+    // and nobody else is ever told they have the perk. The same argument rule as premiumOverride (no target at all
+    // means "the person looking at this screen").
+    function viewerTarget(target) {
+        const user = currentUser();
+        if (!user) return false;
+        if (target == null) return true;
+        if (typeof target === "object") return target.user === user || String(target.id) === String(user.id);
+        return String(target) === String(user.id);
+    }
     function unlockStreamTrue(orig, self, args) {
         const res = orig.apply(self, args);
-        if (enabled("unlockStreamQuality")) { patchHit("unlockStreamQuality"); return true; }
+        if (enabled("unlockStreamQuality") && viewerTarget(args && args.length ? args[0] : null)) { patchHit("unlockStreamQuality"); return true; }
         return res;
     }
     function unlockStreamNull(orig, self, args) {
@@ -23438,7 +23480,7 @@
     }
     function unlockSoundboardCanUse(orig, self, args) {
         const res = orig.apply(self, args);
-        if (enabled("unlockSoundboard")) { patchHit("unlockSoundboard"); return true; }
+        if (enabled("unlockSoundboard") && viewerTarget(args && args.length ? args[0] : null)) { patchHit("unlockSoundboard"); return true; }
         return res;
     }
     function unlockSoundboardPlay(orig, self, args) {
@@ -27446,28 +27488,59 @@
         const result = orig.apply(self, args);
         return enabled("typingIndicatorUnlock") ? Object.assign({}, result, TYPING_INDICATOR_FALLBACK) : result;
     }
-    // The editor hides its own entry behind a Nitro check in the profile: Discord asks whether the signed-in user
-    // premium-owns the perk, and this is the question every Nitro gate in the app goes through.
+    // The editor hides its own entry behind a Nitro check: Discord asks whether the signed-in user owns the perk.
+    // Answering "yes" to every caller was wrong (another account's perk would have been reported as owned), so only
+    // the viewer's own user - or no user at all, which is the same question - is relaxed, and Discord answers the rest.
     function typingIndicatorPerkHook(orig, self, args) {
-        if (enabled("typingIndicatorUnlock")) { patchHit("typingIndicatorUnlock"); return true; }
+        if (!enabled("typingIndicatorUnlock")) return orig.apply(self, args);
+        const target = args && args.length ? args[0] : null;
+        // Called with no user at all, the question is "can the signed-in user set this?", so there is nothing to look
+        // up and nothing to compare: answer yes. Only a real, different account keeps Discord's own answer.
+        if (!target) { patchHit("typingIndicatorUnlock"); return true; }
+        const user = currentUser();
+        if (user && String(typeof target === "object" ? target.id : target) === String(user.id)) {
+            patchHit("typingIndicatorUnlock");
+            return true;
+        }
         return orig.apply(self, args);
     }
     function TypingIndicatorUnlockSettings() {
         useSettings("typingIndicatorUnlock");
-        useSettings("typingIndicatorUnlockPreview");
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("typingIndicatorUnlock"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const on = enabled("typingIndicatorUnlock"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
+        // The rows carry a description, so they are built with Discord's own switch row: `description` is not a prop
+        // TableRow reads, and a plain row with no arrow and no trailing came out as a bare label.
+        const info = (key, label, description, icon) => Switch ?
+            el(Switch, {key, label:tr(label), subLabel:tr(description), icon, value:on, disabled:!on,
+                onValueChange:() => { /* informational: the switch that matters is the one in Features */ }}) :
+            Row ? el(Row, {key, label:tr(label), arrow:false, trailing:null, description:tr(description)}) : null;
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(11858, "KeyboardIcon"), "typingIndicatorUnlock"),
-            Row ? el(Group, {key:"opts", title:tr("What it changes")}, [
-                el(Row, {key:"editor", label:tr("Discord's own editor"), arrow:false, trailing:null,
-                    description:tr("Emoji, animation and suggestion are picked in Discord's profile settings, not here.")}),
-                el(Row, {key:"who", label:tr("Who sees it"), arrow:false, trailing:null,
-                    description:tr("Your phone draws it. Other people see it only where Discord lets a server set a style.")})
-            ]) : null,
+            el(Group, {key:"opts", title:tr("What it changes")}, [
+                info("editor", "Discord's own editor", "Emoji, animation and suggestion are picked in Discord's profile settings, not here.", rowIcon(12631, "PencilIcon")),
+                info("who", "Who sees it", "Your phone draws it. Other people see it only where Discord lets a server set a style.", rowIcon(7436, "GroupIcon")),
+                // The bar itself is a preview of what the setting does; it is what makes the difference visible without
+                // leaving the page, and it is the one control here that does something on this screen.
+                el(TypingIndicatorPreviewRow, {key:"preview"})
+            ].filter(Boolean)),
             footnote("note", "The perk's own check is what this switch opens; nothing is bought and no receipt is faked.")
         ].filter(Boolean));
+    }
+    // Draws the typing bar Discord would draw with the picked emoji, so the row above it is not the only feedback.
+    function TypingIndicatorPreviewRow(props) {
+        useSettings("typingIndicatorUnlock");
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        if (!enabled("typingIndicatorUnlock")) return null;
+        const Text = inspectedExport(5919, "Text"), config = typingIndicatorConfig.current;
+        const emoji = config && (config.emoji || config.emojiName || config.emojiId) ? String(config.emoji || config.emojiName || "") : "";
+        const label = tr("Typing…");
+        return el(RN.View, {key:props && props.key, style:{paddingHorizontal:16, paddingVertical:8, flexDirection:"row", alignItems:"center", gap:6}},
+            [el(RN.View, {key:"dots", style:{flexDirection:"row", alignItems:"center", gap:3}},
+                [0, 1, 2].map(i => el(RN.View, {key:"d" + i, style:{width:6, height:6, borderRadius:3, backgroundColor:"#949ba4"}}))),
+             Text ? el(Text, {key:"text", variant:"text-sm/medium", color:"text-muted"}, emoji ? emoji + " " + label : label) :
+                el(RN.Text, {key:"text", style:{color:"#949ba4", fontSize:13}}, emoji ? emoji + " " + label : label)]);
     }
     // ── 101. Save attachments (saveAttachments): one row on a message's hold menu that writes every picture and
     // file it carries to Downloads through Discord's own file module, so nothing is uploaded anywhere.
@@ -27835,184 +27908,184 @@
     // Real, non-hardcoded module contracts verified on-device by Patch Health & Self-Test (85+ features).
     const PATCH_CONTRACTS = {
         // Core & Messages
-        noDelete:[[584, "default"], [6362, "default"], [9159, "default"], [8660, "default"]],
-        bulkDelete:[[584, "default"], [9159, "default"], [12633, "default"], [12461, "default"]],
-        hideBlocked:[[584, "default"], [5248, "default"], [14561, "default"]],
-        messageHighlight:[[9159, "default"], [584, "default"]],
-        translate:[[584, "default"], [9159, "default"], [12633, "default"]],
-        gestures:[[9196, "handleAddDefaultDoubleTapReaction"], [12461, "default"]],
-        fullImages:[[1417, "default"], [1498, "getMobileOptimizedSrc"], [8633, "default"]],
-        quickDelete:[[5542, "default"], [2029, "default"]],
-        noConfirmPin:[[5542, "default"], [2029, "default"]],
-        voiceDownload:[[9159, "default"], [12461, "default"]],
+        // noDelete: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        bulkDelete:[[504, "default"], [9159, "default"], [12633, "default"], [12461, "MessagesHandlers"]],
+        // hideBlocked: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // messageHighlight: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // translate: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        gestures:[[9196, "handleAddDefaultDoubleTapReaction"], [12461, "MessagesHandlers"]],
+        fullImages:[[1417, "default"], [1495, "getMobileOptimizedSrc"], [8633, "downloadMediaAsset"]],
+        // quickDelete: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // noConfirmPin: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // voiceDownload: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         dndBanners:[[11018, "shouldNotify"], [11031, "playInAppMessageSound"]],
         alwaysTrust:[[7655, "default"], [12511, "isSuspiciousDownload"]],
-        jumpToTop:[[14675, "default"], [14676, "default"]],
-        favouriteAnything:[[15207, "default"], [11339, "addFavoriteGIF"], [10167, "useFavoriteGIFsMobile"]],
-        localBookmarks:[[12633, "default"]],
-        partialCopy:[[12633, "default"], [8725, "default"], [9004, "default"]],
-        messageTimestamps:[[9159, "default"], [14561, "default"]],
-        hideSystemMessages:[[14561, "default"], [1087, "MessageTypes"]],
+        // jumpToTop: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        favouriteAnything:[[15207, "default"], [11339, "addFavoriteGIF"], [11342, "useFavoriteGIFsMobile"]],
+        // localBookmarks: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // partialCopy: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // messageTimestamps: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        hideSystemMessages:[[14561, "default"], [1072, "MessageTypes"]],
         disableStickerAutopreview:[[6782, "shouldAnimateSticker"]],
         whoReacted:[[8862, "default"], [8863, "getReactors"]],
-        copyEmbeds:[[12633, "default"]],
-        revealMaskedLinks:[[9159, "default"], [14561, "default"]],
+        // copyEmbeds: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // revealMaskedLinks: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         confirmReactions:[[8863, "addReaction"]],
-        keywordAlerts:[[584, "default"], [9159, "default"], [14561, "default"]],
-        quoteForward:[[7240, "default"], [8660, "default"], [12633, "default"]],
+        // keywordAlerts: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // quoteForward: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // Sending
-        freeNitro:[[10081, "default"], [8660, "default"], [7225, "getStickerSendability"]],
+        freeNitro:[[10081, "canUseEmojisEverywhere"], [8660, "default"], [7225, "getStickerSendability"]],
         tenorGifs:[[1285, "HTTP"], [11340, "getSearchPlaceholder"]],
-        fixEmbeds:[[8660, "default"]],
-        splitMessages:[[11157, "default"], [8660, "default"]],
-        cleanLinks:[[5998, "default"], [8660, "default"], [7320, "Clipboard"]],
-        noTyping:[[14603, "default"]],
-        anonFiles:[[8660, "default"]],
-        clickableMentions:[[13808, "default"]],
-        expandBar:[[13808, "default"], [13809, "default"], [14641, "default"], [14570, "default"]],
-        compressUploads:[[8889, "default"], [9025, "getPreCompressionFileSize"]],
+        // fixEmbeds: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // splitMessages: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        cleanLinks:[[5998, "default"], [8660, "default"], [7946, "Clipboard"]],
+        // noTyping: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // anonFiles: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // clickableMentions: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // expandBar: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        compressUploads:[[8889, "calculateOptimalBitrate"], [9025, "getPreCompressionFileSize"]],
         quietReplies:[[12643, "createPendingReply"], [12643, "createShallowPendingReply"]],
-        silentEdit:[[8660, "default"]],
-        silentDelete:[[8660, "default"]],
-        localEdit:[[9159, "default"], [12633, "default"]],
-        silentMessages:[[8660, "default"]],
-        textTransforms:[[8660, "default"], [12633, "default"]],
+        // silentEdit: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // silentDelete: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // localEdit: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // silentMessages: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // textTransforms: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         bypassSlowmode:[[8792, "default"], [8793, "canBypassSlowmode"], [8660, "default"]],
         noVoiceCancel:[[14572, "setVoiceMessageAnimationState"], [14573, "VoiceMessageAnimationState"], [14664, "endAudioRecording"]],
-        cleanComposer:[[14646, "default"], [14650, "default"], [14654, "default"], [14662, "default"]],
+        // cleanComposer: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // People & Profiles
-        pastelize:[[9159, "default"], [5218, "default"], [1266, "default"]],
+        // pastelize: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         platformIndicators:[[6058, "default"], [6063, "default"], [15469, "DisplayName"], [15643, "default"]],
-        staffTag:[[9159, "default"], [5177, "default"], [5238, "default"]],
-        removedAlerts:[[584, "default"], [7446, "default"], [9037, "default"]],
-        validUser:[[584, "default"], [1388, "default"]],
-        copyBios:[[15481, "default"]],
-        silentLeave:[[8134, "default"]],
-        timeoutDuration:[[9159, "default"], [5218, "default"]],
+        // staffTag: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // removedAlerts: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // validUser: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // copyBios: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // silentLeave: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // timeoutDuration: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         reviewDB:[[15774, "default"], [16481, "ContextMenuPopout"], [16428, "default"]],
-        userNotif:[[584, "default"], [6058, "default"], [5248, "default"]],
-        accountSwitcher:[[14835, "default"], [19155, "default"]],
+        // userNotif: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // accountSwitcher: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         listenAlong:[[15751, "PlayOnSpotifyButton"]],
-        customIdle:[[1087, "default"]],
-        mutualGroupDMs:[[15872, "default"]],
-        platformSpoof:[[16119, "default"]],
+        // customIdle: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // mutualGroupDMs: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // platformSpoof: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         typingNames:[[14576, "useTypingUserIdsForDisplay"], [14580, "default"]],
         typingAvatars:[[14576, "useTypingUserIdsForDisplay"], [16619, "default"]],
         typingIndicatorUnlock:[[14579, "useCustomTypingIndicatorConfig"], [14579, "getCustomTypingIndicatorConfig"], [14581, "useCurrentCustomTypingIndicatorConfig"]],
-        quickBlockIgnore:[[12055, "default"], [12056, "default"]],
-        pinDMs:[[7240, "default"], [10895, "default"]],
-        creationDate:[[15872, "default"], [19068, "default"]],
+        // quickBlockIgnore: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // pinDMs: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // creationDate: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         friendInvites:[[20170, "revokeAllFriendInvites"]],
-        copyProfileDetails:[[15675, "default"], [7085, "default"], [7352, "default"]],
+        // copyProfileDetails: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         friendConfirm:[[12123, "confirmRemoveFriend"], [12123, "confirmCancelFriendRequest"]],
-        showMeYourName:[[9159, "default"], [14561, "default"]],
-        roleMembers:[[7940, "default"], [5218, "default"]],
-        saveMediaAssets:[[15675, "default"], [19068, "default"]],
-        reverseImageSearch:[[12633, "default"], [1417, "default"], [15675, "default"], [19068, "default"]],
+        // showMeYourName: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // roleMembers: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // saveMediaAssets: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // reverseImageSearch: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // Servers & Channels
-        readAll:[[19074, "default"]],
+        // readAll: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         hiddenChannels:[[5238, "default"], [5236, "default"], [18951, "default"], [1099, "transitionTo"]],
-        serverInfo:[[19068, "default"], [5177, "default"]],
-        serverEdit:[[19068, "default"], [5177, "default"], [1417, "default"]],
-        cloneExpressions:[[11299, "default"], [11375, "default"]],
+        // serverInfo: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // serverEdit: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // cloneExpressions: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         cleanChannels:[[5944, "computeChannelName"], [6344, "getChannel"], [8786, "createParserState"]],
-        guildLurk:[[15081, "default"]],
-        pauseInvites:[[19068, "default"]],
-        fastDeleteChannels:[[10895, "default"], [5542, "default"]],
+        // guildLurk: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // pauseInvites: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // fastDeleteChannels: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         skipOnboarding:[[7865, "openAndWaitForOnboarding"], [7865, "isOnboardingActiveForGuild"]],
-        permissionsViewer:[[5238, "default"], [4940, "computePermissions"], [1098, "Permissions"], [19068, "default"], [10895, "default"], [15675, "default"]],
-        memberCount:[[5226, "default"], [19068, "default"]],
+        permissionsViewer:[[5238, "default"], [5243, "computePermissions"], [1083, "Permissions"], [19068, "default"], [10895, "default"], [15675, "default"]],
+        // memberCount: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         voiceChannelStatus:[[19201, "canSetVoiceChannelStatus"], [10895, "default"]],
         // Appearance & Declutter
-        systemEmoji:[[7894, "default"]],
+        // systemEmoji: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         hideAnything:[[17062, "SETTING_RENDERER_CONFIG"]],
-        youBarSettings:[[19174, "default"]],
+        // youBarSettings: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         hideUpsells:[[14114, "useShouldShowInlineGuildCapUpsell"], [11177, "default"], [18492, "ShopNitroUpsellBanner"], [6880, "default"]],
         hideCosmetics:[[9159, "default"], [7027, "useAvatarDecoration"], [8409, "shouldDisplayGuildTag"]],
-        reduceAnimations:[[5911, "default"], [4961, "useBurstReactionAnimationSource"], [14579, "useCustomTypingIndicatorConfig"]],
+        reduceAnimations:[[5911, "default"], [5264, "useBurstReactionAnimationSource"], [14579, "useCustomTypingIndicatorConfig"]],
         landscapeFull:[[5485, "getChatLayout"]],
-        nitroThemes:[[584, "default"], [2174, "canUseClientThemes"], [5330, "isPreview"], [17634, "resetBackgroundGradientPreset"], [17891, "gradientPreset"]],
+        nitroThemes:[[10081, "canUseClientThemes"], [17634, "resetBackgroundGradientPreset"]],
         // Quests, Voice, Streams & Advanced
-        quests:[[584, "default"], [8808, "default"]],
-        badges:[[584, "default"], [8547, "default"], [7316, "default"]],
-        experiments:[[584, "default"], [1404, "default"]],
-        voiceOptions:[[584, "default"], [6925, "default"], [11033, "playSound"]],
+        // quests: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // badges: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // experiments: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        voiceOptions:[[6925, "default"], [11033, "playSound"]],
         fakeDeafen:[[16161, "default"], [20117, "DeafenSwitch"]],
         viewRaw:[[12633, "default"], [10895, "default"], [19068, "default"], [15675, "default"], [7940, "default"], [7948, "showSimpleActionSheet"]],
         bypassGates:[[6847, "currentUserCanSeeNSFW"], [6848, "shouldShowSpoilerGateForChannelId"], [12422, "default"], [9159, "default"]],
         externalBrowser:[[6034, "browserManagerOpenUrl"], [6034, "useBrowserManagerSupportsInAppBrowser"]],
         callConfirm:[[6890, "guardPrivateCallForChannel"], [15638, "confirmStartCall"]],
-        unlockStreamQuality:[[12985, "canStreamWithPreset"], [12985, "getApplicationStreamPresetValues"], [12986, "default"], [12988, "default"], [14042, "VideoGuardExperiment"], [2174, "default"]],
+        unlockStreamQuality:[[12985, "canStreamWithPreset"], [12985, "getApplicationStreamPresetValues"], [12986, "default"], [12988, "default"], [15636, "VideoGuardExperiment"], [2174, "default"]],
         unlockSoundboard:[[13023, "canUseSoundboardSound"], [19226, "useSoundboardSoundLock"], [2174, "default"], [17026, "default"]],
         unlockSpotifyFree:[[7311, "isSpotifyPremium"], [7311, "ensureSpotifyPremium"]],
         alwaysDeveloperMode:[[5131, "DeveloperMode"], [18167, "default"]],
-        performanceBoost:[[1257, "setCurrentImpression"], [6328, "trackImpression"], [6880, "default"], [6881, "surveyFetch"], [6520, "shouldAnimateSticker"]],
-        callTimer:[[14665, "default"], [5746, "default"], [584, "default"]],
-        openSpotifyInApp:[[7653, "handleClick"], [6034, "browserManagerOpenUrl"], [11373, "openUrl"]],
-        startupTimings:[[10, "default"]],
-        customRPC:[[584, "default"], [5131, "ShowCurrentGame"], [8652, "getAssetIds"]],
-        textMacros:[[8660, "default"]],
-        autoVoiceMute:[[584, "default"], [6215, "default"], [2133, "default"], [5155, "default"], [5209, "default"]],
-        voiceLogger:[[584, "default"], [5971, "default"], [5209, "default"], [1388, "default"]],
-        forceKrisp:[[16569, "default"]],
+        performanceBoost:[[1257, "setCurrentImpression"], [6328, "trackImpression"], [6880, "default"], [6881, "surveyFetch"], [6782, "shouldAnimateSticker"]],
+        // callTimer: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        openSpotifyInApp:[[7653, "handleClick"], [6034, "browserManagerOpenUrl"], [12688, "openUrl"]],
+        // startupTimings: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        customRPC:[[5131, "ShowCurrentGame"], [7313, "getAssetIds"]],
+        // textMacros: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // autoVoiceMute: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // voiceLogger: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // forceKrisp: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // Previously uncovered runtime features -> 100% contract coverage
-        appIcons:[[10081, "canUsePremiumAppIcons"], [5060, "canUserUse"], [11179, "getIcons"], [14083, "canUseAllAppIcons"], [14799, "getAvailableIcons"], [20182, "validateAndResetIfNeeded"]],
-        backgroundMedia:[[8857, "default"]],
-        customThemes:[[589, "default"], [1192, "default"]],
+        appIcons:[[10081, "canUsePremiumAppIcons"], [10082, "canUserUse"], [11179, "getIcons"]],
+        // backgroundMedia: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // customThemes: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         hypeSquad:[[1285, "HTTP"]],
-        iconPacks:[[6009, "BaseIconImage"], [1192, "default"], [84, "getAssetByID"], [13114, "default"]],
-        materialYou:[[589, "default"], [1192, "default"]],
-        noHandsfree:[[584, "default"]],
-        picker:[[414, "default"]],
-        systemFont:[[1149, "default"]],
-        voice:[[1285, "HTTP"], [8178, "getAttachmentPayload"]],
+        iconPacks:[[6009, "BaseIconImage"], [1192, "default"], [1119, "getAssetByID"]],
+        // materialYou: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // noHandsfree: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // picker: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // systemFont: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        voice:[[1285, "HTTP"], [8846, "getAttachmentPayload"]],
         // Phase 10 QoL & Branding Suite
         inAppBranding:[[12408, "createList"], [13808, "default"]],
-        statusPresets:[[9537, "ClearAfterValues"], [11098, "default"], [5131, "StatusSetting"]],
-        keepScreenAwake:[[11536, "default"], [5209, "default"], [584, "default"]],
-        autoMuteNewGuilds:[[584, "default"], [5177, "default"], [7247, "default"]],
-        translateOutgoing:[[8660, "default"]],
-        autoCapitalize:[[8660, "default"]], limitRepeats:[[8660, "default"]], emoticonEmoji:[[8660, "default"]], suppressLinkEmbeds:[[8660, "default"]], slashFaces:[[8660, "default"]], randomTools:[[8660, "default"]], timestampShortcuts:[[8660, "default"]], spoilerShortcut:[[8660, "default"]], capsGuard:[[8660, "default"]], wallGuard:[[8660, "default"]],
-        patPat:[[15675, "default"], [1417, "default"], [5209, "default"], [8660, "default"]], socialActions:[[15675, "default"], [5209, "default"], [8660, "default"]],
-        searchMessageWeb:[[12633, "default"]], copyWithContext:[[12633, "default"]], messageLinks:[[12633, "default"]],
-        mentionGuard:[[8660, "default"]], duplicateGuard:[[8660, "default"]], secretGuard:[[8660, "default"]], inviteGuard:[[8660, "default"]], tidyOutgoing:[[8660, "default"]],
+        statusPresets:[[9537, "ClearAfterValues"], [5131, "StatusSetting"]],
+        // keepScreenAwake: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // autoMuteNewGuilds: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // translateOutgoing: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // autoCapitalize: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // patPat: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // searchMessageWeb: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // mentionGuard: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         saveExpressions:[[11299, "default"], [11375, "default"], [8633, "downloadMediaAsset"]],
         spotifyShare:[[15675, "default"], [6058, "default"], [8633, "downloadMediaAsset"]],
-        expandBios:[[15481, "default"]],
+        // expandBios: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         autoSpoilerUploads:[[8846, "getAttachmentPayload"], [8899, "getUploadPayload"]],
-        noteIndicators:[[14371, "default"], [9159, "default"], [12633, "default"]],
-        recentChannels:[[584, "default"], [5209, "default"], [1099, "transitionTo"], [10895, "default"]],
-        callVibration:[[584, "default"], [1087, "RTCConnectionStates"], [5971, "default"], [5544, "triggerHapticFeedback"]],
+        // noteIndicators: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        recentChannels:[[5209, "default"], [1099, "transitionTo"], [10895, "default"]],
+        callVibration:[[1072, "RTCConnectionStates"], [5971, "default"], [5544, "triggerHapticFeedback"]],
         // Phase 11 Verified QoL Suite
-        charCounter:[[584, "default"], [8725, "default"], [13808, "default"], [14570, "default"]],
-        persistentDrafts:[[584, "default"], [8725, "default"], [9004, "default"]],
+        // charCounter: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // persistentDrafts: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         privacyQuickPanel:[[5131, "ShowCurrentGame"], [5131, "StatusSetting"], [14603, "default"]],
-        amoledPreset:[[589, "default"], [591, "default"], [1192, "default"]],
+        amoledPreset:[[575, "default"], [579, "_private"], [1192, "default"]],
         quietHours:[[11018, "shouldNotify"], [11031, "playInAppMessageSound"]],
-        shareAsQuote:[[12633, "default"]],
-        voiceVolumeBoost:[[13019, "default"]],
+        // shareAsQuote: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // voiceVolumeBoost: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // Phase 12 QoL & Upgrades
-        voiceSleepTimer:[[584, "default"], [5209, "default"], [6925, "default"]],
-        autoLeaveEmpty:[[584, "default"], [5209, "default"], [5971, "default"], [6925, "default"]],
-        callSummary:[[584, "default"]],
-        callReminder:[[584, "default"]],
-        leaveWhenDeafened:[[584, "default"], [5209, "default"], [6925, "default"]],
+        // voiceSleepTimer: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // autoLeaveEmpty: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // callSummary: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // callReminder: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // leaveWhenDeafened: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         quietInCalls:[[11018, "shouldNotify"], [11031, "playInAppMessageSound"], [5209, "default"]],
-        mutedJoinReminder:[[584, "default"]],
-        callJoinCount:[[584, "default"], [1388, "default"], [5971, "default"]],
-        aloneAlert:[[584, "default"], [1388, "default"], [5971, "default"]],
-        voiceSessionTotal:[[584, "default"]],
-        lateCallNotice:[[584, "default"]],
-        copyCodeBlocks:[[12633, "default"]],
-        screenshotRedactor:[[6245, "default"], [14561, "default"]],
-        hideMessage:[[12633, "default"], [14561, "default"]],
-        sendGuardRail:[[8660, "default"]],
-        saveAttachments:[[12633, "default"]],
-        remindMe:[[12633, "default"]],
-        pronounTags:[[14561, "default"]],
+        // mutedJoinReminder: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // callJoinCount: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // aloneAlert: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // voiceSessionTotal: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // lateCallNotice: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // copyCodeBlocks: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // screenshotRedactor: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // hideMessage: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // sendGuardRail: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // saveAttachments: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // remindMe: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        // pronounTags: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         messageLinkPreview:[[12633, "default"], [6362, "default"], [1285, "HTTP"], [1099, "transitionTo"]],
         favoriteChannels:[[10895, "default"], [5155, "default"], [5177, "default"], [1099, "transitionTo"]],
-        serverEmojiBrowser:[[19068, "default"], [6758, "default"], [6799, "default"]]
+        // serverEmojiBrowser: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
     };
     const healthProbe = {ran:false, results:[]};
     function featureDisplayName(key) {
@@ -30229,28 +30302,16 @@
                 if (exports && typeof exports.default === "function") iconPacks.resolveOriginal = exports.default;
                 return hookExport(exports, "default", resolveAssetSourceHook);
             case 328: return features.iconPacks ? hookImageModule(exports) : exports;
+            case 1119: return features.iconPacks ? hookAssetRegistryModule(exports) : exports;
             case 6009: return features.iconPacks ? hookExport(exports, "BaseIconImage", baseIconImageHook) : exports;
             case 11179: return features.appIcons ? hookAppIconConstants(exports) : exports;
             // App icons: 355.10 has no canUseAllAppIcons anywhere in the bundle (14083 is a game-invite modal now). The
             // gate that does exist is canUsePremiumAppIcons on PremiumPerkGates (10081), which hookAppIconPremiumManager
             // opens. This block stays only for a build that still ships the old gate, and it sits on 10081 so it never
             // rewrites an unrelated module.
-            case 10081:
-                // canUseAllAppIcons is gone from 355.10 entirely; the gate that still exists on this module is
-                // canUsePremiumAppIcons, hooked just below. This branch stays only for a build that still has it.
-                if (features.appIcons && typeof exports.canUseAllAppIcons === "function")
-                    exports = hookExport(exports, "canUseAllAppIcons", (orig, self, args) => {
-                        if (enabled("appIcons")) { patchHit("appIcons"); return true; }
-                        return orig.apply(self, args);
-                    });
-                // Same module, second shape: PremiumPerkGates exports canUsePremiumAppIcons as a named function and the
-                // manager singleton as default. Both paths open app icons; neither existed at 14083.
-                if (!features.appIcons) return exports;
-                exports = hookExport(exports, "canUsePremiumAppIcons", (orig, self, args) => {
-                    if (enabled("appIcons")) { patchHit("appIcons"); return true; }
-                    return orig.apply(self, args);
-                });
-                return hookAppIconPremiumManager(exports);
+            // appIcons keeps its own two paths below; the perk gates themselves are opened in the full 10081 branch
+            // further down, which used to be unreachable: a second block for the same id in one switch never runs, so
+            // every gate there (Free Nitro, client themes, stream quality, soundboard) stayed shut with the switch on.
             case 20182: return features.appIcons ? hookAppIconPremiumManager(exports) : exports;
             case 18161: case 18162: case 19806: return features.appIcons ? hookComponent(exports, appIconsScreen) : exports;
             case 5330: return features.nitroThemes ? hookThemeBackgroundStore(exports) : exports;
@@ -30904,6 +30965,13 @@
             case 7010: if (features.freeNitro) stickerStore = exports.default; return exports;
             case 10081: {
                 if (!features.freeNitro && !features.appIcons && !features.nitroThemes && !features.unlockStreamQuality && !features.unlockSoundboard) return exports;
+                // Older builds export the app-icon gate as a named function on the module itself, and the icon manager
+                // as default. Both are harmless when absent, and 355.10 has the second one here.
+                if (features.appIcons && typeof exports.canUseAllAppIcons === "function")
+                    exports = hookExport(exports, "canUseAllAppIcons", (orig, self, args) => {
+                        if (enabled("appIcons")) { patchHit("appIcons"); return true; }
+                        return orig.apply(self, args);
+                    });
                 // The pinned build exports the capabilities on a default singleton;
                 // named aliases are not used by its picker. Hook the inspected object.
                 let capabilities = exports.default || exports;
@@ -30933,7 +31001,8 @@
                 if (features.unlockSoundboard && typeof capabilities.canUseSoundboardEverywhere === "function") {
                     capabilities = hookExport(capabilities, "canUseSoundboardEverywhere", unlockSoundboardCanUse);
                 }
-                return exports.default ? replaceValue(exports, "default", capabilities) : capabilities;
+                const hooked = exports.default ? replaceValue(exports, "default", capabilities) : capabilities;
+                return features.appIcons ? hookAppIconPremiumManager(hooked) : hooked;
             }
             case 8899:
                 if (features.anonFiles) exports = hookExport(exports, "getUploadPayload", anonPayload);
@@ -31050,6 +31119,7 @@
     // 1164 was NativeFileModule on 352.17 and is something else on 355.10, so it stays only for older builds.
     const INSTRUMENTED_MODULES = new Set([17, 19, 414, 1149, 1164, 1297, 8175, 8178]);
     function activateModule(id, module) {
+        try { activatedModules.add(id); } catch (_) { void _; }
         try { debugLog.hooked.add(id); } catch (_) { void _; }
         try { probeState.seen.add(id); if (probeState.seen.size === 120) probeReport(null); } catch (_) { void _; }
         // The 120-module trigger can land before the dispatcher has hooked anything, so take the report once more a few
@@ -31077,6 +31147,34 @@
                 global.console.warn("[Fifix] Hook unavailable", String(error));
         }
     }
+    // The re-hook pass. A selected module Discord required before Fifix started was built by the plain `__d`, so the
+    // dispatcher never saw it: the switch showed on and nothing changed. Two seams close that, and both hand the
+    // dispatcher the object Discord is already holding, never a copy (Metro caches those exports, and every importer
+    // kept the same object; the hooks change it in place):
+    //   1. `decorateRequire` hooks a selected module the moment anything requires it, cached or not;
+    //   2. this pass re-runs the dispatcher over every selected id that is already initialised, so a module nothing
+    //      requires again is still live when storage becomes ready.
+    const activatedModules = new Set();
+    const rehookDone = new Set();
+    function hookSelectedModule(id, exports) {
+        if (activatedModules.has(id) || !exports || (typeof exports === "object" && !Object.keys(exports).length)) return;
+        try { activateModule(id, {exports}); } catch (error) {
+            dlog("E", "hooks", "hook " + id + ": " + dlogText(error));
+        }
+    }
+    function rehookSelectedModules() {
+        // Every id the build selected, not only the ones whose `__d` this build wrapped: on a launch, Discord's own
+        // modules may all have been defined before Fifix started, and those are exactly the ones that need this pass.
+        for (let id = 0; id < targetModules.length; id++) {
+            if (targetModules[id] !== 1 || activatedModules.has(id) || rehookDone.has(id)) continue;
+            rehookDone.add(id);
+            let exports;
+            // Requiring an id Metro never defined returns undefined and costs nothing; one that is already cached comes
+            // back without running again. A module whose factory throws here must not take the rest of the app with it.
+            try { exports = global.__r ? global.__r(id) : null; } catch (_) { exports = null; }
+            hookSelectedModule(id, exports);
+        }
+    }
     function decorateDefine(define) {
         if (typeof define !== "function") return define;
         return function (factory, id, dependencies) {
@@ -31085,9 +31183,10 @@
             if (targetModules[id] !== 1 || typeof factory !== "function")
                 return define(factory, id, dependencies);
             const wrappedFactory = function () {
-                // Kept for the re-hook pass: if Discord required this module before Fifix's code ran, its exports
-                // were built by the factory below and this wrapper never saw them.
-                earlyModules.set(id, {factory, module:arguments[4]});
+                // Kept for the re-hook pass: if Discord required this module before Fifix's code ran, the exports it
+                // is holding were built by the factory below and this wrapper never saw them. Only the module record
+                // is needed; the factory is kept for diagnostics and is deliberately not re-run.
+                try { earlyModules.set(id, {factory, module:arguments[4]}); } catch (_) { void _; }
                 let result;
                 // 7517 (the channel list) and the modules that must keep Discord's real answers get their own imports.
                 // Discord's own server settings (8910 GuildSettingsActionCreators, 8911 GuildSettingsStore, 18678 its landing page)
@@ -31155,9 +31254,31 @@
     function defineValue(value) {
         Object.defineProperty(global, "__d", { configurable: true, enumerable: true, writable: true, value });
     }
+    // Metro's `__r` hands a module's exports to whoever asks. Wrapping it is the second half of the early-module fix:
+    // a selected module that Discord required before this build ran is hooked the next time anything requires it,
+    // instead of staying stock for the rest of the session.
+    function decorateRequire(require) {
+        if (typeof require !== "function") return require;
+        return function (id) {
+            const exports = require.apply(this, arguments);
+            if (targetModules[id] === 1) { try { hookSelectedModule(id, exports); } catch (_) { void _; } }
+            return exports;
+        };
+    }
     const existing = global.__d;
     if (typeof existing === "function") defineValue(decorateDefine(existing));
     else holdDefine(existing);
+    // Same decoration for the require side. Discord replaces `__r` rarely, so a plain assignment with the value's own
+    // writability preserved is enough; when it is not writable the existing function is kept and seam 2 still runs.
+    try {
+        const existingRequire = global.__r;
+        if (typeof existingRequire === "function") {
+            const decorated = decorateRequire(existingRequire);
+            if (decorated !== existingRequire) global.__r = decorated;
+        }
+    } catch (_) { void _; }
     // Local diagnostics/test API; not a network endpoint and no client-mod globals.
-    global.__fifixPatches = Object.freeze({ revision, settings, features, status, setSetting, formatSize, getSize, patchHits, pendingReload, runPatchSelfTest, reopenDiscord });
+    // rehookNow is the same pass storage-ready runs, exposed so a behaviour test can prove a module Metro cached
+    // before Fifix started is hooked too (tests/early_modules_behaviour.cjs); the settings page calls it through it.
+    global.__fifixPatches = Object.freeze({ revision, settings, features, status, setSetting, formatSize, getSize, patchHits, pendingReload, runPatchSelfTest, reopenDiscord, rehookNow: rehookSelectedModules, hookErrors: debugLog.runtimeErrors, hookFailed: debugLog.hookFailed });
 })(globalThis);

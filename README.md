@@ -97,7 +97,7 @@ Every patched build records the commit it was built from. Inside Discord, **Fifi
 diagnostics** puts this on the clipboard, ready for an issue:
 
 ```
-Fifix 0.1.0 (fifix-src, built 2026-12-02T11:30:00Z)
+Fifix 0.1.1 (fifix-src, built 2026-12-02T13:10:00Z)
 Patched for Discord 355.10 (355010), 192 patches
 Hooks: 168/172 modules · heap 84 MB
 Features: 12/184 on · storage ready · kept messages saved
@@ -105,7 +105,7 @@ Crashes recorded: none
 ```
 
 The same identity is in `assets/fifix/build.json` inside the APK, and `VerifyApk` refuses a bundle that does
-not carry it — a report can never point at "0.1.0, some build".
+not carry it — a report can never point at "0.1.1, some build".
 
 ## Before you patch
 

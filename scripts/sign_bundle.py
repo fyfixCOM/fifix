@@ -121,7 +121,10 @@ def resolve_private_key(explicit_path: str | None = None) -> str | None:
     candidates = []
     if explicit_path:
         candidates.append(Path(explicit_path))
-    candidates.extend([ROOT / "morphe-signing.key", DEFAULT_LOCAL_KEY])
+    # signing/fifix-signing.key is where the repository keeps the key it publishes the public half of (it is
+    # gitignored, see signing/README.md). It was accepted by the build's own message but never looked up, so a
+    # restored checkout failed with "Bundle is unsigned" while the key sat right there.
+    candidates.extend([ROOT / "morphe-signing.key", ROOT / "signing" / "fifix-signing.key", DEFAULT_LOCAL_KEY])
     for candidate in candidates:
         if candidate.is_file():
             val = candidate.read_text(encoding="utf-8").strip()

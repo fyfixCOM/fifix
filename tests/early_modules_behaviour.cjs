@@ -8,6 +8,8 @@
  *   1. early    - a selected module required before the initializer returns is already hooked
  *   2. visible  - the importer that captured it sees the patch, and the indicator keeps drawing
  *   3. untouched- a module no selected feature owns keeps its stock exports
+ *   4. early-2  - a module Discord required before Fifix's own code ran (Metro cached its exports) is re-hooked by
+ *                 the re-hook pass when storage becomes ready, instead of staying stock forever
  *
  * Run: node tests/early_modules_behaviour.cjs
  */
@@ -15,13 +17,21 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const runtime = fs.readFileSync(process.env.FIFIX_BOOTSTRAP || path.join(root, 'patches/src/main/resources/fifix/bootstrap.js'), 'utf8')
-  .replace('/*__FEATURES__*/{}', '{typingAvatars:true}');
+const source = fs.readFileSync(process.env.FIFIX_BOOTSTRAP || path.join(root, 'patches/src/main/resources/fifix/bootstrap.js'), 'utf8');
+const runtime = source.replace('/*__FEATURES__*/{}', '{typingAvatars:true}');
 
 const g = globalThis;
 const defs = {};
 const cache = {};
 const problems = [];
+
+// Metro's shape for a module required before Fifix ran: its factory was already executed and the exports live in
+// Metro's own module record; only a later `require` (and the re-hook pass) can still reach the object Discord holds.
+const earlyDefault = function EarlyTypingIndicator() { return { type: 'EarlyOriginal' }; };
+const earlyBar = { default: earlyDefault, hasTypingIndicatorContent: () => true };
+defs[14576] = (gl, a, b, c, module) => { module.exports = earlyBar; };
+const earlyRecord = { exports: earlyBar };
+cache[14576] = earlyRecord;
 
 // Metro's real shape: factories are defined first, and a module is evaluated the first time it is required.
 g.__d = (factory, id) => { defs[id] = factory; };
@@ -58,6 +68,22 @@ define(12345, (gl, a, b, c, module) => { module.exports = idleExport; });
 
 
 
+// With 14576 already in Metro's cache, this is exactly what the launch does: define the selected factory, then require
+// it - Metro hands back the cached exports and never runs the wrapped factory.
+define(14576, (gl, a, b, c, module) => { module.exports = { default: originalBar,
+  hasTypingIndicatorContent: () => true, useTypingUserIdsForDisplay: () => ['41'] }; });
+const beforeRehook = g.__r(14576);
+if (beforeRehook !== earlyBar) problems.push('4 early-2: a plain require replaced the exports Metro had cached');
+
+// Storage becoming ready runs the re-hook pass; this is the same function it calls.
+if (typeof g.__fifixPatches.rehookNow !== 'function') problems.push('4 early-2: the re-hook pass is not reachable from the runtime');
+else g.__fifixPatches.rehookNow();
+
+const afterRehook = g.__r(14576);
+if (afterRehook !== earlyBar) problems.push('4 early-2: the re-hook pass patched a copy instead of the object Discord holds');
+if (afterRehook.default === earlyDefault) problems.push('4 early-2: a module Metro cached before Fifix ran stayed stock after the re-hook pass');
+if (!afterRehook.hasTypingIndicatorContent) problems.push('4 early-2: the re-hook pass dropped the rest of the module');
+
 // Discord opens the chat before React Native's initializer has run, which is the case this protects.
 g.__r(12345);
 const bar = g.__r(14576);
@@ -66,6 +92,19 @@ if (bar.default === originalBar) problems.push('1 early: a module required befor
 if (bar.default === undefined) problems.push('2 visible: the export disappeared');
 if (!bar.hasTypingIndicatorContent) problems.push('2 visible: the rest of the module was lost');
 if (idleExport.default.call({}).type !== 'Untouched') problems.push('3 untouched: a module no selected feature owns was wrapped');
+
+// The module table must reach every id the runtime selects, or the dispatcher never sees the highest ones. It used to
+// stop at 32,768 and drop them without a word; the table is sized from the ids in the source now, and this keeps a
+// later port that renumbers past its end from shipping.
+{
+  const ids = new Set();
+  for (const m of source.matchAll(/selectModules\(\[([^\]]*)\]\)/g))
+    for (const part of m[1].split(',')) if (part.trim()) ids.add(Number(part.trim()));
+  for (const m of source.matchAll(/targetModules\[(\d+)\]/g)) ids.add(Number(m[1]));
+  const size = Number((source.match(/new Uint8Array\((\d+)\)/) || [])[1]);
+  const highest = Math.max(...ids);
+  if (!(size > highest)) problems.push(`4 table: ${ids.size} selected ids reach ${highest}, but the table stops at ${size}`);
+}
 
 if (problems.length) {
   console.error('early modules behaviour FAILED:\n  ' + problems.join('\n  '));

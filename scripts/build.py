@@ -297,7 +297,7 @@ function lazyCoreRuntime(code) {
 
     const stage2Items = items.filter(it => !eagerSet.has(it.idx));
     let stage2Code = stage2Items.map(it => it.src).join('\n') +
-        '\nreturn{listImport:listImport,splitRealImport:splitRealImport,lengthConstants:lengthConstants,multiAccountConstants:multiAccountConstants,activateModule:activateModule,setSetting:setSetting,formatSize:formatSize,getSize:getSize,patchHits:patchHits,pendingReload:pendingReload,runPatchSelfTest:runPatchSelfTest,reopenDiscord:reopenDiscord};';
+        '\nreturn{rehookNow:rehookSelectedModules,listImport:listImport,splitRealImport:splitRealImport,lengthConstants:lengthConstants,multiAccountConstants:multiAccountConstants,activateModule:activateModule,setSetting:setSetting,formatSize:formatSize,getSize:getSize,patchHits:patchHits,pendingReload:pendingReload,runPatchSelfTest:runPatchSelfTest,reopenDiscord:reopenDiscord};';
     let nrStr = null;
     const nrAst = acorn.parse('(function(){' + stage2Code + '})', {ecmaVersion: 'latest'});
     const nrBody = nrAst.body[0].expression.body.body;
@@ -336,7 +336,7 @@ function lazyCoreRuntime(code) {
         .replace(/activateModule\(/g, '$core().activateModule(');
 
     let eagerFooter = ddSrc + items[hdIdx].src + items[dvIdx].src + items[exIdx].src + items[exIdx + 1].src;
-    eagerFooter += 'global.__fifixPatches=Object.freeze({revision:revision,settings:settings,features:features,status:status,setSetting:function(k,v){return $core().setSetting(k,v)},formatSize:function(b){return $core().formatSize(b)},getSize:function(u){return $core().getSize(u)},get patchHits(){return $core().patchHits},get pendingReload(){return $core().pendingReload},runPatchSelfTest:function(){return $core().runPatchSelfTest()},reopenDiscord:function(){return $core().reopenDiscord()}});';
+    eagerFooter += 'global.__fifixPatches=Object.freeze({revision:revision,settings:settings,features:features,status:status,setSetting:function(k,v){return $core().setSetting(k,v)},formatSize:function(b){return $core().formatSize(b)},getSize:function(u){return $core().getSize(u)},get patchHits(){return $core().patchHits},get pendingReload(){return $core().pendingReload},runPatchSelfTest:function(){return $core().runPatchSelfTest()},reopenDiscord:function(){return $core().reopenDiscord()},rehookNow:function(){return $core().rehookNow()}});';
 
     const out = '(function(global){' + eagerHeader + eagerFooter + '})(globalThis);';
     checkEagerScope(acorn, out, stage2Items);
@@ -810,12 +810,15 @@ def build():
     check_module_map()
     check_runtime_registration()
     check_runtime_ids()
+    check_contracts()
+    check_switch_labels()
     check_keep_deleted()
     check_hook_audit()
     check_features_behaviour()
     check_new_features_behaviour()
     check_early_modules_behaviour()
     check_typing_indicator_unlock()
+    check_premium_gates()
     check_risk_tiers()
     classes = BUILD / "classes.jar"
     app_sources = stamp_build_identity(sorted((ROOT / "patches/src/main/kotlin/app").rglob("*.kt")))
@@ -1140,6 +1143,35 @@ def check_runtime_ids():
     print(result.stdout.strip().splitlines()[-1], flush=True)
 
 
+def check_contracts():
+    """Patch Health's own contract table must be answerable on this build.
+
+    0.1.0 shipped 411 pairs, 79 of them naming a module that only exists as a shim or a name the module does not
+    export, so the phone showed "45 issue(s) found" for working features while a hook on an empty require shim counted
+    as healthy. The table is what a user reads to decide whether a switch works; a pair that cannot pass is a lie.
+    """
+    import subprocess
+    result = subprocess.run([sys.executable, str(ROOT / "scripts/audit_contracts.py")], cwd=ROOT,
+                            text=True, capture_output=True)
+    if result.returncode != 0:
+        raise SystemExit(result.stdout + result.stderr)
+    print(result.stdout.strip().splitlines()[0], flush=True)
+
+
+def check_switch_labels():
+    """No switch may declare the same `case N:` twice: the later block is dead code that looks alive.
+
+    0.1.0's dispatcher had `case 5060`/`case 10081` twice, and the first block returned early, so every Nitro gate in
+    the second one (Free Nitro, client themes, stream quality, soundboard) never ran with no error to show for it.
+    """
+    import subprocess
+    result = subprocess.run([sys.executable, str(ROOT / "scripts/audit_switches.py")], cwd=ROOT,
+                            text=True, capture_output=True)
+    if result.returncode != 0:
+        raise SystemExit(result.stdout + result.stderr)
+    print(result.stdout.strip(), flush=True)
+
+
 def check_keep_deleted():
     """Keep deleted messages, end to end: a deleted message must still be served by the store the chat reads from.
 
@@ -1183,6 +1215,21 @@ def check_typing_indicator_unlock():
     """Custom typing indicator, checked by behaviour: the Nitro gate is relaxed and nothing changes while it is off."""
     import subprocess
     result = subprocess.run(["node", str(ROOT / "tests/typing_indicator_unlock.cjs")], cwd=ROOT,
+                            text=True, capture_output=True)
+    if result.returncode != 0:
+        raise SystemExit(result.stdout + result.stderr)
+    print(result.stdout.strip(), flush=True)
+
+
+def check_premium_gates():
+    """Every relaxed Nitro gate must answer yes for the signed-in user and no for anyone else.
+
+    The gates here are Discord's own capability checks. A gate that says no for the viewer with the switch on is a
+    feature that silently does nothing; a gate that says yes for another account is a capability Fifix must never
+    claim. Both shapes of the first fault have shipped.
+    """
+    import subprocess
+    result = subprocess.run(["node", str(ROOT / "tests/premium_gates.cjs")], cwd=ROOT,
                             text=True, capture_output=True)
     if result.returncode != 0:
         raise SystemExit(result.stdout + result.stderr)

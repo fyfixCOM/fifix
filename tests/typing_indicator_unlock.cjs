@@ -8,6 +8,8 @@
  *   2. editor    - the experiment object's own useConfig/getConfig/canSet agree, so the entry appears
  *   3. current   - the module the composer/editor reads (14581) is relaxed too
  *   4. off       - with the switch off, Discord's own answer comes back unchanged
+ *   5. guard     - no hook threw: a throwing hook is silently answered with Discord's stock value, which is how the
+ *                  perk stayed shut while every switch said it was on
  *
  * Run: node tests/typing_indicator_unlock.cjs
  */
@@ -85,6 +87,10 @@ async function boot(features) {
   const current = g.__r(14581).useCurrentCustomTypingIndicatorConfig();
   if (current.canSet !== true || current.canView !== true) problems.push('3 current: 14581 still reports the perk as missing');
   if (!g.__fifixPatches.patchHits.typingIndicatorUnlock) problems.push('the feature never reported a hit');
+  // A hook that throws is answered with Discord's stock value by the guard, so the page looks fine and the perk stays
+  // shut: the exact shape that shipped with 0.1.1 (userStore.getCurrentUser was not a function). No gate may throw.
+  const errors = [...(g.__fifixPatches.hookErrors || new Map()).entries()];
+  if (errors.length) problems.push('5 guard: a hook threw instead of answering (' + errors.map(([tag, e]) => tag + ': ' + e.last).join('; ') + ')');
 }
 
 // ---------- 4. Switch off: Discord's own answers, byte for byte ----------
