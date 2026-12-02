@@ -616,7 +616,6 @@
   "Everything below goes into a backup.": "아래 항목이 모두 백업에 들어갑니다.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "나머지는 Discord가 이미 불러온 정보로 보여 주며, 화면이 열려 있는 동안 계속 업데이트돼요.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "기존 서버는 시작 시 시드되며 절대 건드리지 않습니다. 귀하가 가입한 새로운 서버만 업데이트됩니다.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug, /tableflip, /lenny, 동적 /ts Discord 타임스탬프 및 사용자 정의 매크로를 확장합니다.",
   "Expand message bar": "메시지 바 펼치기",
   "Expand the message bar": "메시지 바 펼치기",
   "Experimental": "실험적",
@@ -1877,7 +1876,6 @@
   "Twitch or YouTube URL (optional)": "Twitch 또는 YouTube URL(선택사항)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "\"/tr 안녕하세요!\"를 입력하세요. 또는 \"/tr ja 안녕하세요!\" 해당 메시지만 번역합니다.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "글 뒤에 /shrug, /tableflip, /unflip, /lenny를 입력하면 얼굴이 붙습니다.",
   "Type a long message": "긴 메시지를 입력해 보세요",
   "Type past the limit. Long messages are sent in parts.": "글자 수 제한을 넘겨 입력하면 긴 메시지가 나눠서 전송됩니다.",
   "Type {word} to continue": "계속하려면 {word}을(를) 입력하세요",
@@ -2230,5 +2228,6 @@
   "{site} is off, so the link is sent as written": "{site}이(가) 꺼져 있어서 링크가 그대로 보내져요",
   "{text} text, {voice} voice": "텍스트 {text}개, 음성 {voice}개",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 및 카테고리 이름 양옆의 세로선.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 및 국기. 이름 어디에 있든 없앱니다."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 및 국기. 이름 어디에 있든 없앱니다.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug, /tableflip, /lenny, 동적 /ts Discord 타임스탬프 및 사용자 정의 매크로를 확장합니다."
 }

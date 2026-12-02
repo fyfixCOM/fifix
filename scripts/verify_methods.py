@@ -2,7 +2,7 @@
 """Run the dalvik class verifier over a whole APK, MPP or DEX set — before it ever reaches a phone.
 
     python3 scripts/verify_methods.py patched.apk
-    python3 scripts/verify_methods.py patches/build/libs/fifix-0.1.1.mpp
+    python3 scripts/verify_methods.py patches/build/libs/fifix-0.1.2.mpp
 
 Morphe's patcher proves a method *parses*; it does not prove dalvik will *accept* it. Two bugs shipped that way:
 

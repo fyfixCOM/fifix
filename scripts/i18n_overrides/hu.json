@@ -631,7 +631,6 @@
   "Everything below goes into a backup.": "Minden, ami lent látható, bekerül a mentésbe.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Minden más abból származik, amit a Discord már betöltött, és frissül, amíg az ablak nyitva van.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "A meglévő szerverek indításkor bekerülnek, és soha nem érintik őket. Csak azok a vadonatúj szerverek frissülnek, amelyekhez csatlakozik.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Bontsa ki a /shrug, /tableflip, /lenny, dinamikus /ts Discord időbélyegeket és egyéni makrókat.",
   "Expand message bar": "Üzenetsáv kinyitása",
   "Expand the message bar": "Üzenetsáv kinyitása",
   "Experimental": "Kísérleti",
@@ -1913,7 +1912,6 @@
   "Twitch or YouTube URL (optional)": "Twitch vagy YouTube URL (opcionális)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Írja be: \"/tr Hello!\" vagy \"/tr ja Hello!\" hogy csak az üzenetet fordítsa le.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Írd a szöveged után: /shrug, /tableflip, /unflip vagy /lenny, és hozzáadja az arcot.",
   "Type a long message": "Írj egy hosszú üzenetet",
   "Type past the limit. Long messages are sent in parts.": "Írj a korláton túl. A hosszú üzenetek részletekben mennek el.",
   "Type {word} to continue": "A folytatáshoz írd be: {word}",
@@ -2393,5 +2391,6 @@
   "{site} is off, so the link is sent as written": "A(z) {site} ki van kapcsolva, ezért a link változatlanul megy el",
   "{text} text, {voice} voice": "{text} szöveges, {voice} hang",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 és a kategórianevek körüli vonalak.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 és zászlók, bárhol is vannak a névben."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 és zászlók, bárhol is vannak a névben.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Bontsa ki a /shrug, /tableflip, /lenny, dinamikus /ts Discord időbélyegeket és egyéni makrókat."
 }

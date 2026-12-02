@@ -616,7 +616,6 @@
   "Everything below goes into a backup.": "以下の内容がすべてバックアップに含まれます。",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "それ以外はDiscordが読み込み済みの情報を使い、画面を開いている間は自動で更新されます。",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "既存のサーバーは起動時にシードされ、決して操作されません。参加した新しいサーバーのみが更新されます。",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug、/tableflip、/lenny、動的 /ts Discord タイムスタンプとカスタム マクロを展開します。",
   "Expand message bar": "メッセージバーを広げる",
   "Expand the message bar": "メッセージバーを広げる",
   "Experimental": "試験運用",
@@ -1877,7 +1876,6 @@
   "Twitch or YouTube URL (optional)": "Twitch または YouTube の URL (オプション)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "「/tr こんにちは!」と入力します。または「/tr ja こんにちは!」そのメッセージのみを翻訳します。",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "文の後に /shrug、/tableflip、/unflip、/lenny を入力すると顔文字が付きます。",
   "Type a long message": "長いメッセージを入力",
   "Type past the limit. Long messages are sent in parts.": "文字数制限を超えて入力でき、長文は分割して送信されます。",
   "Type {word} to continue": "続けるには {word} と入力してください",
@@ -2230,5 +2228,6 @@
   "{site} is off, so the link is sent as written": "{site} はオフなので、リンクはそのまま送信されます",
   "{text} text, {voice} voice": "テキスト {text}・ボイス {voice}",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」や、カテゴリー名を囲む縦線。",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉や国旗。名前のどこにあっても取り除きます。"
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉や国旗。名前のどこにあっても取り除きます。",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug、/tableflip、/lenny、動的 /ts Discord タイムスタンプとカスタム マクロを展開します。"
 }

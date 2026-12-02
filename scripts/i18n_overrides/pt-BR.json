@@ -631,7 +631,6 @@
   "Everything below goes into a backup.": "Tudo isto vai para um backup.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Todo o resto vem do que o Discord já carregou e é atualizado enquanto a janela está aberta.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Os servidores existentes são propagados na inicialização e nunca tocados. Somente servidores novos aos quais você ingressa são atualizados.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Expanda /shrug, /tableflip, /lenny, carimbos de data / hora dinâmicos /ts Discord e macros personalizadas.",
   "Expand message bar": "Expandir a barra de mensagens",
   "Expand the message bar": "Expandir a barra de mensagens",
   "Experimental": "Experimental",
@@ -1913,7 +1912,6 @@
   "Twitch or YouTube URL (optional)": "URL do Twitch ou do YouTube (opcional)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Digite \"/tr Olá!\" ou \"/tr ja Olá!\" para traduzir apenas essa mensagem.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Digite /shrug, /tableflip, /unflip ou /lenny depois do texto para adicionar a carinha.",
   "Type a long message": "Escreva uma mensagem longa",
   "Type past the limit. Long messages are sent in parts.": "Digite além do limite. Mensagens longas são enviadas em partes.",
   "Type {word} to continue": "Digite {word} para continuar",
@@ -2393,5 +2391,6 @@
   "{site} is off, so the link is sent as written": "{site} está desativado, então o link é enviado como está",
   "{text} text, {voice} voice": "{text} de texto, {voice} de voz",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 e as barras em volta dos nomes de categoria.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 e bandeiras, onde quer que estejam no nome."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 e bandeiras, onde quer que estejam no nome.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Expanda /shrug, /tableflip, /lenny, carimbos de data / hora dinâmicos /ts Discord e macros personalizadas."
 }

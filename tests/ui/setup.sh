@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sets up the UI preview (see AGENTS.md, "Seeing the UI"). Developer-only; everything it writes goes to work/ui.
+# Sets up the UI preview (see CONTRIBUTING.md, "Seeing the UI"). Developer-only; everything it writes goes to work/ui.
 #   sh tests/ui/setup.sh [Discord.apkm]      # defaults to the newest complete .apkm in ~/uploaded_files
 # Takes about a minute the first time and is quick after that, so it's safe to run again after a sandbox reset.
 set -e

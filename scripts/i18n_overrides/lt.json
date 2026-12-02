@@ -636,7 +636,6 @@
   "Everything below goes into a backup.": "Viskas, kas žemiau, patenka į atsarginę kopiją.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Visa kita gaunama iš to, ką Discord jau įkėlė, ir atnaujinama, kol langas atidarytas.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Esami serveriai paleidžiami paleidžiant ir niekada neliečiami. Atnaujinami tik visiškai nauji serveriai, prie kurių prisijungiate.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Išskleiskite /shrug, /tableflip, /lenny, dinaminius /ts Discord laiko žymes ir pasirinktines makrokomandas.",
   "Expand message bar": "Išplėsti žinučių juostą",
   "Expand the message bar": "Išplėsti žinučių juostą",
   "Experimental": "Eksperimentinė",
@@ -1925,7 +1924,6 @@
   "Twitch or YouTube URL (optional)": "„Twitch“ arba „YouTube“ URL (pasirenkama)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Įveskite \"/tr Sveiki!\" arba \"/tr ja Sveiki!\" kad išverstumėte tik tą pranešimą.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Po teksto įrašyk /shrug, /tableflip, /unflip arba /lenny ir pridėsi veidą.",
   "Type a long message": "Parašyk ilgą žinutę",
   "Type past the limit. Long messages are sent in parts.": "Rašyk viršydamas limitą. Ilgos žinutės siunčiamos dalimis.",
   "Type {word} to continue": "Norėdamas tęsti, įvesk {word}",
@@ -2450,5 +2448,6 @@
   "{site} is off, so the link is sent as written": "{site} išjungta, todėl nuoroda siunčiama nepakeista",
   "{text} text, {voice} voice": "{text} tekstiniai, {voice} balso",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 ir brūkšniai aplink kategorijų pavadinimus.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 ir vėliavos, kad ir kur jos būtų pavadinime."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 ir vėliavos, kad ir kur jos būtų pavadinime.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Išskleiskite /shrug, /tableflip, /lenny, dinaminius /ts Discord laiko žymes ir pasirinktines makrokomandas."
 }

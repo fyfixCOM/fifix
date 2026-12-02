@@ -631,7 +631,6 @@
   "Everything below goes into a backup.": "नीचे दिखाई गई हर चीज़ बैकअप में जाती है।",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "बाकी सब वही है जो Discord पहले से लोड कर चुका है, और विंडो खुली रहने तक अपडेट होता रहता है।",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "मौजूदा सर्वरों को स्टार्टअप पर सीड किया जाता है और कभी छुआ नहीं जाता। आपके द्वारा शामिल किए गए केवल बिल्कुल नए सर्वर ही अपडेट किए जाते हैं।",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/श्रग, /टेबलफ्लिप, /लेनी, डायनामिक /टीएस डिस्कॉर्ड टाइमस्टैम्प और कस्टम मैक्रोज़ का विस्तार करें।",
   "Expand message bar": "मैसेज बार बड़ा करें",
   "Expand the message bar": "मैसेज बार बड़ा करें",
   "Experimental": "प्रायोगिक",
@@ -1913,7 +1912,6 @@
   "Twitch or YouTube URL (optional)": "ट्विच या यूट्यूब यूआरएल (वैकल्पिक)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "टाइप करें \"/tr हैलो!\" या \"/tr ja नमस्ते!\" केवल उस संदेश का अनुवाद करने के लिए.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "अपने टेक्स्ट के बाद /shrug, /tableflip, /unflip या /lenny लिखें और चेहरा जुड़ जाएगा।",
   "Type a long message": "एक लंबा संदेश लिखो",
   "Type past the limit. Long messages are sent in parts.": "सीमा से ज़्यादा लिखें। लंबे मैसेज हिस्सों में भेजे जाते हैं।",
   "Type {word} to continue": "जारी रखने के लिए {word} लिखें",
@@ -2393,5 +2391,6 @@
   "{site} is off, so the link is sent as written": "{site} बंद है, इसलिए लिंक वैसा ही भेजा जाता है",
   "{text} text, {voice} voice": "{text} टेक्स्ट, {voice} वॉइस",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 और कैटेगरी नामों के आसपास की लाइनें।",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 और झंडे, नाम में कहीं भी हों।"
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 और झंडे, नाम में कहीं भी हों।",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/श्रग, /टेबलफ्लिप, /लेनी, डायनामिक /टीएस डिस्कॉर्ड टाइमस्टैम्प और कस्टम मैक्रोज़ का विस्तार करें।"
 }

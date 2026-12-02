@@ -637,7 +637,6 @@
   "Everything below goes into a backup.": "Всё это попадёт в резервную копию.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Всё остальное берётся из уже загруженных Discord данных и обновляется, пока окно открыто.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Существующие серверы заполняются при запуске и никогда не трогаются. Обновляются только новые серверы, к которым вы присоединяетесь.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Разверните /shrug, /tableflip, /lenny, динамические /ts временные метки Discord и пользовательские макросы.",
   "Expand message bar": "Развернуть панель сообщений",
   "Expand the message bar": "Развернуть панель сообщений",
   "Experimental": "Экспериментально",
@@ -1926,7 +1925,6 @@
   "Twitch or YouTube URL (optional)": "URL-адрес Twitch или YouTube (необязательно)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Введите «/tr Привет!» или \"/tr ja Привет!\" только для перевода этого сообщения.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Напиши /shrug, /tableflip, /unflip или /lenny после текста, чтобы добавить рожицу.",
   "Type a long message": "Напиши длинное сообщение",
   "Type past the limit. Long messages are sent in parts.": "Пишите больше лимита. Длинные сообщения уходят по частям.",
   "Type {word} to continue": "Введите {word}, чтобы продолжить",
@@ -2454,5 +2452,6 @@
   "{site} is off, so the link is sent as written": "{site} выключен, поэтому ссылка отправляется как есть",
   "{text} text, {voice} voice": "{text} текстовых, {voice} голосовых",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 и черты вокруг названий категорий.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 и флаги, где бы они ни стояли в названии."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 и флаги, где бы они ни стояли в названии.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Разверните /shrug, /tableflip, /lenny, динамические /ts временные метки Discord и пользовательские макросы."
 }

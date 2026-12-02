@@ -150,7 +150,7 @@
     if (features.socialActions) selectModules([5209, 8660, 15675]);
     if (features.searchMessageWeb || features.copyWithContext || features.messageLinks) selectModules([12633]);
     if (features.mentionGuard || features.duplicateGuard || features.secretGuard || features.inviteGuard || features.tidyOutgoing) selectModules([8660]);
-    if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.slashFaces || features.randomTools || features.timestampShortcuts || features.spoilerShortcut || features.capsGuard || features.wallGuard) selectModules([8660]);
+    if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.randomTools || features.timestampShortcuts || features.spoilerShortcut || features.capsGuard || features.wallGuard) selectModules([8660]);
     if (features.saveExpressions) selectModules([1417, 6969, 7010, 8633, 11299, 11375]);
     if (features.spotifyShare) selectModules([1388, 6058, 8633, 15675]);
     if (features.expandBios) selectModules([15481]);
@@ -182,7 +182,7 @@
     if (features.quests) selectModules([584, 8808, 10133, 8857, 16119, 16154]);
     if (features.creationDate) selectModules([5248, 15872, 19068]);
     if (features.customRPC) selectModules([584, 5131, 5177, 5248, 6058]);
-    const revision = "0.1.1";
+    const revision = "0.1.2";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
     // The exact Discord build these patches were compiled for (DiscordPatches.kt versionCode). Diagnostics compare it
@@ -196,8 +196,10 @@
     // whole feature then did nothing while its settings row said it was on. Those modules are re-hooked below.
     const earlyModules = new Map();
     // Every feature starts off: nothing changes in Discord until you turn it on. Options inside a feature keep
-    // their own defaults, so turning a feature on does what it says straight away.
-    const settings = { debugLog: false, crashScreen: false, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: false, stickers: false, hyperlinks: false,
+    // their own defaults, so turning a feature on does what it says straight away. The one exception is Fifix's own
+    // Troubleshooting pair: Debug logging and the crash screen start on, so the first problem after a fresh install
+    // is already recorded and shown instead of vanishing.
+    const settings = { debugLog: true, crashScreen: true, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: false, stickers: false, hyperlinks: false,
         noTyping: false, quickDelete: false, noDelete: false, noDeleteSave: false, noDeleteLimit: 0, noDeleteEdits: false, noDeleteColor: "default", noDeleteBrightness: 50, noDeleteLogDeleted: false, noDeleteLogEdits: false, noDeleteLogOwn: false, noDeleteLogBots: false,
         jumpToTop: false, hiddenChannels: false, hiddenChannelsMenu: false, pastelize:false, pastelAll:false, pastelContent:false, platformIndicators:false, piDmHeader:true, piUserList:true, piProfile:true, piHideMobile:true, reviewDB:false, reviewWarning:true, readAll:false, readAllMode:"guilds",
         quests:false, questsVideo:true, questsPlay:true, questsActivity:true, questsEnroll:true, questsPriority:"expiring", questsNotifyDone:true, questsSkippedIds:"",
@@ -264,7 +266,7 @@
         quietInCalls:false, mutedJoinReminder:false,
         callJoinCount:false, aloneAlert:false, voiceSessionTotal:false, lateCallNotice:false,
         mentionGuard:false, duplicateGuard:false, secretGuard:false, inviteGuard:false, tidyOutgoing:false,
-        autoCapitalize:false, limitRepeats:false, emoticonEmoji:false, suppressLinkEmbeds:false, slashFaces:false, randomTools:false, timestampShortcuts:false, spoilerShortcut:false, capsGuard:false, wallGuard:false,
+        autoCapitalize:false, limitRepeats:false, emoticonEmoji:false, suppressLinkEmbeds:false, randomTools:false, timestampShortcuts:false, spoilerShortcut:false, capsGuard:false, wallGuard:false,
         patPat:false, socialActions:false, searchMessageWeb:false, copyWithContext:false, messageLinks:false,
         copyCodeBlocks:false,
         screenshotRedactor:false, screenshotRedactorNames:true, screenshotRedactorAvatars:true, screenshotRedactorSecrets:true,
@@ -280,7 +282,7 @@
     let DEFAULT_SETTINGS = null;
     function defaultSettings() {
         return DEFAULT_SETTINGS || (DEFAULT_SETTINGS = Object.freeze({
-            debugLog: false, crashScreen: false, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: false, stickers: false, hyperlinks: false,
+            debugLog: true, crashScreen: true, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: false, stickers: false, hyperlinks: false,
             noTyping: false, quickDelete: false, noDelete: false, noDeleteSave: false, noDeleteLimit: 0, noDeleteEdits: false, noDeleteColor: "default", noDeleteBrightness: 50, noDeleteLogDeleted: false, noDeleteLogEdits: false, noDeleteLogOwn: false, noDeleteLogBots: false,
             jumpToTop: false, hiddenChannels: false, hiddenChannelsMenu: false, pastelize: false, pastelAll: false, pastelContent: false, platformIndicators: false, piDmHeader: false, piUserList: false, piProfile: false, piHideMobile: false, reviewDB: false, reviewWarning: false, readAll: false, readAllMode: "guilds",
             quests: false, questsVideo: false, questsPlay:true, questsActivity: false, questsEnroll: false, questsPriority: "expiring", questsNotifyDone: false, questsSkippedIds: "",
@@ -347,7 +349,7 @@
             quietInCalls: false, mutedJoinReminder: false,
             callJoinCount: false, aloneAlert: false, voiceSessionTotal: false, lateCallNotice: false,
             mentionGuard: false, duplicateGuard: false, secretGuard: false, inviteGuard: false, tidyOutgoing: false,
-            autoCapitalize: false, limitRepeats: false, emoticonEmoji: false, suppressLinkEmbeds: false, slashFaces: false, randomTools: false, timestampShortcuts: false, spoilerShortcut: false, capsGuard: false, wallGuard: false,
+            autoCapitalize: false, limitRepeats: false, emoticonEmoji: false, suppressLinkEmbeds: false, randomTools: false, timestampShortcuts: false, spoilerShortcut: false, capsGuard: false, wallGuard: false,
             patPat: false, socialActions: false, searchMessageWeb: false, copyWithContext: false, messageLinks: false,
             copyCodeBlocks: false,
             screenshotRedactor: false, screenshotRedactorNames: false, screenshotRedactorAvatars: false, screenshotRedactorSecrets: false,
@@ -666,9 +668,11 @@
     // 1.20.0 folded Spaces in channel names into Clean channel names: someone who only had spaces on keeps exactly that
     // (cleaning on, with only its Spaces option), and someone who had both keeps both.
     function migrateSettings(raw) {
-        // Debug logging became on by default: a settings file from before turns it on once. Turning it off saves
-        // debugLogDefaultOn with the file, so it stays off after that.
-        if (raw && typeof raw === "object" && raw.debugLogDefaultOn !== true) raw.debugLog = true;
+        // Debug logging and the crash screen became on by default in 0.1.2: a settings file from before (which saved
+        // debugLog:false, because that is what the switch said) would otherwise keep both off for ever and start a
+        // report with nothing behind it. Turning either one off saves debugLogDefaultOn with the file, so a deliberate
+        // choice is never overridden again.
+        if (raw && typeof raw === "object" && raw.debugLogDefaultOn !== true) { raw.debugLog = true; raw.crashScreen = true; }
         // 1.20.0 folded Hide the gift button, Hide the call button, Hide extra buttons and Hide the Quests banner into Remove
         // anything: whatever they hid stays removed, as Remove anything spots.
         if (raw && typeof raw === "object" && (raw.hideGift === true || raw.hideCall === true || raw.hideButtons === true || raw.hideQuestDock === true)) {
@@ -1157,6 +1161,9 @@
             if (features.noHandsfree && enabled("noHandsfree")) patchHit("noHandsfree");
             if (features.hypeSquad && enabled("hypeSquad")) patchHit("hypeSquad");
             debugLogReady();
+            // Both of these start on, so the native side is told what the saved file says right away: a switch turned
+            // back on takes effect without a restart, and a fresh install leaves the crash screen armed.
+            diagCall(settings.crashScreen ? "screen:on" : "screen:off").catch(() => {});
             if (features.backgroundMedia) { backgroundMediaStart(); if (enabled("backgroundMedia")) patchHit("backgroundMedia"); }
             if (features.nitroThemes && settings.nitroThemes) { nitroThemeRecheck(); patchHit("nitroThemes"); }
             if ((features.nitroThemes || features.accountSwitcher) && nitroThemeHasAny()) later(nitroThemeReapply, 0);
@@ -1612,7 +1619,7 @@
         customRPC:[7438, "GameControllerIcon"], textMacros:[11858, "KeyboardIcon"], autoVoiceMute:[13050, "MicrophoneIcon"],
         voiceLogger:[7432, "VoiceNormalIcon"], forceKrisp:[11071, "WaveformIcon"],
         inAppBranding:[17885, "PaintPaletteIcon"], statusPresets:[15961, "ChatSmileIcon"], keepScreenAwake:[10467, "ScreenIcon"],
-        autoMuteNewGuilds:[10994, "BellSlashIcon"], translateOutgoing:[10505, "LanguageIcon"], mentionGuard:[8087, "AtIcon"], duplicateGuard:[6023, "CopyIcon"], secretGuard:[8092, "LockIcon"], inviteGuard:[6019, "LinkIcon"], tidyOutgoing:[13355, "SparklesIcon"], autoCapitalize:[11858, "KeyboardIcon"], limitRepeats:[10901, "PencilIcon"], emoticonEmoji:[13355, "SparklesIcon"], suppressLinkEmbeds:[8393, "LinkExternalSmallIcon"], capsGuard:[8160, "WarningIcon"], wallGuard:[8160, "WarningIcon"], slashFaces:[6021, "SendMessageIcon"], randomTools:[13355, "SparklesIcon"], timestampShortcuts:[12557, "TimerIcon"], spoilerShortcut:[11855, "PencilSparkleIcon"], patPat:[13355, "SparklesIcon"], socialActions:[7432, "VoiceNormalIcon"], searchMessageWeb:[7826, "MagnifyingGlassIcon"], copyWithContext:[6023, "CopyIcon"], messageLinks:[6019, "LinkIcon"], saveExpressions:[6025, "DownloadIcon"],
+        autoMuteNewGuilds:[10994, "BellSlashIcon"], translateOutgoing:[10505, "LanguageIcon"], mentionGuard:[8087, "AtIcon"], duplicateGuard:[6023, "CopyIcon"], secretGuard:[8092, "LockIcon"], inviteGuard:[6019, "LinkIcon"], tidyOutgoing:[13355, "SparklesIcon"], autoCapitalize:[11858, "KeyboardIcon"], limitRepeats:[10901, "PencilIcon"], emoticonEmoji:[13355, "SparklesIcon"], suppressLinkEmbeds:[8393, "LinkExternalSmallIcon"], capsGuard:[8160, "WarningIcon"], wallGuard:[8160, "WarningIcon"], randomTools:[13355, "SparklesIcon"], timestampShortcuts:[12557, "TimerIcon"], spoilerShortcut:[11855, "PencilSparkleIcon"], patPat:[13355, "SparklesIcon"], socialActions:[7432, "VoiceNormalIcon"], searchMessageWeb:[7826, "MagnifyingGlassIcon"], copyWithContext:[6023, "CopyIcon"], messageLinks:[6019, "LinkIcon"], saveExpressions:[6025, "DownloadIcon"],
         spotifyShare:[18806, "SpotifyNeutralIcon"], expandBios:[17581, "FullscreenEnterIcon"], autoSpoilerUploads:[7633, "EyeSlashIcon"],
         noteIndicators:[11073, "FileIcon"], recentChannels:[6032, "ClockIcon"], callVibration:[10996, "BellIcon"],
         charCounter:[18299, "LettersIcon"], persistentDrafts:[10901, "PencilIcon"], privacyQuickPanel:[11224, "ShieldIcon"],
@@ -1743,7 +1750,7 @@
         openSpotifyInApp:["Spotify", "Spotify app", "Spotify link", "Open in Spotify"],
         startupTimings:["Startup", "Cold start", "Benchmark", "Profiler", "Hermes", "Heap", "GC", "RAM"],
         customRPC:["RPC", "Rich Presence", "Custom status", "Playing", "Streaming", "Listening", "Watching", "Competing", "Activity", "Buttons", "Images", "Party", "Profiles"],
-        textMacros:["Macros", "Shortcuts", "Shrug", "Tableflip", "Lenny", "Timestamps", "/ts", "Emoticons", "Snippets"],
+        textMacros:["Macros", "Shortcuts", "Tableflip", "Lenny", "Timestamps", "/ts", "Emoticons", "Snippets"],
         autoVoiceMute:["Auto mute", "Auto deafen", "Voice join", "Mic", "Microphone", "Voice channel"],
         voiceLogger:["Voice logger", "Join", "Leave", "Voice alerts", "Voice activity", "Call log"],
         forceKrisp:["Krisp", "Fullband", "Noise cancellation", "Voice quality", "Microphone", "Audio"],
@@ -1757,7 +1764,6 @@
         suppressLinkEmbeds:["Embed", "Preview", "Link", "Suppress", "Hide"],
         capsGuard:["Caps", "Shouting", "Capital", "Uppercase", "Guard"],
         wallGuard:["Long", "Wall of text", "Length", "Guard"],
-        slashFaces:["Shrug", "Tableflip", "Lenny", "Face", "Kaomoji"],
         randomTools:["Dice", "Roll", "Coin", "Flip", "Pick", "Random"],
         timestampShortcuts:["Time", "Timestamp", "/now", "/in", "/at", "Time zone"],
         spoilerShortcut:["Spoiler", "/spoiler", "Hide", "Shortcut"],
@@ -2666,7 +2672,6 @@
         toggle("sending", "suppressLinkEmbeds", "Hide link previews on send", "Wraps links in <> so Discord does not embed them. A message that is only one link is left alone.");
         toggle("sending", "capsGuard", "Caps lock guard", "Asks before you send a long message that is mostly capital letters.");
         toggle("sending", "wallGuard", "Long message guard", "Asks before you send a message over 1200 characters.");
-        toggle("sending", "slashFaces", "Text face shortcuts", "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.");
         toggle("sending", "randomTools", "Dice and coin shortcuts", "Send /flip, /roll 2d6 or /pick a, b, c to get a random result in chat.");
         toggle("sending", "timestampShortcuts", "Time shortcuts", "Send /now, /in 10m or /at 18:30 to post a time everyone sees in their own time zone.");
         toggle("sending", "spoilerShortcut", "Spoiler shortcut", "Start a message with /spoiler to hide the rest behind a spoiler tag.");
@@ -2715,7 +2720,7 @@
         withOptions("advanced", "startupTimings", "FIFIX_STARTUPTIMINGS", "Startup & memory profiler", "View real Discord cold-start timings, Hermes JS heap stats, and trim memory.", "Startup profiler", StartupTimingsSettings);
         withOptions("people", "customRPC", "FIFIX_CUSTOMRPC", "Custom Rich Presence", "Rich Presence Studio with images, clickable buttons, party size, timers, and saved profiles.", "Rich Presence Studio", CustomRPCSettings);
         withOptions("people", "statusPresets", "FIFIX_STATUSPRESETS", "Custom status presets", "Save unlimited custom Discord statuses and switch presence in one tap.", "Status presets", StatusPresetsSettings);
-        withOptions("sending", "textMacros", "FIFIX_TEXTMACROS", "Quick text macros & timestamps", "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.", "Text macros", TextMacrosSettings);
+        withOptions("sending", "textMacros", "FIFIX_TEXTMACROS", "Quick text macros & timestamps", "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.", "Text macros", TextMacrosSettings);
         withOptions("sending", "translateOutgoing", "FIFIX_TRANSLATEOUT", "Translate outgoing messages", "Translate messages you send via /tr <lang> or auto-translate mode via Google Translate.", "Translate outgoing", TranslateOutgoingSettings);
         withOptions("sending", "autoSpoilerUploads", "FIFIX_AUTOSPOILER", "Auto-spoiler media uploads", "Automatically mark uploaded photos, videos, or all files as spoilers.", "Auto-spoiler uploads", AutoSpoilerUploadsSettings);
         withOptions("servers", "autoVoiceMute", "FIFIX_AUTOVOICEMUTE", "Auto-mute / deafen on voice join", "Automatically mute your mic or deafen when joining a voice channel without fighting manual unmuting.", "Auto-mute on join", AutoVoiceMuteSettings);
@@ -23652,12 +23657,11 @@
             } catch (_) { send(); }
         });
     }
-    // 73. Text extras: autoCapitalize, limitRepeats, emoticonEmoji, suppressLinkEmbeds, slashFaces, randomTools, timestampShortcuts,
+    // 73. Text extras: autoCapitalize, limitRepeats, emoticonEmoji, suppressLinkEmbeds, randomTools, timestampShortcuts,
     // spoilerShortcut. One #7598 sendMessage hook placed outside the send guards, so the guards see the final text.
     const TEXT_EXTRA_SKIP = /```[\s\S]*?```|`[^`\n]*`|<(?:@!?&?|#|a?:\w+:|t:)[^>\n]*>|https?:\/\/[^\s<>]+/g;
     const TEXT_EMOTICONS = {":)":"\uD83D\uDE42", ":-)":"\uD83D\uDE42", ":D":"\uD83D\uDE04", ":-D":"\uD83D\uDE04", ":(":"\uD83D\uDE41", ":-(":"\uD83D\uDE41", ";)":"\uD83D\uDE09", ";-)":"\uD83D\uDE09",
         ":P":"\uD83D\uDE1B", ":p":"\uD83D\uDE1B", ":-P":"\uD83D\uDE1B", "<3":"❤️", ":O":"\uD83D\uDE2E", ":o":"\uD83D\uDE2E", "XD":"\uD83D\uDE06", ":'(":"\uD83D\uDE22"};
-    const TEXT_FACES = {"/shrug":"¯\\\\\\_(ツ)\\_/¯", "/tableflip":"(╯°□°)╯︵ ┻━┻", "/unflip":"┬─┬ ノ( ゜-゜ノ)", "/lenny":"( ͡° ͜ʖ ͡°)"};
     function textExtrasMap(text, fn) {
         const re = new RegExp(TEXT_EXTRA_SKIP.source, "g");
         let out = "", last = 0, m;
@@ -23668,7 +23672,6 @@
     function textExtrasCommand(text) {
         const trimmed = text.trim(), first = trimmed.split(/\s+/)[0].toLowerCase(), rest = trimmed.slice(first.length).trim();
         const now = Math.floor(Date.now() / 1000);
-        if (enabled("slashFaces") && TEXT_FACES[first]) { patchHit("slashFaces"); return (rest ? rest + " " : "") + TEXT_FACES[first]; }
         if (enabled("spoilerShortcut") && first === "/spoiler" && rest) { patchHit("spoilerShortcut"); return "||" + rest + "||"; }
         if (enabled("randomTools")) {
             if (first === "/flip") { patchHit("randomTools"); return "\uD83E\uDE99 " + (Math.random() < 0.5 ? "Heads" : "Tails"); }
@@ -24117,7 +24120,7 @@
                     icon:rowIcon(6030, "TrashIcon"), disabled:perfState.busy, onPress:() => perfRunTrim(false)}) : null,
                 Row ? el(Row, {key:"restart", label:tr("Restart Discord cleanly"), subLabel:tr("Cold-reloads Hermes and Android views to reclaim fragmented memory."),
                     icon:rowIcon(12100, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null),
-            footnote("note", "Debug logging is off by default for maximum speed. All memory numbers come directly from Hermes and Android Runtime.")
+            footnote("note", "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.")
         ].filter(Boolean));
     }
 
@@ -25524,7 +25527,6 @@
     // 46. Quick Text Macros & Discord Timestamps (textMacros): expands built-in emoticons, /ts timestamps & custom macros via #7598.
     // Protects fenced code blocks, inline code spans, and URLs so code snippets are never corrupted.
     const TEXT_MACROS_BUILTIN = {
-        "/shrug":"\u00af\\_(\u30c4)_/\u00af",
         "/tableflip":"(\u256f\u00b0\u25a1\u00b0)\u256f\ufe35 \u253b\u2501\u253b",
         "/flip":"(\u256f\u00b0\u25a1\u00b0)\u256f\ufe35 \u253b\u2501\u253b",
         "/unflip":"\u252c\u2500\u252c\u30ce( \u00ba _ \u00ba\u30ce)",
@@ -25626,7 +25628,7 @@
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(11858, "KeyboardIcon"), "textMacros"),
             el(Group, {key:"opts", title:tr("Built-in macros")},
-                switchRow(Switch, "textMacrosBuiltin", "Built-in emoticons", "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.", rowIcon(15961, "ChatSmileIcon")),
+                switchRow(Switch, "textMacrosBuiltin", "Built-in emoticons", "Expands /tableflip, /unflip, /lenny and /disapprove when sending.", rowIcon(15961, "ChatSmileIcon")),
                 switchRow(Switch, "textMacrosTimestamps", "Dynamic /ts timestamps", "Expands /ts, /ts +30m, /ts +2h and /ts 18:30 into live Discord timestamps.", rowIcon(6032, "ClockIcon"))),
             el(Group, {key:"custom", title:tr("Custom macros (trigger=replacement)")},
                 macroInput ? el(RN.View, {key:"input", style:{paddingHorizontal:14, paddingVertical:10}}, macroInput) : null,
@@ -30947,7 +30949,7 @@
                 if (features.translateOutgoing) actions = hookExport(actions, "sendMessage", translateOutgoingSend);
                 if (features.bypassSlowmode) actions = hookExport(actions, "sendMessage", bypassSlowmodeSend);
                 if (features.mentionGuard || features.duplicateGuard || features.secretGuard || features.inviteGuard || features.tidyOutgoing || features.capsGuard || features.wallGuard) actions = hookExport(actions, "sendMessage", sendGuardsSend);
-                if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.slashFaces || features.randomTools || features.timestampShortcuts || features.spoilerShortcut) actions = hookExport(actions, "sendMessage", textExtrasSend);
+                if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.randomTools || features.timestampShortcuts || features.spoilerShortcut) actions = hookExport(actions, "sendMessage", textExtrasSend);
                 // Outermost: it asks about what actually goes out, after every other text rewrite above.
                 if (features.sendGuardRail) actions = hookExport(actions, "sendMessage", sendGuardRailSend);
                 msgActions = actions;
@@ -31103,7 +31105,7 @@
         584:["validUser"], 1087:["customIdle"], 2029:["noConfirmPin", "quickDelete"], 1285:["tenorGifs"],
         1417:["fullImages"], 5177:["serverEdit"], 5485:["landscapeFull"], 5944:["cleanChannels"],
         6058:["platformIndicators"], 7316:["dndBanners"], 6925:["voiceOptions"], 7894:["systemEmoji"],
-        7320:["cleanLinks"], 8134:["silentLeave"], 8660:["fixEmbeds", "silentDelete", "silentEdit", "mentionGuard", "duplicateGuard", "secretGuard", "inviteGuard", "tidyOutgoing", "autoCapitalize", "limitRepeats", "emoticonEmoji", "suppressLinkEmbeds", "slashFaces", "randomTools", "timestampShortcuts", "spoilerShortcut", "capsGuard", "wallGuard"],
+        7320:["cleanLinks"], 8134:["silentLeave"], 8660:["fixEmbeds", "silentDelete", "silentEdit", "mentionGuard", "duplicateGuard", "secretGuard", "inviteGuard", "tidyOutgoing", "autoCapitalize", "limitRepeats", "emoticonEmoji", "suppressLinkEmbeds", "randomTools", "timestampShortcuts", "spoilerShortcut", "capsGuard", "wallGuard"],
         9159:["messageHighlight", "voice", "voiceDownload"], 8889:["compressUploads"], 8899:["anonFiles"],
         9196:["gestures"], 7655:["alwaysTrust"], 11157:["splitMessages"], 11865:["jumpToTop"],
         11299:["cloneExpressions"], 12633:["localBookmarks", "localEdit", "noDelete", "partialCopy", "viewRaw", "searchMessageWeb", "copyWithContext", "messageLinks"],

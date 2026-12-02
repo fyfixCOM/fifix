@@ -636,7 +636,6 @@
   "Everything below goes into a backup.": "Tot ce e mai jos intră într-un backup.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Restul vine din ce a încărcat deja Discord și se actualizează cât timp fereastra e deschisă.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Serverele existente sunt introduse la pornire și nu sunt niciodată atinse. Numai serverele noi la care vă alăturați sunt actualizate.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Extindeți /shrug, /tableflip, /lenny, marcajele temporale Discord dinamice /ts și macrocomenzile personalizate.",
   "Expand message bar": "Extinde bara de mesaje",
   "Expand the message bar": "Extinde bara de mesaje",
   "Experimental": "Experimental",
@@ -1925,7 +1924,6 @@
   "Twitch or YouTube URL (optional)": "Adresa URL Twitch sau YouTube (opțional)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Tastați „/tr Bună ziua!” sau \"/tr ja Salut!\" pentru a traduce doar acel mesaj.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Scrie /shrug, /tableflip, /unflip sau /lenny după text ca să adaugi fața.",
   "Type a long message": "Scrie un mesaj lung",
   "Type past the limit. Long messages are sent in parts.": "Scrie peste limită. Mesajele lungi sunt trimise în părți.",
   "Type {word} to continue": "Scrie {word} ca să continui",
@@ -2450,5 +2448,6 @@
   "{site} is off, so the link is sent as written": "{site} e dezactivat, așa că linkul e trimis așa cum e",
   "{text} text, {voice} voice": "{text} text, {voice} voce",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 și barele din jurul numelor de categorii.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 și steaguri, oriunde ar fi în nume."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 și steaguri, oriunde ar fi în nume.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Extindeți /shrug, /tableflip, /lenny, marcajele temporale Discord dinamice /ts și macrocomenzile personalizate."
 }

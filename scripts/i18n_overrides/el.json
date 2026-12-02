@@ -631,7 +631,6 @@
   "Everything below goes into a backup.": "Όλα τα παρακάτω μπαίνουν σε ένα αντίγραφο ασφαλείας.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Όλα τα υπόλοιπα προέρχονται από όσα έχει ήδη φορτώσει το Discord και ενημερώνονται όσο το παράθυρο είναι ανοιχτό.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Οι υπάρχοντες διακομιστές έχουν δημιουργηθεί κατά την εκκίνηση και δεν αγγίζονται ποτέ. Ενημερώνονται μόνο οι ολοκαίνουργιοι διακομιστές στους οποίους συμμετέχετε.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Αναπτύξτε τα /shrug, /tableflip, /lenny, δυναμικές σημάνσεις /ts Discord και προσαρμοσμένες μακροεντολές.",
   "Expand message bar": "Ανάπτυξη γραμμής μηνυμάτων",
   "Expand the message bar": "Ανάπτυξη της γραμμής μηνυμάτων",
   "Experimental": "Πειραματικό",
@@ -1913,7 +1912,6 @@
   "Twitch or YouTube URL (optional)": "URL Twitch ή YouTube (προαιρετικό)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Πληκτρολογήστε \"/tr Γεια σας!\" ή \"/tr ja Γεια σου!\" για να μεταφράσετε μόνο αυτό το μήνυμα.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Γράψε /shrug, /tableflip, /unflip ή /lenny μετά το κείμενό σου για να προστεθεί το πρόσωπο.",
   "Type a long message": "Γράψε ένα μεγάλο μήνυμα",
   "Type past the limit. Long messages are sent in parts.": "Γράψε πέρα από το όριο. Τα μεγάλα μηνύματα στέλνονται σε μέρη.",
   "Type {word} to continue": "Πληκτρολόγησε {word} για να συνεχίσεις",
@@ -2393,5 +2391,6 @@
   "{site} is off, so the link is sent as written": "Το {site} είναι ανενεργό, οπότε ο σύνδεσμος στέλνεται όπως είναι",
   "{text} text, {voice} voice": "{text} κειμένου, {voice} φωνής",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 και οι γραμμές γύρω από τα ονόματα κατηγοριών.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 και σημαίες, όπου κι αν βρίσκονται στο όνομα."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 και σημαίες, όπου κι αν βρίσκονται στο όνομα.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Αναπτύξτε τα /shrug, /tableflip, /lenny, δυναμικές σημάνσεις /ts Discord και προσαρμοσμένες μακροεντολές."
 }

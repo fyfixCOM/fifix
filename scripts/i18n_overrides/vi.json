@@ -616,7 +616,6 @@
   "Everything below goes into a backup.": "Mọi thứ bên dưới đều có trong bản sao lưu.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Mọi thứ khác lấy từ dữ liệu Discord đã tải và cập nhật trong khi cửa sổ đang mở.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Các máy chủ hiện tại được cài đặt sẵn khi khởi động và không bao giờ được chạm tới. Chỉ những máy chủ hoàn toàn mới mà bạn tham gia mới được cập nhật.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Mở rộng /nhún vai, /tableflip, /lenny, động /ts Dấu thời gian Discord và macro tùy chỉnh.",
   "Expand message bar": "Mở rộng thanh tin nhắn",
   "Expand the message bar": "Mở rộng thanh tin nhắn",
   "Experimental": "Thử nghiệm",
@@ -1877,7 +1876,6 @@
   "Twitch or YouTube URL (optional)": "URL Twitch hoặc YouTube (tùy chọn)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Nhập \"/tr Xin chào!\" hoặc \"/tr ja Xin chào!\" chỉ để dịch tin nhắn đó.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Gõ /shrug, /tableflip, /unflip hoặc /lenny sau văn bản để thêm khuôn mặt.",
   "Type a long message": "Gõ một tin nhắn dài",
   "Type past the limit. Long messages are sent in parts.": "Gõ vượt giới hạn. Tin nhắn dài được gửi thành nhiều phần.",
   "Type {word} to continue": "Nhập {word} để tiếp tục",
@@ -2230,5 +2228,6 @@
   "{site} is off, so the link is sent as written": "{site} đang tắt nên liên kết được gửi nguyên văn",
   "{text} text, {voice} voice": "{text} văn bản, {voice} thoại",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 và các vạch quanh tên danh mục.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 và cờ, dù nằm ở đâu trong tên."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 và cờ, dù nằm ở đâu trong tên.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Mở rộng /nhún vai, /tableflip, /lenny, động /ts Dấu thời gian Discord và macro tùy chỉnh."
 }

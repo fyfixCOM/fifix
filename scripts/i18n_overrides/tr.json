@@ -631,7 +631,6 @@
   "Everything below goes into a backup.": "Aşağıdaki her şey yedeğe girer.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Geri kalan her şey Discord'un zaten yüklediklerinden gelir ve pencere açıkken güncellenir.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Mevcut sunucular başlangıçta ekilir ve hiçbir zaman dokunulmaz. Yalnızca katıldığınız yepyeni sunucular güncellenir.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug, /tableflip, /lenny,dynamic /ts Discord zaman damgalarını ve özel makroları genişletin.",
   "Expand message bar": "Mesaj çubuğunu genişlet",
   "Expand the message bar": "Mesaj çubuğunu genişlet",
   "Experimental": "Deneysel",
@@ -1913,7 +1912,6 @@
   "Twitch or YouTube URL (optional)": "Twitch veya YouTube URL'si (isteğe bağlı)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "\"/tr Merhaba!\" yazın veya \"/tr ja Merhaba!\" yalnızca bu mesajı çevirmek için.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Yüzü eklemek için metninden sonra /shrug, /tableflip, /unflip veya /lenny yaz.",
   "Type a long message": "Uzun bir mesaj yaz",
   "Type past the limit. Long messages are sent in parts.": "Sınırı aşarak yaz. Uzun mesajlar parçalar halinde gönderilir.",
   "Type {word} to continue": "Devam etmek için {word} yaz",
@@ -2393,5 +2391,6 @@
   "{site} is off, so the link is sent as written": "{site} kapalı, bu yüzden bağlantı olduğu gibi gönderilir",
   "{text} text, {voice} voice": "{text} yazı, {voice} ses",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 ve kategori adlarının etrafındaki çizgiler.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 ve bayraklar, adın neresinde olursa olsun."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 ve bayraklar, adın neresinde olursa olsun.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug, /tableflip, /lenny,dynamic /ts Discord zaman damgalarını ve özel makroları genişletin."
 }

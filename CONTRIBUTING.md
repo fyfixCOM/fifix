@@ -59,8 +59,9 @@ So, when you write or change an injected prologue:
 ## Porting fixes from the wider family
 
 Fixes reported against Venus, Bettercord or a fork usually apply here too, because the same upstream code sits
-behind all of them. [PORTING.md](PORTING.md) records what was checked, what was fixed, and what is still open;
-add a row there when you port one, so the next person doesn't re-check it.
+behind all of them. Check a report against this bundle before taking it — the fingerprints, the Discord
+version and the runtime differ — and record the result in `CHANGELOG.md` under *Bug Fixes* with the
+reporter's symptom, so the next person doesn't re-check it.
 
 ## Commits and releases
 

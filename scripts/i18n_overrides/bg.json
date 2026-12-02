@@ -631,7 +631,6 @@
   "Everything below goes into a backup.": "Всичко по-долу влиза в резервното копие.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Всичко останало идва от това, което Discord вече е заредил, и се обновява, докато прозорецът е отворен.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Съществуващите сървъри се поставят при стартиране и никога не се докосват. Само чисто новите сървъри, към които се присъединявате, се актуализират.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Разширете /shrug, /tableflip, /lenny, dynamic /ts Времеви отпечатъци на Discord и персонализирани макроси.",
   "Expand message bar": "Разгъни лентата за съобщения",
   "Expand the message bar": "Разгъване на лентата за съобщения",
   "Experimental": "Експериментално",
@@ -1913,7 +1912,6 @@
   "Twitch or YouTube URL (optional)": "Twitch или YouTube URL (по избор)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Въведете \"/tr Здравейте!\" или \"/tr ja Здравей!\" да преведе само това съобщение.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Напиши /shrug, /tableflip, /unflip или /lenny след текста си, за да добавиш физиономията.",
   "Type a long message": "Напиши дълго съобщение",
   "Type past the limit. Long messages are sent in parts.": "Пишете над ограничението. Дългите съобщения се изпращат на части.",
   "Type {word} to continue": "Въведи {word}, за да продължиш",
@@ -2393,5 +2391,6 @@
   "{site} is off, so the link is sent as written": "{site} е изключен, затова връзката се изпраща както е",
   "{text} text, {voice} voice": "{text} текстови, {voice} гласови",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 и чертите около имената на категориите.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 и знамена, където и да са в името."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 и знамена, където и да са в името.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Разширете /shrug, /tableflip, /lenny, dynamic /ts Времеви отпечатъци на Discord и персонализирани макроси."
 }

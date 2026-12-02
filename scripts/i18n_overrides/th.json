@@ -616,7 +616,6 @@
   "Everything below goes into a backup.": "ทุกอย่างด้านล่างจะอยู่ในข้อมูลสำรอง",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "ข้อมูลอื่นทั้งหมดมาจากสิ่งที่ Discord โหลดไว้แล้ว และอัปเดตตลอดขณะที่หน้าต่างเปิดอยู่",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "เซิร์ฟเวอร์ที่มีอยู่จะถูกเริ่มต้นเมื่อเริ่มต้นและไม่เคยแตะต้องเลย เฉพาะเซิร์ฟเวอร์ใหม่ล่าสุดที่คุณเข้าร่วมเท่านั้นที่ได้รับการอัปเดต",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "ขยาย /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps และมาโครที่กำหนดเอง",
   "Expand message bar": "ขยายแถบข้อความ",
   "Expand the message bar": "ขยายแถบข้อความ",
   "Experimental": "ทดลอง",
@@ -1877,7 +1876,6 @@
   "Twitch or YouTube URL (optional)": "URL ของ Twitch หรือ YouTube (ไม่บังคับ)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "พิมพ์ \"/tr สวัสดี!\" หรือ \"/tr ja สวัสดี!\" เพื่อแปลข้อความนั้นเท่านั้น",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "พิมพ์ /shrug, /tableflip, /unflip หรือ /lenny ต่อท้ายข้อความเพื่อเพิ่มหน้าตา",
   "Type a long message": "พิมพ์ข้อความยาว ๆ",
   "Type past the limit. Long messages are sent in parts.": "พิมพ์เกินขีดจำกัดได้ ข้อความยาวจะถูกส่งเป็นหลายส่วน",
   "Type {word} to continue": "พิมพ์ {word} เพื่อดำเนินการต่อ",
@@ -2230,5 +2228,6 @@
   "{site} is off, so the link is sent as written": "{site} ปิดอยู่ จึงส่งลิงก์ไปตามเดิม",
   "{text} text, {voice} voice": "ข้อความ {text} เสียง {voice}",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 และเส้นรอบชื่อหมวดหมู่",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 และธง ไม่ว่าจะอยู่ตรงไหนในชื่อ"
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 และธง ไม่ว่าจะอยู่ตรงไหนในชื่อ",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "ขยาย /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps และมาโครที่กำหนดเอง"
 }

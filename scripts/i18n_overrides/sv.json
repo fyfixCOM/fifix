@@ -631,7 +631,6 @@
   "Everything below goes into a backup.": "Allt nedan ingår i en säkerhetskopia.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Allt annat kommer från det Discord redan har läst in och uppdateras medan fönstret är öppet.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Befintliga servrar seedas vid start och berörs aldrig. Endast helt nya servrar du ansluter dig till uppdateras.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Expandera /shrug, /tableflip, /lenny, dynamic /ts Discord-tidsstämplar och anpassade makron.",
   "Expand message bar": "Fäll ut meddelandefältet",
   "Expand the message bar": "Fäll ut meddelandefältet",
   "Experimental": "Experimentellt",
@@ -1913,7 +1912,6 @@
   "Twitch or YouTube URL (optional)": "Twitch eller YouTube URL (valfritt)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Skriv \"/t Hej!\" eller \"/tr ja Hej!\" för att bara översätta det meddelandet.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Skriv /shrug, /tableflip, /unflip eller /lenny efter texten för att lägga till ansiktet.",
   "Type a long message": "Skriv ett långt meddelande",
   "Type past the limit. Long messages are sent in parts.": "Skriv förbi gränsen. Långa meddelanden skickas i delar.",
   "Type {word} to continue": "Skriv {word} för att fortsätta",
@@ -2393,5 +2391,6 @@
   "{site} is off, so the link is sent as written": "{site} är av, så länken skickas som den är",
   "{text} text, {voice} voice": "{text} text, {voice} röst",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 och strecken runt kategorinamn.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 och flaggor, var de än står i namnet."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 och flaggor, var de än står i namnet.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Expandera /shrug, /tableflip, /lenny, dynamic /ts Discord-tidsstämplar och anpassade makron."
 }

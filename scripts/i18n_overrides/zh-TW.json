@@ -616,7 +616,6 @@
   "Everything below goes into a backup.": "以下所有內容都會存入備份。",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "其餘內容都來自 Discord 已載入的資料，並會在畫面開啟期間即時更新。",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "現有的伺服器在啟動時就被播種並且從未被觸及。只有您加入的全新伺服器才會更新。",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "展開 /shrug、/tableflip、/lenny、動態 /ts Discord 時間戳記和自訂巨集。",
   "Expand message bar": "展開訊息列",
   "Expand the message bar": "展開訊息列",
   "Experimental": "實驗性",
@@ -1877,7 +1876,6 @@
   "Twitch or YouTube URL (optional)": "Twitch 或 YouTube URL（可選）",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "輸入“/tr 你好！”或“/tr ja 你好！”僅翻譯該訊息。",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "在文字後輸入 /shrug、/tableflip、/unflip 或 /lenny 即可加上對應表情。",
   "Type a long message": "輸入一則長訊息",
   "Type past the limit. Long messages are sent in parts.": "輸入可超過字數上限，長訊息會分段傳送。",
   "Type {word} to continue": "輸入 {word} 以繼續",
@@ -2230,5 +2228,6 @@
   "{site} is off, so the link is sent as written": "{site} 已關閉，所以連結會照原樣傳送",
   "{text} text, {voice} voice": "{text} 個文字、{voice} 個語音",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 以及類別名稱兩側的直線。",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 和旗幟，無論在名稱的哪個位置。"
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 和旗幟，無論在名稱的哪個位置。",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "展開 /shrug、/tableflip、/lenny、動態 /ts Discord 時間戳記和自訂巨集。"
 }

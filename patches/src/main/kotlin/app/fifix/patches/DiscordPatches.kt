@@ -98,7 +98,7 @@ private val knownRuntimeFeatures = linkedSetOf(
     "customRPC", "textMacros", "autoVoiceMute", "voiceLogger", "forceKrisp",
     "inAppBranding", "statusPresets", "keepScreenAwake", "autoMuteNewGuilds", "translateOutgoing",
     "saveExpressions", "spotifyShare", "expandBios", "autoSpoilerUploads", "noteIndicators",
-    "recentChannels", "callVibration", "autoLeaveEmpty", "callSummary", "callReminder", "leaveWhenDeafened", "quietInCalls", "mutedJoinReminder", "callJoinCount", "aloneAlert", "voiceSessionTotal", "lateCallNotice", "mentionGuard", "duplicateGuard", "secretGuard", "inviteGuard", "tidyOutgoing", "autoCapitalize", "limitRepeats", "emoticonEmoji", "suppressLinkEmbeds", "capsGuard", "wallGuard", "slashFaces", "randomTools", "timestampShortcuts", "spoilerShortcut", "patPat", "socialActions", "searchMessageWeb", "copyWithContext", "messageLinks",
+    "recentChannels", "callVibration", "autoLeaveEmpty", "callSummary", "callReminder", "leaveWhenDeafened", "quietInCalls", "mutedJoinReminder", "callJoinCount", "aloneAlert", "voiceSessionTotal", "lateCallNotice", "mentionGuard", "duplicateGuard", "secretGuard", "inviteGuard", "tidyOutgoing", "autoCapitalize", "limitRepeats", "emoticonEmoji", "suppressLinkEmbeds", "capsGuard", "wallGuard", "randomTools", "timestampShortcuts", "spoilerShortcut", "patPat", "socialActions", "searchMessageWeb", "copyWithContext", "messageLinks",
     "charCounter", "persistentDrafts", "privacyQuickPanel", "amoledPreset", "quietHours",
     "shareAsQuote", "voiceVolumeBoost",
     "voiceSleepTimer", "copyCodeBlocks", "messageLinkPreview", "favoriteChannels", "serverEmojiBrowser",
@@ -2049,10 +2049,6 @@ val capsGuard = bundledPlugin("capsGuard", "Caps lock guard",
 @Suppress("unused")
 val wallGuard = bundledPlugin("wallGuard", "Long message guard",
     "Asks before you send a message over 1200 characters.")
-
-@Suppress("unused")
-val slashFaces = bundledPlugin("slashFaces", "Text face shortcuts",
-    "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.")
 
 @Suppress("unused")
 val randomTools = bundledPlugin("randomTools", "Dice and coin shortcuts",

@@ -631,7 +631,6 @@
   "Everything below goes into a backup.": "Alles hieronder gaat in een back-up.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Al het andere komt uit wat Discord al heeft geladen en wordt bijgewerkt zolang het venster open is.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Bestaande servers worden bij het opstarten geplaatst en nooit aangeraakt. Alleen gloednieuwe servers waar u lid van wordt, worden bijgewerkt.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Vouw /shrug, /tableflip, /lenny, dynamische /ts Discord-tijdstempels en aangepaste macro's uit.",
   "Expand message bar": "Berichtbalk uitklappen",
   "Expand the message bar": "Berichtbalk uitklappen",
   "Experimental": "Experimenteel",
@@ -1913,7 +1912,6 @@
   "Twitch or YouTube URL (optional)": "Twitch- of YouTube-URL (optioneel)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Typ \"/tr Hallo!\" of \"/tr ja Hallo!\" om alleen die boodschap te vertalen.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Typ /shrug, /tableflip, /unflip of /lenny achter je tekst om het gezicht toe te voegen.",
   "Type a long message": "Typ een lang bericht",
   "Type past the limit. Long messages are sent in parts.": "Typ voorbij de limiet. Lange berichten worden in delen verstuurd.",
   "Type {word} to continue": "Typ {word} om door te gaan",
@@ -2393,5 +2391,6 @@
   "{site} is off, so the link is sent as written": "{site} staat uit, dus de link wordt verstuurd zoals hij is",
   "{text} text, {voice} voice": "{text} tekst, {voice} spraak",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 en de streepjes rond categorienamen.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 en vlaggen, waar ze ook in de naam staan."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 en vlaggen, waar ze ook in de naam staan.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Vouw /shrug, /tableflip, /lenny, dynamische /ts Discord-tijdstempels en aangepaste macro's uit."
 }

@@ -616,7 +616,6 @@
   "Everything below goes into a backup.": "以下所有内容都会存入备份。",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "其余内容都来自 Discord 已加载的数据，并在界面打开期间实时更新。",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "现有的服务器在启动时就被播种并且从未被触及。只有您加入的全新服务器才会更新。",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "展开 /shrug、/tableflip、/lenny、动态 /ts Discord 时间戳和自定义宏。",
   "Expand message bar": "展开消息栏",
   "Expand the message bar": "展开消息栏",
   "Experimental": "实验性",
@@ -1877,7 +1876,6 @@
   "Twitch or YouTube URL (optional)": "Twitch 或 YouTube URL（可选）",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "输入“/tr 你好！”或“/tr ja 你好！”仅翻译该消息。",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "在文字后输入 /shrug、/tableflip、/unflip 或 /lenny 即可加上对应表情。",
   "Type a long message": "输入一条长消息",
   "Type past the limit. Long messages are sent in parts.": "输入可超出字数限制，长消息会分段发送。",
   "Type {word} to continue": "输入 {word} 继续",
@@ -2230,5 +2228,6 @@
   "{site} is off, so the link is sent as written": "{site} 已关闭，所以链接会原样发送",
   "{text} text, {voice} voice": "{text} 个文字，{voice} 个语音",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 以及类别名称两侧的竖线。",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 和旗帜，无论在名称的哪个位置。"
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 和旗帜，无论在名称的哪个位置。",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "展开 /shrug、/tableflip、/lenny、动态 /ts Discord 时间戳和自定义宏。"
 }

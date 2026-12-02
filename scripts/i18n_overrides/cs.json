@@ -636,7 +636,6 @@
   "Everything below goes into a backup.": "Do zálohy se uloží všechno níže.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Vše ostatní pochází z toho, co už Discord načetl, a aktualizuje se, dokud je okno otevřené.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Stávající servery jsou nasazeny při spuštění a nikdy se jich nedotknete. Aktualizují se pouze zcela nové servery, ke kterým se připojíte.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Rozbalte /shrug, /tableflip, /lenny, dynamic /ts Discord časová razítka a vlastní makra.",
   "Expand message bar": "Rozbalit lištu zpráv",
   "Expand the message bar": "Rozbalit lištu zpráv",
   "Experimental": "Experimentální",
@@ -1925,7 +1924,6 @@
   "Twitch or YouTube URL (optional)": "Twitch nebo YouTube URL (volitelné)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Zadejte \"/tr Ahoj!\" nebo \"/tr ja Ahoj!\" pouze pro překlad této zprávy.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Napiš /shrug, /tableflip, /unflip nebo /lenny za text a přidá se obličej.",
   "Type a long message": "Napiš dlouhou zprávu",
   "Type past the limit. Long messages are sent in parts.": "Pište přes limit. Dlouhé zprávy se pošlou po částech.",
   "Type {word} to continue": "Pokračuj zadáním slova {word}",
@@ -2450,5 +2448,6 @@
   "{site} is off, so the link is sent as written": "{site} je vypnutý, takže se odkaz odešle beze změny",
   "{text} text, {voice} voice": "{text} textových, {voice} hlasových",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 a svislice kolem názvů kategorií.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 a vlajky, ať jsou v názvu kdekoli."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 a vlajky, ať jsou v názvu kdekoli.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Rozbalte /shrug, /tableflip, /lenny, dynamic /ts Discord časová razítka a vlastní makra."
 }

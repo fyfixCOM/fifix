@@ -2,7 +2,7 @@
 """Adds or removes UI texts in every language file and its override set at once, keeping them sorted.
     python3 tests/ui/i18n.py drop "English text" ["Another" ...]   # only texts tr() no longer uses
     python3 tests/ui/i18n.py add texts.json    # {"English": {"de": "...", "fr": "...", ...every language}, ...}
-Plural texts take a dict per language ({"one": ..., "other": ...}). Every translation is still hand-written (AGENTS.md)."""
+Plural texts take a dict per language ({"one": ..., "other": ...}). Every translation is still hand-written (CONTRIBUTING.md)."""
 import glob, json, os, subprocess, sys
 LANG = 'patches/src/main/resources/fifix/i18n'
 def write(path, data): open(path, 'w').write(json.dumps(data, ensure_ascii=False, indent=2) + '\n')

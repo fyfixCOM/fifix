@@ -631,7 +631,6 @@
   "Everything below goes into a backup.": "Alt nedenfor blir med i en sikkerhetskopi.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Alt annet kommer fra det Discord allerede har lastet inn, og oppdateres mens vinduet er åpent.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Eksisterende servere sees ved oppstart og blir aldri rørt. Bare splitter nye servere du blir med i blir oppdatert.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Utvid /shrug, /tableflip, /lenny, dynamisk /ts Discord-tidsstempler og egendefinerte makroer.",
   "Expand message bar": "Utvid meldingsfeltet",
   "Expand the message bar": "Utvid meldingsfeltet",
   "Experimental": "Eksperimentelt",
@@ -1913,7 +1912,6 @@
   "Twitch or YouTube URL (optional)": "Twitch eller YouTube URL (valgfritt)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Skriv \"/t Hei!\" eller \"/tr ja Hei!\" kun å oversette den meldingen.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Skriv /shrug, /tableflip, /unflip eller /lenny etter teksten for å legge til ansiktet.",
   "Type a long message": "Skriv en lang melding",
   "Type past the limit. Long messages are sent in parts.": "Skriv forbi grensen. Lange meldinger sendes i deler.",
   "Type {word} to continue": "Skriv {word} for å fortsette",
@@ -2393,5 +2391,6 @@
   "{site} is off, so the link is sent as written": "{site} er av, så lenken sendes som den er",
   "{text} text, {voice} voice": "{text} tekst, {voice} tale",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 og strekene rundt kategorinavn.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 og flagg, uansett hvor de står i navnet."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 og flagg, uansett hvor de står i navnet.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Utvid /shrug, /tableflip, /lenny, dynamisk /ts Discord-tidsstempler og egendefinerte makroer."
 }

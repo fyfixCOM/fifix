@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* A/B benchmark on the real HBC98 Hermes VM (see AGENTS.md, "Benchmarking optimizations").
+/* A/B benchmark on the real HBC98 Hermes VM (see CONTRIBUTING.md, "Benchmarking optimizations").
  *
  *   node tests/bench/hermes_bench.cjs <bench.js> [--rounds 15] [--min-ms 40]
  *   node tests/bench/hermes_bench.cjs --startup [old-bootstrap.js] [--features '{...}']

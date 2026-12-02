@@ -8,7 +8,7 @@
 
 **Discord, minus the parts you never asked for.**
 
-192 opt-in patches for the Discord Android app — privacy switches, everyday tools, appearance tweaks and a few
+191 opt-in patches for the Discord Android app — privacy switches, everyday tools, appearance tweaks and a few
 creative add-ons — delivered as a Morphe `.mpp` bundle. Nothing is pre-enabled inside the app: you decide,
 one switch at a time.
 
@@ -17,12 +17,12 @@ one switch at a time.
 &nbsp;·&nbsp;
 <a href="https://github.com/fyfixCOM/fifix/releases/latest">Latest release</a>
 &nbsp;·&nbsp;
-<a href="PATCHES.md">All 184 patches</a>
+<a href="PATCHES.md">All 191 patches</a>
 &nbsp;·&nbsp;
 <a href="patches-list.json">Manifest</a>
 </p>
 
-`Discord 355.10 Stable` &nbsp;|&nbsp; `184 patches` &nbsp;|&nbsp; `29 languages` &nbsp;|&nbsp; `GPL-3.0`
+`Discord 355.10 Stable` &nbsp;|&nbsp; `191 patches` &nbsp;|&nbsp; `29 languages` &nbsp;|&nbsp; `GPL-3.0`
 
 </div>
 
@@ -37,7 +37,7 @@ same package** — unless you ask for a copy that installs next to it.
 | | |
 |:--|:--|
 | **Target** | Discord `355.10 Stable` (`versionCode 355010`), Android 8.0+ |
-| **Add-on** | 184 patches in 7 sections — [browse the list](PATCHES.md) |
+| **Add-on** | 191 patches in 7 sections — [browse the list](PATCHES.md) |
 | **Out of the box** | every patch pre-ticked in Morphe; every in-app feature **off** |
 | **Languages** | 29, following your Discord language, English fallback |
 | **License** | GPL-3.0, with provenance kept in [NOTICE](NOTICE) |
@@ -49,7 +49,7 @@ same package** — unless you ask for a copy that installs next to it.
 3. Pick the original **Discord 355.10 Stable** APKM.
 4. Patch → install. Open **Discord → Settings → Fifix** and switch on what you actually want.
 
-Morphe ticks all **192 patches** so a stock run just works; untick anything you would rather not apply.
+Morphe ticks all **191 patches** so a stock run just works; untick anything you would rather not apply.
 Patches only wire features in — the features themselves stay off until you enable them, so a fresh install
 behaves like normal Discord.
 
@@ -73,17 +73,17 @@ manifest (the one patch Morphe hides on purpose).
 
 | Section | Patches | Examples |
 |:--|--:|:--|
-| **Chat & Messages** | 69 | drafts, edit/delete history, bulk delete, raw view, message log, quote reply |
+| **Chat & Messages** | 73 | drafts, edit/delete history, bulk delete, raw view, message log, quote reply |
 | **Voice & Media** | 41 | call timers, mute/deafen automation, volume boost, screen keep-awake, media download |
-| **Servers & Profiles** | 31 | channel shortcuts, server info, role members, profile presets, permissions viewer |
+| **Servers & Profiles** | 32 | channel shortcuts, server info, role members, profile presets, permissions viewer |
 | **Appearance & Themes** | 20 | AMOLED palette, theme packs, fonts, icon packs, message highlight |
 | **Core & Branding** | 14 | bundle pinning, Fifix settings screen, custom branding, patch health |
 | **Account Risk** | 6 | client-state experiments — gated by an in-app confirmation |
 | **Privacy** | 5 | analytics, crash reporting, attribution and touch logging stubs |
 
-**6 of the 192 patches can put your account at risk.** They are grouped under *Account Risk*, ask for a
+**6 of the 191 patches can put your account at risk.** They are grouped under *Account Risk*, ask for a
 confirmation before you can switch them on, and are listed by name in [PATCHES.md](PATCHES.md). Everything
-else is local: Safe (152) is UI, quality-of-life or privacy behaviour, and **Client-only** (34) only changes
+else is local: Safe (151) is UI, quality-of-life or privacy behaviour, and **Client-only** (34) only changes
 what your own client shows while Discord still enforces its server rules.
 A few of those reach an outside service while they are on (ReviewDB, Translate, Tenor, link previews, PronounDB), and
 the app labels each one **Uses the internet** so the list and the app never disagree.
@@ -97,7 +97,7 @@ Every patched build records the commit it was built from. Inside Discord, **Fifi
 diagnostics** puts this on the clipboard, ready for an issue:
 
 ```
-Fifix 0.1.1 (fifix-src, built 2026-12-02T13:10:00Z)
+Fifix 0.1.2 (fifix-src, built 2026-12-02T18:00:00Z)
 Patched for Discord 355.10 (355010), 192 patches
 Hooks: 168/172 modules · heap 84 MB
 Features: 12/184 on · storage ready · kept messages saved
@@ -105,7 +105,7 @@ Crashes recorded: none
 ```
 
 The same identity is in `assets/fifix/build.json` inside the APK, and `VerifyApk` refuses a bundle that does
-not carry it — a report can never point at "0.1.1, some build".
+not carry it — a report can never point at "0.1.2, some build".
 
 ## Before you patch
 
@@ -119,7 +119,7 @@ not carry it — a report can never point at "0.1.1, some build".
 
 ```bash
 # Requirements: Python 3.10+, Java 21, Node.js 20+
-python3 scripts/build.py                          # tests + bundle → patches/build/libs/fifix-0.1.1.mpp
+python3 scripts/build.py                          # tests + bundle → patches/build/libs/fifix-0.1.2.mpp
 python3 scripts/build.py --check-metadata         # manifest sanity for Morphe
 python3 scripts/verify_methods.py patched.apk     # dalvik verifier sweep over every patched method
 sh scripts/verify_apk.sh                          # patch the real APKM, VerifyApk + verifier sweep
@@ -146,8 +146,8 @@ release on a `v*` tag.
 | Build + unit tests (`scripts/build.py`) | 65 / 65 passed |
 | UI / runtime audit | 242 / 242 component renders, no scope or hook violations |
 | Bundle payload | 136 classes in `classes.dex`, 10 native extensions |
-| Patch list | 184 patches, 184 pre-ticked, 171 Safe |
-| Patch run on Discord 355.10 | 184 applied / 0 failed, `VerifyApk` PASS |
+| Patch list | 191 patches, 191 pre-ticked, 151 Safe |
+| Patch run on Discord 355.10 | 191 applied / 0 failed, `VerifyApk` PASS |
 | Dalvik verifier sweep | 88,502 methods verified, 0 rejected (`scripts/verify_methods.py`) |
 | Build identity | `assets/fifix/build.json` carries the commit; `VerifyApk` refuses a bundle without it |
 
@@ -162,8 +162,8 @@ diagnostics** puts the build, hook count and log header on the clipboard ready t
 ## Credits & licence
 
 Fifix is a rebranded continuation in the Venus-Patches lineage. Fixes reported against other patch sets in
-that family are ported here after being checked against this bundle: [PORTING.md](PORTING.md) lists what was
-ported, what this bundle never had, and what is still open. Upstream authors and third-party notices are
-listed in [NOTICE](NOTICE). Source is GPL-3.0 — fork it, port it, send fixes.
+that family are ported here after being checked against this bundle, and `CHANGELOG.md` records what was
+ported and what this bundle never had. Upstream authors and third-party notices are listed in
+[NOTICE](NOTICE). Source is GPL-3.0 — fork it, port it, send fixes.
 
 Not affiliated with Discord Inc. Patching modifies your client; use it at your own risk.

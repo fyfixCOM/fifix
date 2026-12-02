@@ -1,5 +1,5 @@
 #!/bin/sh
-# One command to get a fresh sandbox ready for Hermes benchmarks (AGENTS.md, Benchmarking optimizations):
+# One command to get a fresh sandbox ready for Hermes benchmarks (CONTRIBUTING.md, Benchmarking optimizations):
 # pinned build tools + compacted runtime, the HBC98 VM, and the Discord bundle for cold_boot.sh.
 #   sh scripts/hbc/bench_setup.sh [Discord.apkm]
 set -e

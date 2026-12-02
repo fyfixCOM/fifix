@@ -1,6 +1,6 @@
-# Fifix Patches (`v0.1.1`)
+# Fifix Patches (`v0.1.2`)
 
-Total patches: **192** — target app: `com.discord` (Discord Android `355.10`).
+Total patches: **191** — target app: `com.discord` (Discord Android `355.10`).
 
 > Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; pre-ticked in Morphe, and gated by an in-app confirmation).
 
@@ -175,7 +175,6 @@ Total patches: **192** — target app: `com.discord` (Discord Android `355.10`).
 | `Spoiler shortcut` | Safe | On | Start a message with /spoiler to hide the rest behind a spoiler tag. |
 | `Startup & memory profiler` | Safe | On | Surfaces measured Discord cold-start phase timings, live Hermes JS heap stats, and one-tap cache trimming. |
 | `Tap mentions to open profiles` | Safe | On | Tap an @mention in the message bar to see who it is. Based on ClickableMentions by mwittrien. |
-| `Text face shortcuts` | Safe | On | Type /shrug, /tableflip, /unflip or /lenny after your text to add the face. |
 | `Tidy outgoing messages` | Safe | On | Trims extra spaces and collapses long runs of blank lines before sending. Code blocks are left alone. |
 | `Time shortcuts` | Safe | On | Send /now, /in 10m or /at 18:30 to post a time everyone sees in their own time zone. |
 | `Total voice time` | Safe | On | Shows your total voice time since opening Discord when you leave a call. |

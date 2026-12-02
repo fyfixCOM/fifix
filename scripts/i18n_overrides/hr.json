@@ -636,7 +636,6 @@
   "Everything below goes into a backup.": "Sve u nastavku ulazi u sigurnosnu kopiju.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Sve ostalo dolazi iz onoga što je Discord već učitao i ažurira se dok je prozor otvoren.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Postojeći poslužitelji postavljaju se pri pokretanju i nikad se ne dodiruju. Ažuriraju se samo potpuno novi poslužitelji kojima se pridružite.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Proširite /shrug, /tableflip, /lenny, dynamic /ts Discord vremenske oznake i prilagođene makronaredbe.",
   "Expand message bar": "Proširi traku za poruke",
   "Expand the message bar": "Proširi traku za poruke",
   "Experimental": "Eksperimentalno",
@@ -1925,7 +1924,6 @@
   "Twitch or YouTube URL (optional)": "Twitch ili YouTube URL (nije obavezno)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Upišite \"/tr Pozdrav!\" ili \"/tr ja Pozdrav!\" prevesti samo tu poruku.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Upiši /shrug, /tableflip, /unflip ili /lenny nakon teksta da dodaš lice.",
   "Type a long message": "Upiši dugu poruku",
   "Type past the limit. Long messages are sent in parts.": "Pišite preko ograničenja. Duge poruke šalju se u dijelovima.",
   "Type {word} to continue": "Upiši {word} za nastavak",
@@ -2450,5 +2448,6 @@
   "{site} is off, so the link is sent as written": "{site} je isključen, pa se poveznica šalje kakva jest",
   "{text} text, {voice} voice": "{text} tekstnih, {voice} glasovnih",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 i crte oko naziva kategorija.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 i zastave, gdje god bili u nazivu."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 i zastave, gdje god bili u nazivu.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Proširite /shrug, /tableflip, /lenny, dynamic /ts Discord vremenske oznake i prilagođene makronaredbe."
 }

@@ -631,7 +631,6 @@
   "Everything below goes into a backup.": "Kaikki alla oleva tallentuu varmuuskopioon.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Kaikki muu tulee siitä, mitä Discord on jo ladannut, ja päivittyy niin kauan kuin ikkuna on auki.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Olemassa olevat palvelimet kylvetään käynnistyksen yhteydessä, eikä niihin koskaan kosketa. Vain upouudet palvelimet, joille liität, päivitetään.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Laajenna /shrug, /tableflip, /lenny, dynaaminen /ts Discord-aikaleimat ja mukautetut makrot.",
   "Expand message bar": "Laajenna viestikenttä",
   "Expand the message bar": "Laajenna viestikenttä",
   "Experimental": "Kokeellinen",
@@ -1913,7 +1912,6 @@
   "Twitch or YouTube URL (optional)": "Twitchin tai YouTuben URL-osoite (valinnainen)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Kirjoita \"/tr Hei!\" tai \"/tr ja Hei!\" kääntääksesi vain tämän viestin.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Kirjoita /shrug, /tableflip, /unflip tai /lenny tekstisi perään lisätäksesi kasvot.",
   "Type a long message": "Kirjoita pitkä viesti",
   "Type past the limit. Long messages are sent in parts.": "Kirjoita yli rajan. Pitkät viestit lähetetään osissa.",
   "Type {word} to continue": "Jatka kirjoittamalla {word}",
@@ -2393,5 +2391,6 @@
   "{site} is off, so the link is sent as written": "{site} on pois päältä, joten linkki lähetetään sellaisenaan",
   "{text} text, {voice} voice": "{text} teksti, {voice} puhe",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 ja kategorioiden nimiä ympäröivät viivat.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 ja liput, missä kohtaa nimeä tahansa."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 ja liput, missä kohtaa nimeä tahansa.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Laajenna /shrug, /tableflip, /lenny, dynaaminen /ts Discord-aikaleimat ja mukautetut makrot."
 }

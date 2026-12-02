@@ -616,7 +616,6 @@
   "Everything below goes into a backup.": "Semua yang ada di bawah ini masuk ke cadangan.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Selebihnya diambil dari yang sudah dimuat Discord, dan diperbarui selama jendela terbuka.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Server yang ada diunggulkan saat startup dan tidak pernah disentuh. Hanya server baru yang Anda ikuti yang diperbarui.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Perluas /shrug, /tableflip, /lenny, stempel waktu Discord dinamis /ts dan makro khusus.",
   "Expand message bar": "Perluas bilah pesan",
   "Expand the message bar": "Perluas bilah pesan",
   "Experimental": "Eksperimental",
@@ -1877,7 +1876,6 @@
   "Twitch or YouTube URL (optional)": "Twitch atau URL YouTube (opsional)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Ketik \"/tr Halo!\" atau \"/tr ja Halo!\" untuk menerjemahkan pesan itu saja.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Ketik /shrug, /tableflip, /unflip, atau /lenny setelah teksmu untuk menambahkan wajahnya.",
   "Type a long message": "Ketik pesan yang panjang",
   "Type past the limit. Long messages are sent in parts.": "Ketik melebihi batas. Pesan panjang dikirim dalam beberapa bagian.",
   "Type {word} to continue": "Ketik {word} untuk melanjutkan",
@@ -2230,5 +2228,6 @@
   "{site} is off, so the link is sent as written": "{site} nonaktif, jadi tautan dikirim apa adanya",
   "{text} text, {voice} voice": "{text} teks, {voice} suara",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 dan garis di sekitar nama kategori.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 dan bendera, di mana pun letaknya dalam nama."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 dan bendera, di mana pun letaknya dalam nama.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Perluas /shrug, /tableflip, /lenny, stempel waktu Discord dinamis /ts dan makro khusus."
 }

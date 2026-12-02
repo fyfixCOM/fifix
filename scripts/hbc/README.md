@@ -1,7 +1,7 @@
 # Porting and inspection tools
 
 Developer-only tools for Discord's Hermes bytecode and for porting Fifix to a new Discord build. Nothing here ships in
-the `.mpp`, and everything they write goes to `work/` (ignored by git). The porting checklist is in `AGENTS.md`.
+the `.mpp`, and everything they write goes to `work/` (ignored by git). The porting checklist is in `CONTRIBUTING.md`.
 
 | Tool | What it does |
 |---|---|

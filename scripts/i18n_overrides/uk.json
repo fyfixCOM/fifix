@@ -637,7 +637,6 @@
   "Everything below goes into a backup.": "Усе це потрапить до резервної копії.",
   "Everything else comes from what Discord has already loaded, and updates while the sheet is open.": "Усе інше береться з того, що Discord уже завантажив, і оновлюється, поки вікно відкрите.",
   "Existing servers are seeded on startup and never touched. Only brand-new servers you join are updated.": "Існуючі сервери завантажуються під час запуску й ніколи не торкаються. Оновлюються лише нові сервери, до яких ви приєднуєтеся.",
-  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Розгорніть /shrug, /tableflip, /lenny, dynamic /ts Часові мітки та спеціальні макроси Discord.",
   "Expand message bar": "Розгорнути панель повідомлень",
   "Expand the message bar": "Розгорнути панель повідомлень",
   "Experimental": "Експериментально",
@@ -1926,7 +1925,6 @@
   "Twitch or YouTube URL (optional)": "URL-адреса Twitch або YouTube (необов’язково)",
   "Two hours.": "Two hours.",
   "Type \"/tr Hello!\" or \"/tr ja Hello!\" to translate that message only.": "Введіть \"/tr Привіт!\" або \"/tr ja Привіт!\" щоб перекласти лише це повідомлення.",
-  "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.": "Напиши /shrug, /tableflip, /unflip або /lenny після тексту, щоб додати рожу.",
   "Type a long message": "Напиши довге повідомлення",
   "Type past the limit. Long messages are sent in parts.": "Пишіть понад ліміт. Довгі повідомлення надсилаються частинами.",
   "Type {word} to continue": "Введіть {word}, щоб продовжити",
@@ -2454,5 +2452,6 @@
   "{site} is off, so the link is sent as written": "{site} вимкнено, тож посилання надсилається як є",
   "{text} text, {voice} voice": "{text} текстових, {voice} голосових",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 і риски навколо назв категорій.",
-  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 і прапори, де б вони не стояли в назві."
+  "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 і прапори, де б вони не стояли в назві.",
+  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Розгорніть /shrug, /tableflip, /lenny, dynamic /ts Часові мітки та спеціальні макроси Discord."
 }
