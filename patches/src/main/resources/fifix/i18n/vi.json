@@ -2920,8 +2920,8 @@
   "{time} ago": "{time} trước",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 và các vạch quanh tên danh mục.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 và cờ, dù nằm ở đâu trong tên.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Mở rộng /nhún vai, /tableflip, /lenny, động /ts Dấu thời gian Discord và macro tùy chỉnh.",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Ghi nhật ký bật sẵn theo mặc định, nên mọi sự cố đều có bản ghi. Mọi số liệu bộ nhớ đến trực tiếp từ Hermes và Android Runtime."
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Ghi nhật ký bật sẵn theo mặc định, nên mọi sự cố đều có bản ghi. Mọi số liệu bộ nhớ đến trực tiếp từ Hermes và Android Runtime.",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Mở rộng /nhún vai, /tableflip, /lenny, động /ts Dấu thời gian Discord và macro tùy chỉnh.",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

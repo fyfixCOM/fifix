@@ -2920,8 +2920,8 @@
   "{time} ago": "{time}ที่ผ่านมา",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 และเส้นรอบชื่อหมวดหมู่",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 และธง ไม่ว่าจะอยู่ตรงไหนในชื่อ",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "ขยาย /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps และมาโครที่กำหนดเอง",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "บันทึกดีบักเปิดไว้เป็นค่าเริ่มต้น จึงมีบันทึกอยู่เบื้องหลังทุกปัญหา ตัวเลขหน่วยความจำทั้งหมดมาจาก Hermes และ Android Runtime โดยตรง"
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "บันทึกดีบักเปิดไว้เป็นค่าเริ่มต้น จึงมีบันทึกอยู่เบื้องหลังทุกปัญหา ตัวเลขหน่วยความจำทั้งหมดมาจาก Hermes และ Android Runtime โดยตรง",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "ขยาย /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps และมาโครที่กำหนดเอง",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

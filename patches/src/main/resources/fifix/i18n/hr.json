@@ -2920,8 +2920,8 @@
   "{time} ago": "prije {time}",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 i crte oko naziva kategorija.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 i zastave, gdje god bili u nazivu.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Proširite /shrug, /tableflip, /lenny, dynamic /ts Discord vremenske oznake i prilagođene makronaredbe.",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Zapisivanje je prema zadanim postavkama uključeno, pa problem uvijek ima zapis. Svi brojevi o memoriji dolaze izravno iz Hermesa i Android Runtimea."
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Zapisivanje je prema zadanim postavkama uključeno, pa problem uvijek ima zapis. Svi brojevi o memoriji dolaze izravno iz Hermesa i Android Runtimea.",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Proširite /shrug, /tableflip, /lenny, dynamic /ts Discord vremenske oznake i prilagođene makronaredbe.",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

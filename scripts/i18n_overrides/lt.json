@@ -2449,5 +2449,5 @@
   "{text} text, {voice} voice": "{text} tekstiniai, {voice} balso",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 ir brūkšniai aplink kategorijų pavadinimus.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 ir vėliavos, kad ir kur jos būtų pavadinime.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Išskleiskite /shrug, /tableflip, /lenny, dinaminius /ts Discord laiko žymes ir pasirinktines makrokomandas."
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Išskleiskite /shrug, /tableflip, /lenny, dinaminius /ts Discord laiko žymes ir pasirinktines makrokomandas."
 }

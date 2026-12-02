@@ -2229,5 +2229,5 @@
   "{text} text, {voice} voice": "텍스트 {text}개, 음성 {voice}개",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 및 카테고리 이름 양옆의 세로선.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 및 국기. 이름 어디에 있든 없앱니다.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug, /tableflip, /lenny, 동적 /ts Discord 타임스탬프 및 사용자 정의 매크로를 확장합니다."
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug, /tableflip, /lenny, 동적 /ts Discord 타임스탬프 및 사용자 정의 매크로를 확장합니다."
 }

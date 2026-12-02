@@ -2229,5 +2229,5 @@
   "{text} text, {voice} voice": "{text} 個文字、{voice} 個語音",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 以及類別名稱兩側的直線。",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 和旗幟，無論在名稱的哪個位置。",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "展開 /shrug、/tableflip、/lenny、動態 /ts Discord 時間戳記和自訂巨集。"
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "展開 /shrug、/tableflip、/lenny、動態 /ts Discord 時間戳記和自訂巨集。"
 }

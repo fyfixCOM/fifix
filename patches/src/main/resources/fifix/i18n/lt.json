@@ -2920,8 +2920,8 @@
   "{time} ago": "prieš {time}",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 ir brūkšniai aplink kategorijų pavadinimus.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 ir vėliavos, kad ir kur jos būtų pavadinime.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Išskleiskite /shrug, /tableflip, /lenny, dinaminius /ts Discord laiko žymes ir pasirinktines makrokomandas.",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Registravimas įjungtas pagal numatytuosius nustatymus, todėl problema visada turi žurnalą. Visi atminties skaičiai gaunami tiesiai iš Hermes ir Android Runtime."
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Registravimas įjungtas pagal numatytuosius nustatymus, todėl problema visada turi žurnalą. Visi atminties skaičiai gaunami tiesiai iš Hermes ir Android Runtime.",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Išskleiskite /shrug, /tableflip, /lenny, dinaminius /ts Discord laiko žymes ir pasirinktines makrokomandas.",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

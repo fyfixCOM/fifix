@@ -2920,8 +2920,8 @@
   "{time} ago": "{time} geleden",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 en de streepjes rond categorienamen.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 en vlaggen, waar ze ook in de naam staan.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Vouw /shrug, /tableflip, /lenny, dynamische /ts Discord-tijdstempels en aangepaste macro's uit.",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Logboekregistratie staat standaard aan, zodat een probleem altijd een logboek heeft. Alle geheugencijfers komen rechtstreeks van Hermes en Android Runtime."
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Logboekregistratie staat standaard aan, zodat een probleem altijd een logboek heeft. Alle geheugencijfers komen rechtstreeks van Hermes en Android Runtime.",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Vouw /shrug, /tableflip, /lenny, dynamische /ts Discord-tijdstempels en aangepaste macro's uit.",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

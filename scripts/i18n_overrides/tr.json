@@ -2392,5 +2392,5 @@
   "{text} text, {voice} voice": "{text} yazı, {voice} ses",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 ve kategori adlarının etrafındaki çizgiler.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 ve bayraklar, adın neresinde olursa olsun.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug, /tableflip, /lenny,dynamic /ts Discord zaman damgalarını ve özel makroları genişletin."
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug, /tableflip, /lenny,dynamic /ts Discord zaman damgalarını ve özel makroları genişletin."
 }

@@ -2453,5 +2453,5 @@
   "{text} text, {voice} voice": "{text} текстових, {voice} голосових",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 і риски навколо назв категорій.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 і прапори, де б вони не стояли в назві.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Розгорніть /shrug, /tableflip, /lenny, dynamic /ts Часові мітки та спеціальні макроси Discord."
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Розгорніть /shrug, /tableflip, /lenny, dynamic /ts Часові мітки та спеціальні макроси Discord."
 }

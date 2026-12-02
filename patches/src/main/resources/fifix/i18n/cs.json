@@ -2920,8 +2920,8 @@
   "{time} ago": "před {time}",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 a svislice kolem názvů kategorií.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 a vlajky, ať jsou v názvu kdekoli.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Rozbalte /shrug, /tableflip, /lenny, dynamic /ts Discord časová razítka a vlastní makra.",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Protokolování je ve výchozím nastavení zapnuté, takže u problému je vždy záznam. Všechna čísla o paměti pocházejí přímo z Hermes a Android Runtime."
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Protokolování je ve výchozím nastavení zapnuté, takže u problému je vždy záznam. Všechna čísla o paměti pocházejí přímo z Hermes a Android Runtime.",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Rozbalte /shrug, /tableflip, /lenny, dynamic /ts Discord časová razítka a vlastní makra.",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

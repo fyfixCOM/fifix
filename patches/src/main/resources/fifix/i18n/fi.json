@@ -2920,8 +2920,8 @@
   "{time} ago": "{time} sitten",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 ja kategorioiden nimiä ympäröivät viivat.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 ja liput, missä kohtaa nimeä tahansa.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Laajenna /shrug, /tableflip, /lenny, dynaaminen /ts Discord-aikaleimat ja mukautetut makrot.",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Lokitus on oletuksena päällä, joten ongelmalla on aina loki. Kaikki muistiluvut tulevat suoraan Hermesistä ja Android Runtimesta."
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Lokitus on oletuksena päällä, joten ongelmalla on aina loki. Kaikki muistiluvut tulevat suoraan Hermesistä ja Android Runtimesta.",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Laajenna /shrug, /tableflip, /lenny, dynaaminen /ts Discord-aikaleimat ja mukautetut makrot.",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

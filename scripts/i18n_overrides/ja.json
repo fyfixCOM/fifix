@@ -2229,5 +2229,5 @@
   "{text} text, {voice} voice": "テキスト {text}・ボイス {voice}",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」や、カテゴリー名を囲む縦線。",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉や国旗。名前のどこにあっても取り除きます。",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug、/tableflip、/lenny、動的 /ts Discord タイムスタンプとカスタム マクロを展開します。"
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug、/tableflip、/lenny、動的 /ts Discord タイムスタンプとカスタム マクロを展開します。"
 }

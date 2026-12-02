@@ -2392,5 +2392,5 @@
   "{text} text, {voice} voice": "{text} κειμένου, {voice} φωνής",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 και οι γραμμές γύρω από τα ονόματα κατηγοριών.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 και σημαίες, όπου κι αν βρίσκονται στο όνομα.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Αναπτύξτε τα /shrug, /tableflip, /lenny, δυναμικές σημάνσεις /ts Discord και προσαρμοσμένες μακροεντολές."
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Αναπτύξτε τα /shrug, /tableflip, /lenny, δυναμικές σημάνσεις /ts Discord και προσαρμοσμένες μακροεντολές."
 }

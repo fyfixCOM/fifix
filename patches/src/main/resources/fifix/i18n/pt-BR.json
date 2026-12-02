@@ -2920,8 +2920,8 @@
   "{time} ago": "há {time}",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 e as barras em volta dos nomes de categoria.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 e bandeiras, onde quer que estejam no nome.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Expanda /shrug, /tableflip, /lenny, carimbos de data / hora dinâmicos /ts Discord e macros personalizadas.",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "O registro fica ativado por padrão, então um problema sempre tem um log. Todos os números de memória vêm direto do Hermes e do Android Runtime."
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "O registro fica ativado por padrão, então um problema sempre tem um log. Todos os números de memória vêm direto do Hermes e do Android Runtime.",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Expanda /shrug, /tableflip, /lenny, carimbos de data / hora dinâmicos /ts Discord e macros personalizadas.",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

@@ -2392,5 +2392,5 @@
   "{text} text, {voice} voice": "{text} szöveges, {voice} hang",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 és a kategórianevek körüli vonalak.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 és zászlók, bárhol is vannak a névben.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Bontsa ki a /shrug, /tableflip, /lenny, dinamikus /ts Discord időbélyegeket és egyéni makrókat."
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Bontsa ki a /shrug, /tableflip, /lenny, dinamikus /ts Discord időbélyegeket és egyéni makrókat."
 }

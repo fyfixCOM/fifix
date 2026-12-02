@@ -2920,8 +2920,8 @@
   "{time} ago": "{time} ezelőtt",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 és a kategórianevek körüli vonalak.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 és zászlók, bárhol is vannak a névben.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Bontsa ki a /shrug, /tableflip, /lenny, dinamikus /ts Discord időbélyegeket és egyéni makrókat.",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "A naplózás alapértelmezés szerint be van kapcsolva, így egy problémának mindig van naplója. Minden memóriaadat közvetlenül a Hermestől és az Android Runtime-tól jön."
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "A naplózás alapértelmezés szerint be van kapcsolva, így egy problémának mindig van naplója. Minden memóriaadat közvetlenül a Hermestől és az Android Runtime-tól jön.",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Bontsa ki a /shrug, /tableflip, /lenny, dinamikus /ts Discord időbélyegeket és egyéni makrókat.",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

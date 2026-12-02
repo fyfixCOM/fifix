@@ -2920,8 +2920,8 @@
   "{time} ago": "πριν από {time}",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 και οι γραμμές γύρω από τα ονόματα κατηγοριών.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 και σημαίες, όπου κι αν βρίσκονται στο όνομα.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Αναπτύξτε τα /shrug, /tableflip, /lenny, δυναμικές σημάνσεις /ts Discord και προσαρμοσμένες μακροεντολές.",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Η καταγραφή είναι ενεργή από προεπιλογή, ώστε ένα πρόβλημα να έχει πάντα αρχείο καταγραφής. Όλοι οι αριθμοί μνήμης προέρχονται απευθείας από το Hermes και το Android Runtime."
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Η καταγραφή είναι ενεργή από προεπιλογή, ώστε ένα πρόβλημα να έχει πάντα αρχείο καταγραφής. Όλοι οι αριθμοί μνήμης προέρχονται απευθείας από το Hermes και το Android Runtime.",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Αναπτύξτε τα /shrug, /tableflip, /lenny, δυναμικές σημάνσεις /ts Discord και προσαρμοσμένες μακροεντολές.",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

@@ -4,13 +4,13 @@
 
 * **Discord - Debug logging and the crash screen off on a fresh install:** Fixed both starting off until you found them in Troubleshooting, so a crash on a fresh install left nothing behind and a report could only say "it closed". They are on the moment Fifix starts, the debug log records Discord's first second instead of starting when you open the page, and the crash screen is armed after every launch. A settings file from 0.1.1 or older turns both on once; turning either off is remembered and never overridden again
 * **Discord - Crash screen state after a restart:** Fixed the native side keeping the crash screen state from the last session in memory only: the setting is now sent at startup as well as when the switch changes, so the switch and what actually happens can't drift apart
-* **Discord - Text face shortcuts that sat in the way:** Fixed the `/shrug`, `/tableflip`, `/unflip` and `/lenny` sending shortcuts (Text face shortcuts) taking a second switch for what Text macros already does; the feature is gone, along with their settings row, icon, search words and translations. Text macros keeps its own `/tableflip`, `/unflip` and `/lenny`, so nothing that already worked is lost
+* **Discord - A second switch for the same faces:** Fixed Text face shortcuts (its own switch, row, icon and search words for `/shrug`, `/tableflip`, `/unflip` and `/lenny`) existing beside Text macros, which expands the same commands; the feature is gone and Text macros is the one switch that does it, so typing `/shrug` still works exactly as before
 * **Discord - The bulk-delete gutter crash (0.1.0, Resource ID #0x7f0703b1):** Fixed the message list closing on a missing resource id by guarding the dimension lookup inside `BulkDeleteDrawer.gutterWidthPx`; the whole method is verified against the built `extensions/chat.mpe`, which now carries a try/catch from the `getDimensionPixelSize` call to the handler, falls back to Discord's own 2dp gutter when the id belongs to nothing, and caches the result so a stale id throws once instead of once per row per frame
 
 ### 🔧 Improvements
 
 * **Discord - Two developer notes are no longer shipped:** `AGENTS.md` and `PORTING.md` were removed from the repository along with every reference to them, so the working notes a contributor reads are `CONTRIBUTING.md` and `CHANGELOG.md` alone
-* **Discord - 29 languages in step:** The two reworded texts (the performance footnote and the Text macros description) were retranslated and 10 strings that no longer existed were dropped, so every language file matches the English source key for key (2921 strings)
+* **Discord - 29 languages in step:** The performance footnote was retranslated in all 29 languages and 10 strings that no longer existed were dropped (the removed feature's own row and labels), so every language file matches the English source key for key, 2921 strings each
 
 ## [0.1.1](https://github.com/fyfixCOM/fifix/compare/v0.1.0...v0.1.1) (2026-12-02)
 

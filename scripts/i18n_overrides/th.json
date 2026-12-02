@@ -2229,5 +2229,5 @@
   "{text} text, {voice} voice": "ข้อความ {text} เสียง {voice}",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 และเส้นรอบชื่อหมวดหมู่",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 และธง ไม่ว่าจะอยู่ตรงไหนในชื่อ",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "ขยาย /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps และมาโครที่กำหนดเอง"
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "ขยาย /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps และมาโครที่กำหนดเอง"
 }

@@ -2720,7 +2720,7 @@
         withOptions("advanced", "startupTimings", "FIFIX_STARTUPTIMINGS", "Startup & memory profiler", "View real Discord cold-start timings, Hermes JS heap stats, and trim memory.", "Startup profiler", StartupTimingsSettings);
         withOptions("people", "customRPC", "FIFIX_CUSTOMRPC", "Custom Rich Presence", "Rich Presence Studio with images, clickable buttons, party size, timers, and saved profiles.", "Rich Presence Studio", CustomRPCSettings);
         withOptions("people", "statusPresets", "FIFIX_STATUSPRESETS", "Custom status presets", "Save unlimited custom Discord statuses and switch presence in one tap.", "Status presets", StatusPresetsSettings);
-        withOptions("sending", "textMacros", "FIFIX_TEXTMACROS", "Quick text macros & timestamps", "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.", "Text macros", TextMacrosSettings);
+        withOptions("sending", "textMacros", "FIFIX_TEXTMACROS", "Quick text macros & timestamps", "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.", "Text macros", TextMacrosSettings);
         withOptions("sending", "translateOutgoing", "FIFIX_TRANSLATEOUT", "Translate outgoing messages", "Translate messages you send via /tr <lang> or auto-translate mode via Google Translate.", "Translate outgoing", TranslateOutgoingSettings);
         withOptions("sending", "autoSpoilerUploads", "FIFIX_AUTOSPOILER", "Auto-spoiler media uploads", "Automatically mark uploaded photos, videos, or all files as spoilers.", "Auto-spoiler uploads", AutoSpoilerUploadsSettings);
         withOptions("servers", "autoVoiceMute", "FIFIX_AUTOVOICEMUTE", "Auto-mute / deafen on voice join", "Automatically mute your mic or deafen when joining a voice channel without fighting manual unmuting.", "Auto-mute on join", AutoVoiceMuteSettings);
@@ -25584,7 +25584,7 @@
             });
         }
         if (settings.textMacrosBuiltin && out.indexOf("/") >= 0) {
-            out = out.replace(/(^|\s)(\/(?:shrug|tableflip|flip|unflip|lenny|disapprove|sparkle|heart))(?=$|\s|[.,!?])/gi, (full, lead, cmd) => {
+            out = out.replace(/(^|\s)(\/(?:tableflip|flip|unflip|lenny|disapprove|sparkle|heart))(?=$|\s|[.,!?])/gi, (full, lead, cmd) => {
                 const rep = TEXT_MACROS_BUILTIN[cmd.toLowerCase()];
                 return rep ? lead + rep : full;
             });
@@ -25628,7 +25628,7 @@
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(11858, "KeyboardIcon"), "textMacros"),
             el(Group, {key:"opts", title:tr("Built-in macros")},
-                switchRow(Switch, "textMacrosBuiltin", "Built-in emoticons", "Expands /tableflip, /unflip, /lenny and /disapprove when sending.", rowIcon(15961, "ChatSmileIcon")),
+                switchRow(Switch, "textMacrosBuiltin", "Built-in emoticons", "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.", rowIcon(15961, "ChatSmileIcon")),
                 switchRow(Switch, "textMacrosTimestamps", "Dynamic /ts timestamps", "Expands /ts, /ts +30m, /ts +2h and /ts 18:30 into live Discord timestamps.", rowIcon(6032, "ClockIcon"))),
             el(Group, {key:"custom", title:tr("Custom macros (trigger=replacement)")},
                 macroInput ? el(RN.View, {key:"input", style:{paddingHorizontal:14, paddingVertical:10}}, macroInput) : null,

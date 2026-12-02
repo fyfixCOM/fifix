@@ -2920,8 +2920,8 @@
   "{time} ago": "{time} पहले",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 और कैटेगरी नामों के आसपास की लाइनें।",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 और झंडे, नाम में कहीं भी हों।",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/श्रग, /टेबलफ्लिप, /लेनी, डायनामिक /टीएस डिस्कॉर्ड टाइमस्टैम्प और कस्टम मैक्रोज़ का विस्तार करें।",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "लॉगिंग डिफ़ॉल्ट रूप से चालू है, इसलिए किसी समस्या के पीछे लॉग रहता है। सभी मेमोरी आँकड़े सीधे Hermes और Android Runtime से आते हैं।"
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "लॉगिंग डिफ़ॉल्ट रूप से चालू है, इसलिए किसी समस्या के पीछे लॉग रहता है। सभी मेमोरी आँकड़े सीधे Hermes और Android Runtime से आते हैं।",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/श्रग, /टेबलफ्लिप, /लेनी, डायनामिक /टीएस डिस्कॉर्ड टाइमस्टैम्प और कस्टम मैक्रोज़ का विस्तार करें।",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

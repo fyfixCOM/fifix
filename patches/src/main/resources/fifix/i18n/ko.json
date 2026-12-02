@@ -2920,8 +2920,8 @@
   "{time} ago": "{time} 전",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 및 카테고리 이름 양옆의 세로선.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 및 국기. 이름 어디에 있든 없앱니다.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug, /tableflip, /lenny, 동적 /ts Discord 타임스탬프 및 사용자 정의 매크로를 확장합니다.",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "디버그 로그는 기본으로 켜져 있어 문제가 생기면 기록이 남습니다. 모든 메모리 수치는 Hermes와 Android Runtime에서 직접 가져옵니다."
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "디버그 로그는 기본으로 켜져 있어 문제가 생기면 기록이 남습니다. 모든 메모리 수치는 Hermes와 Android Runtime에서 직접 가져옵니다.",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug, /tableflip, /lenny, 동적 /ts Discord 타임스탬프 및 사용자 정의 매크로를 확장합니다.",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

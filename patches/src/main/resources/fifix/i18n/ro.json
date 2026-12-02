@@ -2920,8 +2920,8 @@
   "{time} ago": "acum {time}",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 și barele din jurul numelor de categorii.",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 și steaguri, oriunde ar fi în nume.",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Extindeți /shrug, /tableflip, /lenny, marcajele temporale Discord dinamice /ts și macrocomenzile personalizate.",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Înregistrarea este activată implicit, așa că o problemă are mereu un jurnal. Toate cifrele despre memorie vin direct de la Hermes și Android Runtime."
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "Înregistrarea este activată implicit, așa că o problemă are mereu un jurnal. Toate cifrele despre memorie vin direct de la Hermes și Android Runtime.",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "Extindeți /shrug, /tableflip, /lenny, marcajele temporale Discord dinamice /ts și macrocomenzile personalizate.",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

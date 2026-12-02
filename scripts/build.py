@@ -905,6 +905,7 @@ def build():
     sign_bundle_artifact(bundle)
     release_metadata()
     check_branding()
+    check_removed_features()
     checksum = libs / "SHA256SUMS"
     checksum.write_text(f"{digest(bundle)}  {bundle.name}\n", encoding="utf-8")
     print(f"Bundle: {bundle.relative_to(ROOT)}", flush=True)
@@ -1026,6 +1027,38 @@ def check_mpp_dex_linkage(bundle: Path):
     if missing:
         raise SystemExit("MPP classes.dex linkage check failed (unresolved Android/Morphe types):\n  " + "\n  ".join(missing))
     print(f"MPP DEX linkage: clean ({len(defined)} classes, 0 unresolved types)", flush=True)
+
+
+# Text face shortcuts was its own feature until 0.1.2: a switch, a settings row, a search entry, an icon, a label in
+# every language, and its own table of faces. It was removed because Text macros already expands the same commands, and
+# /shrug itself still works through that table. A removal that half happens is the trap - a leftover row promises a
+# switch that no longer exists, a leftover table entry never runs again - so every file that could hold one is read
+# here, and a hit fails the build with its line number. The one place /shrug belongs, Text macros' built-in table, is
+# named, not guessed.
+REMOVED_FEATURES = {
+    "slashFaces": "Text face shortcuts",
+}
+REMOVED_FEATURE_ALLOWED = {"/shrug"}  # Text macros expands it too; the string is allowed to survive there
+
+
+def check_removed_features():
+    problems = []
+    for path in sorted(ROOT.rglob("*")):
+        rel = path.relative_to(ROOT)
+        if not path.is_file() or rel.parts[0] in {".git", "work", "build"} or "patches/build" in str(rel):
+            continue
+        if path.suffix not in {".js", ".cjs", ".kt", ".json", ".md", ".py", ".yml"}:
+            continue
+        if rel.name in {"build.py", "CHANGELOG.md"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for key in REMOVED_FEATURES:
+            if key in text:
+                line = text[:text.index(key)].count("\n") + 1
+                problems.append(f"{rel}:{line}: still mentions the removed feature {key}")
+    if problems:
+        raise SystemExit("removed features are still referenced:\n  " + "\n  ".join(problems))
+    print("Removed features: " + ", ".join(f"{k} ({v})" for k, v in REMOVED_FEATURES.items()) + " go unreferenced", flush=True)
 
 
 def check_branding():

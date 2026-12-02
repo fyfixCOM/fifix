@@ -2920,8 +2920,8 @@
   "{time} ago": "{time}前",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」や、カテゴリー名を囲む縦線。",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉や国旗。名前のどこにあっても取り除きます。",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug、/tableflip、/lenny、動的 /ts Discord タイムスタンプとカスタム マクロを展開します。",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "デバッグログは初期状態でオンなので、問題が起きればログが残ります。メモリの数値はすべて Hermes と Android Runtime から直接取得しています。"
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "デバッグログは初期状態でオンなので、問題が起きればログが残ります。メモリの数値はすべて Hermes と Android Runtime から直接取得しています。",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "/shrug、/tableflip、/lenny、動的 /ts Discord タイムスタンプとカスタム マクロを展開します。",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }

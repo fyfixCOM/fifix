@@ -2920,8 +2920,8 @@
   "{time} ago": "{time}前",
   "┃, ・, ✦, 「」 and the bars around category names.": "┃, ・, ✦, 「」 以及类别名称两侧的竖线。",
   "🎫, 🛠️, 🎉 and flags, wherever they are in the name.": "🎫, 🛠️, 🎉 和旗帜，无论在名称的哪个位置。",
-  "Expand /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "展开 /shrug、/tableflip、/lenny、动态 /ts Discord 时间戳和自定义宏。",
-  "Expands /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.",
-  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "调试日志默认开启，出问题时总有日志可查。所有内存数据都直接来自 Hermes 和 Android Runtime。"
+  "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.": "调试日志默认开启，出问题时总有日志可查。所有内存数据都直接来自 Hermes 和 Android Runtime。",
+  "Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and custom macros.": "展开 /shrug、/tableflip、/lenny、动态 /ts Discord 时间戳和自定义宏。",
+  "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending.": "Expands /shrug, /tableflip, /unflip, /lenny and /disapprove when sending."
  }
 }
