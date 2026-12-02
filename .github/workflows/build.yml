@@ -37,7 +37,9 @@ jobs:
         run: |
           mkdir -p work/tools
           if [ ! -x work/tools/hermesc ]; then
-            curl -fsSL "https://registry.npmjs.org/hermes-compiler/-/hermes-compiler-250829098.0.19.tgz" -o work/tools/hermes-compiler.tgz
+            # A registry that drops the connection must not fail a release: five tries, then give up.
+            curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 30 \
+              "https://registry.npmjs.org/hermes-compiler/-/hermes-compiler-250829098.0.19.tgz" -o work/tools/hermes-compiler.tgz
             echo "839af099f0926b5ebbd738ba54764a3f40e35dfc3aac91babf56f8eb7c69280e  work/tools/hermes-compiler.tgz" | sha256sum -c -
             tar -xzf work/tools/hermes-compiler.tgz -C work/tools --strip-components=3 package/hermesc/linux64-bin/hermesc
             chmod +x work/tools/hermesc
