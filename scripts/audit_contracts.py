@@ -20,6 +20,24 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def _module_index():
+    """The 355.10 module map: the local pickle, or the checked-in copy on a clean checkout.
+
+    `work/` is not in the repo, so on CI this used to be a missing file rather than a failed check. verify_runtime_ids
+    owns the loading (and rewrites the pickle when it has to), so every audit asks it instead of reading the file.
+    """
+    import gzip, sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    cache = root / "work" / "bundle_exports.pkl"
+    if cache.exists():
+        return pickle.loads(cache.read_bytes())
+    sys.path.insert(0, str(root / "scripts"))
+    import verify_runtime_ids
+    verify_runtime_ids.ensure_cache()
+    return pickle.loads(cache.read_bytes())
+
 RUNTIME = ROOT / "patches/src/main/resources/fifix/bootstrap.js"
 CACHE = ROOT / "work" / "bundle_exports.pkl"
 PAIR = re.compile(r'\[(\d+), "([A-Za-z0-9_]+)"\]')
@@ -29,7 +47,7 @@ def main():
     if not CACHE.exists():
         print(f"{CACHE} is missing: Patch Health contracts cannot be checked (see verify_runtime_ids.py)")
         return 1
-    exports, _ = pickle.loads(CACHE.read_bytes())
+    exports, _ = _module_index()
     source = RUNTIME.read_text(encoding="utf-8")
     match = re.search(r"PATCH_CONTRACTS = \{\n(.*?)\n    \};", source, re.S)
     if not match:

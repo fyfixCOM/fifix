@@ -44,6 +44,18 @@ jobs:
           fi
           work/tools/hermesc --version
 
+      - name: Check the checks can run from a clean checkout
+        run: |
+          # `work/` is not in the repo, so the audits that need Discord's module map used to fail on a missing file
+          # (the tag build died here with FileNotFoundError) instead of checking anything. They load the checked-in
+          # index now; this proves it before the slow build starts.
+          rm -rf work/bundle_exports.pkl work/bundle_paths.json
+          python3 scripts/verify_runtime_ids.py
+          python3 scripts/audit_hooks.py
+          python3 scripts/audit_coverage.py
+          python3 scripts/audit_contracts.py
+          echo "module map rebuilt from data/module_index_355.10.json.gz"
+
       - name: Build and test .mpp bundle
         env:
           MORPHE_SIGNING_KEY: ${{ secrets.MORPHE_SIGNING_KEY }}

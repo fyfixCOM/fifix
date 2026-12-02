@@ -15,15 +15,43 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def _module_paths():
+    """Module id -> its path in the bundle, from the same three sources as the module map."""
+    import gzip
+    if PATHS.exists():
+        return {int(k): v for k, v in json.loads(PATHS.read_text()).items()}
+    data = json.loads(gzip.decompress(SHIPPED.read_bytes()).decode("utf-8"))
+    return {int(k): v for k, v in data["paths"].items()}
+
+
+def _module_index():
+    """The 355.10 module map: the local pickle, or the checked-in copy on a clean checkout.
+
+    `work/` is not in the repo, so on CI this used to be a missing file rather than a failed check. verify_runtime_ids
+    owns the loading (and rewrites the pickle when it has to), so every audit asks it instead of reading the file.
+    """
+    import gzip, sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    cache = root / "work" / "bundle_exports.pkl"
+    if cache.exists():
+        return pickle.loads(cache.read_bytes())
+    sys.path.insert(0, str(root / "scripts"))
+    import verify_runtime_ids
+    verify_runtime_ids.ensure_cache()
+    return pickle.loads(cache.read_bytes())
+
 RUNTIME = ROOT / "patches/src/main/resources/fifix/bootstrap.js"
 CACHE = ROOT / "work/bundle_exports.pkl"
 PATHS = ROOT / "work/bundle_paths.json"
+SHIPPED = ROOT / "data" / "module_index_355.10.json.gz"
 
 
 def main():
     source = RUNTIME.read_text(encoding="utf-8")
-    exports, _ = pickle.loads(CACHE.read_bytes())
-    paths = {int(k): v for k, v in json.loads(PATHS.read_text()).items()}
+    exports, _ = _module_index()
+    paths = _module_paths()
 
     instrumented = set()
     for match in re.finditer(r"selectModules\(\[([^\]]*)\]\)", source):

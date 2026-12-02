@@ -22,17 +22,23 @@ ROOT = Path(__file__).resolve().parents[1]
 # FIFIX_BUNDLE points at a real bundle when the index has to be rebuilt.
 BUNDLE = Path(os.environ.get("FIFIX_BUNDLE", Path.home() / "inspect/assets/index.android.bundle"))
 CACHE = ROOT / "work" / "bundle_exports.pkl"
+# The checked-in copy of the same table (module id -> exported names), for clean checkouts: CI has no Discord APK and
+# `work/` is not in the repo, so without this every audit that needs the module map failed before it could check
+# anything. data/module_index_355.10.json.gz is generated from the bundle and is what a tag build trusts.
+SHIPPED = ROOT / "data" / "module_index_355.10.json.gz"
 RUNTIME = ROOT / "patches/src/main/resources/fifix/bootstrap.js"
 
 
 def index():
     if CACHE.exists():
         return pickle.loads(CACHE.read_bytes())
+    if SHIPPED.is_file():
+        import gzip
+        data = json.loads(gzip.decompress(SHIPPED.read_bytes()).decode("utf-8"))
+        return {int(k): v for k, v in data["exports"].items()}, {int(k): v for k, v in data["paths"].items()}
     if not BUNDLE.is_file():
-        # CI builds from a clean checkout, so there is no Discord bundle to ask. The checked-in index is the same
-        # table for the version this repo targets; the full file is only needed to regenerate it.
-        raise SystemExit(f"verify-runtime-ids: no bundle at {BUNDLE} and no cached module index "
-                         f"({CACHE.relative_to(ROOT)}); set FIFIX_BUNDLE to a Discord 355.10 bundle to rebuild the index")
+        raise SystemExit(f"verify-runtime-ids: no bundle at {BUNDLE}, no cached index ({CACHE.relative_to(ROOT)}) and no "
+                         f"checked-in index ({SHIPPED.relative_to(ROOT)}); set FIFIX_BUNDLE to a Discord 355.10 bundle")
     sys.path.insert(0, str(ROOT / "scripts/hbc"))
     import hbc
     bundle = hbc.Bundle(str(BUNDLE))
@@ -43,7 +49,20 @@ def index():
     return exports, paths
 
 
+# Every other audit reads the same table (scripts/audit_hooks.py, audit_coverage.py, audit_contracts.py). Loading the
+# index here gives them whatever source this checkout has - the pickle, the checked-in gzip, or a rebuild from the
+# bundle - so a clean CI checkout checks the same module map a local build does instead of dying on a missing pickle.
+def ensure_cache():
+    if CACHE.exists():
+        return
+    exports, paths = index()
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    CACHE.write_bytes(pickle.dumps((exports, paths)))
+    print(f"module index: wrote {CACHE.relative_to(ROOT)} ({len(exports)} modules)", flush=True)
+
+
 def main():
+    ensure_cache()
     exports, paths = index()
     source = RUNTIME.read_text(encoding="utf-8")
     ids = set()
