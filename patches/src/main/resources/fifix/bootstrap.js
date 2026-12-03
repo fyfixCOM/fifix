@@ -136,7 +136,7 @@
     if (features.voiceChannelStatus) selectModules([1083, 5155, 5238, 10895, 19201]);
     if (features.openSpotifyInApp) selectModules([6034, 7653, 12688]);
     if (features.startupTimings) selectModules([10]);
-    if (features.customRPC) selectModules([584, 5131]);
+    if (features.customRPC) selectModules([504, 5131]);
     if (features.textMacros) selectModules([8660]);
     if (features.autoVoiceMute) selectModules([584, 1388, 2133, 5155, 5209, 6215]);
     if (features.voiceLogger) selectModules([584, 1388, 5155, 5209, 5971]);
@@ -181,8 +181,8 @@
     if (features.serverEmojiBrowser) selectModules([6970, 7011, 8633, 19068]);
     if (features.quests) selectModules([584, 8808, 10133, 8857, 16119, 16154]);
     if (features.creationDate) selectModules([5248, 15872, 19068]);
-    if (features.customRPC) selectModules([584, 5131, 5177, 5248, 6058]);
-    const revision = "0.1.4";
+    if (features.customRPC) selectModules([504, 5131, 5177, 5248, 6058]);
+    const revision = "0.1.5";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
     // The exact Discord build these patches were compiled for (DiscordPatches.kt versionCode). Diagnostics compare it
@@ -22759,20 +22759,18 @@
         useSettings("typingAvatars");
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("typingAvatars"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
-        const pick = n => Row ? el(Row, {key:"n" + n, label:tr("{n} avatars", {n}), arrow:false,
-            trailing:el(RN.View, {style:{marginLeft:8}}, el(ui.TableSwitchRow || RN.View, {value:settings.typingAvatarsMax === n,
-                onValueChange:() => { setSetting("typingAvatarsMax", n); }})),
-            onPress:() => setSetting("typingAvatarsMax", n)}) : null;
+        const on = enabled("typingAvatars"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const pick = n => Switch ? el(Switch, {key:"n" + n, label:tr("{n} avatars", {n}),
+            value:settings.typingAvatarsMax === n,
+            onValueChange:() => { setSetting("typingAvatarsMax", n); }}) : null;
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(7436, "GroupIcon"), "typingAvatars"),
             el(Group, {key:"opts", title:tr("How many fit")}, [1, 2, 3, 4, 5].map(pick).filter(Boolean)),
             // 0 means "no limit" everywhere else in the saved settings, and a page that only offered 1-5 showed every
             // row as off when nothing had been picked yet.
-            Row ? el(Group, {key:"auto", title:tr("Or")}, el(Row, {key:"auto-max", label:tr("Show every avatar that fits"),
-                arrow:false, trailing:el(ui.TableSwitchRow || RN.View, {value:!(settings.typingAvatarsMax > 0),
-                onValueChange:v => { setSetting("typingAvatarsMax", v ? 0 : 3); }}),
-                onPress:() => setSetting("typingAvatarsMax", settings.typingAvatarsMax > 0 ? 0 : 3)})) : null,
+            Switch ? el(Group, {key:"auto", title:tr("Or")}, el(Switch, {key:"auto-max", label:tr("Show every avatar that fits"),
+                value:!(settings.typingAvatarsMax > 0),
+                onValueChange:v => { setSetting("typingAvatarsMax", v ? 0 : 3); }})) : null,
             footnote("note", "The rest of the bar says +N, so you can still tell how many people are typing.")
         ].filter(Boolean));
     }

@@ -1,3 +1,10 @@
+## [0.1.5](https://github.com/fyfixCOM/fifix/compare/v0.1.4...v0.1.5) (2026-12-03)
+
+### 🐛 Bug Fixes
+
+* **Discord - Typing avatars settings layout:** Fixed `TypingAvatarsSettings` nesting `TableSwitchRow` inside `TableRow` trailing, which clipped the rows off the right edge
+* **Discord - Rich Presence Studio dispatch:** Fixed `customRPC` referencing the empty `584` shim instead of Flux `504`
+
 ## [0.1.4](https://github.com/fyfixCOM/fifix/compare/v0.1.3...v0.1.4) (2026-12-03)
 
 ### 🐛 Bug Fixes
