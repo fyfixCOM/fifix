@@ -27482,7 +27482,7 @@
     // the viewer's own user - or no user at all, which is the same question - is relaxed, and Discord answers the rest.
     function typingIndicatorPerkHook(orig, self, args) {
         if (enabled("typingIndicatorUnlock")) {
-            const target = args && args.length ? args[0] : null, user = currentUser();
+            const target = args && args.length ? args[0] : null; let user = null; try { user = currentUser(); } catch (_) { user = null; }
             if (!target || (user && (typeof target === "object" ? String(target.id) : String(target)) === String(user.id))) {
                 patchHit("typingIndicatorUnlock");
                 return true;
@@ -31192,5 +31192,15 @@
     if (typeof existing === "function") defineValue(decorateDefine(existing));
     else holdDefine(existing);
     // Local diagnostics/test API; not a network endpoint and no client-mod globals.
-    global.__fifixPatches = Object.freeze({ revision, settings, features, status, setSetting, formatSize, getSize, patchHits, pendingReload, runPatchSelfTest, reopenDiscord });
+    function rehookSelectedModules() {
+        const req = global.__r;
+        if (typeof req !== "function") return;
+        for (let id = 0; id < targetModules.length; id++) if (targetModules[id]) {
+            try {
+                const exp = req(id);
+                if (exp && typeof exp === "object") activateModule(id, { exports: exp });
+            } catch (_) { void _; }
+        }
+    }
+    global.__fifixPatches = Object.freeze({ revision, settings, features, status, setSetting, formatSize, getSize, patchHits, pendingReload, runPatchSelfTest, reopenDiscord, rehookNow: rehookSelectedModules });
 })(globalThis);
