@@ -1145,7 +1145,7 @@
                 }
             }
             status.storage = "ready";
-            try { rehookSelectedModules(); } catch (_) { void _; }
+            try { if (global.__fifixPatches && global.__fifixPatches.rehookNow) global.__fifixPatches.rehookNow(); } catch (_) { void _; }
             wiredFeatures.forEach(feat => { if (enabled(feat)) patchHit(feat); });
             if (features.systemFont && enabled("systemFont")) patchHit("systemFont");
             if (features.noHandsfree && enabled("noHandsfree")) patchHit("noHandsfree");
