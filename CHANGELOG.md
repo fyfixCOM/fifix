@@ -1,3 +1,9 @@
+## [0.1.7](https://github.com/fyfixCOM/fifix/compare/v0.1.6...v0.1.7) (2026-12-03)
+
+### 🐛 Bug Fixes
+
+* **Discord - Typing indicator unlock:** Fixed `typingIndicatorUnlock` config hook to also set `unlocked` and `isPremium` flags so the editor unlocks without the Nitro upsell
+
 ## [0.1.6](https://github.com/fyfixCOM/fifix/compare/v0.1.5...v0.1.6) (2026-12-03)
 
 ### 🐛 Bug Fixes
