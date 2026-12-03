@@ -150,7 +150,7 @@
     if (features.socialActions) selectModules([5209, 8660, 15675]);
     if (features.searchMessageWeb || features.copyWithContext || features.messageLinks) selectModules([12633]);
     if (features.mentionGuard || features.duplicateGuard || features.secretGuard || features.inviteGuard || features.tidyOutgoing) selectModules([8660]);
-    if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.slashFaces || features.randomTools || features.timestampShortcuts || features.spoilerShortcut || features.capsGuard || features.wallGuard) selectModules([8660]);
+    if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.randomTools || features.timestampShortcuts || features.spoilerShortcut || features.capsGuard || features.wallGuard) selectModules([8660]);
     if (features.saveExpressions) selectModules([1417, 6969, 7010, 8633, 11299, 11375]);
     if (features.spotifyShare) selectModules([1388, 6058, 8633, 15675]);
     if (features.expandBios) selectModules([15481]);
@@ -264,7 +264,7 @@
         quietInCalls:false, mutedJoinReminder:false,
         callJoinCount:false, aloneAlert:false, voiceSessionTotal:false, lateCallNotice:false,
         mentionGuard:false, duplicateGuard:false, secretGuard:false, inviteGuard:false, tidyOutgoing:false,
-        autoCapitalize:false, limitRepeats:false, emoticonEmoji:false, suppressLinkEmbeds:false, slashFaces:false, randomTools:false, timestampShortcuts:false, spoilerShortcut:false, capsGuard:false, wallGuard:false,
+        autoCapitalize:false, limitRepeats:false, emoticonEmoji:false, suppressLinkEmbeds:false, randomTools:false, timestampShortcuts:false, spoilerShortcut:false, capsGuard:false, wallGuard:false,
         patPat:false, socialActions:false, searchMessageWeb:false, copyWithContext:false, messageLinks:false,
         copyCodeBlocks:false,
         screenshotRedactor:false, screenshotRedactorNames:true, screenshotRedactorAvatars:true, screenshotRedactorSecrets:true,
@@ -347,7 +347,7 @@
             quietInCalls: false, mutedJoinReminder: false,
             callJoinCount: false, aloneAlert: false, voiceSessionTotal: false, lateCallNotice: false,
             mentionGuard: false, duplicateGuard: false, secretGuard: false, inviteGuard: false, tidyOutgoing: false,
-            autoCapitalize: false, limitRepeats: false, emoticonEmoji: false, suppressLinkEmbeds: false, slashFaces: false, randomTools: false, timestampShortcuts: false, spoilerShortcut: false, capsGuard: false, wallGuard: false,
+            autoCapitalize: false, limitRepeats: false, emoticonEmoji: false, suppressLinkEmbeds: false, randomTools: false, timestampShortcuts: false, spoilerShortcut: false, capsGuard: false, wallGuard: false,
             patPat: false, socialActions: false, searchMessageWeb: false, copyWithContext: false, messageLinks: false,
             copyCodeBlocks: false,
             screenshotRedactor: false, screenshotRedactorNames: false, screenshotRedactorAvatars: false, screenshotRedactorSecrets: false,
@@ -1606,7 +1606,7 @@
         customRPC:[7438, "GameControllerIcon"], textMacros:[11858, "KeyboardIcon"], autoVoiceMute:[13050, "MicrophoneIcon"],
         voiceLogger:[7432, "VoiceNormalIcon"], forceKrisp:[11071, "WaveformIcon"],
         inAppBranding:[17885, "PaintPaletteIcon"], statusPresets:[15961, "ChatSmileIcon"], keepScreenAwake:[10467, "ScreenIcon"],
-        autoMuteNewGuilds:[10994, "BellSlashIcon"], translateOutgoing:[10505, "LanguageIcon"], mentionGuard:[8087, "AtIcon"], duplicateGuard:[6023, "CopyIcon"], secretGuard:[8092, "LockIcon"], inviteGuard:[6019, "LinkIcon"], tidyOutgoing:[13355, "SparklesIcon"], autoCapitalize:[11858, "KeyboardIcon"], limitRepeats:[10901, "PencilIcon"], emoticonEmoji:[13355, "SparklesIcon"], suppressLinkEmbeds:[8393, "LinkExternalSmallIcon"], capsGuard:[8160, "WarningIcon"], wallGuard:[8160, "WarningIcon"], slashFaces:[6021, "SendMessageIcon"], randomTools:[13355, "SparklesIcon"], timestampShortcuts:[12557, "TimerIcon"], spoilerShortcut:[11855, "PencilSparkleIcon"], patPat:[13355, "SparklesIcon"], socialActions:[7432, "VoiceNormalIcon"], searchMessageWeb:[7826, "MagnifyingGlassIcon"], copyWithContext:[6023, "CopyIcon"], messageLinks:[6019, "LinkIcon"], saveExpressions:[6025, "DownloadIcon"],
+        autoMuteNewGuilds:[10994, "BellSlashIcon"], translateOutgoing:[10505, "LanguageIcon"], mentionGuard:[8087, "AtIcon"], duplicateGuard:[6023, "CopyIcon"], secretGuard:[8092, "LockIcon"], inviteGuard:[6019, "LinkIcon"], tidyOutgoing:[13355, "SparklesIcon"], autoCapitalize:[11858, "KeyboardIcon"], limitRepeats:[10901, "PencilIcon"], emoticonEmoji:[13355, "SparklesIcon"], suppressLinkEmbeds:[8393, "LinkExternalSmallIcon"], capsGuard:[8160, "WarningIcon"], wallGuard:[8160, "WarningIcon"], randomTools:[13355, "SparklesIcon"], timestampShortcuts:[12557, "TimerIcon"], spoilerShortcut:[11855, "PencilSparkleIcon"], patPat:[13355, "SparklesIcon"], socialActions:[7432, "VoiceNormalIcon"], searchMessageWeb:[7826, "MagnifyingGlassIcon"], copyWithContext:[6023, "CopyIcon"], messageLinks:[6019, "LinkIcon"], saveExpressions:[6025, "DownloadIcon"],
         spotifyShare:[18806, "SpotifyNeutralIcon"], expandBios:[17581, "FullscreenEnterIcon"], autoSpoilerUploads:[7633, "EyeSlashIcon"],
         noteIndicators:[11073, "FileIcon"], recentChannels:[6032, "ClockIcon"], callVibration:[10996, "BellIcon"],
         charCounter:[18299, "LettersIcon"], persistentDrafts:[10901, "PencilIcon"], privacyQuickPanel:[11224, "ShieldIcon"],
@@ -1751,7 +1751,6 @@
         suppressLinkEmbeds:["Embed", "Preview", "Link", "Suppress", "Hide"],
         capsGuard:["Caps", "Shouting", "Capital", "Uppercase", "Guard"],
         wallGuard:["Long", "Wall of text", "Length", "Guard"],
-        slashFaces:["Shrug", "Tableflip", "Lenny", "Face", "Kaomoji"],
         randomTools:["Dice", "Roll", "Coin", "Flip", "Pick", "Random"],
         timestampShortcuts:["Time", "Timestamp", "/now", "/in", "/at", "Time zone"],
         spoilerShortcut:["Spoiler", "/spoiler", "Hide", "Shortcut"],
@@ -2660,7 +2659,6 @@
         toggle("sending", "suppressLinkEmbeds", "Hide link previews on send", "Wraps links in <> so Discord does not embed them. A message that is only one link is left alone.");
         toggle("sending", "capsGuard", "Caps lock guard", "Asks before you send a long message that is mostly capital letters.");
         toggle("sending", "wallGuard", "Long message guard", "Asks before you send a message over 1200 characters.");
-        toggle("sending", "slashFaces", "Text face shortcuts", "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.");
         toggle("sending", "randomTools", "Dice and coin shortcuts", "Send /flip, /roll 2d6 or /pick a, b, c to get a random result in chat.");
         toggle("sending", "timestampShortcuts", "Time shortcuts", "Send /now, /in 10m or /at 18:30 to post a time everyone sees in their own time zone.");
         toggle("sending", "spoilerShortcut", "Spoiler shortcut", "Start a message with /spoiler to hide the rest behind a spoiler tag.");
@@ -23641,7 +23639,7 @@
             } catch (_) { send(); }
         });
     }
-    // 73. Text extras: autoCapitalize, limitRepeats, emoticonEmoji, suppressLinkEmbeds, slashFaces, randomTools, timestampShortcuts,
+    // 73. Text extras: autoCapitalize, limitRepeats, emoticonEmoji, suppressLinkEmbeds, randomTools, timestampShortcuts,
     // spoilerShortcut. One #7598 sendMessage hook placed outside the send guards, so the guards see the final text.
     const TEXT_EXTRA_SKIP = /```[\s\S]*?```|`[^`\n]*`|<(?:@!?&?|#|a?:\w+:|t:)[^>\n]*>|https?:\/\/[^\s<>]+/g;
     const TEXT_EMOTICONS = {":)":"\uD83D\uDE42", ":-)":"\uD83D\uDE42", ":D":"\uD83D\uDE04", ":-D":"\uD83D\uDE04", ":(":"\uD83D\uDE41", ":-(":"\uD83D\uDE41", ";)":"\uD83D\uDE09", ";-)":"\uD83D\uDE09",
@@ -23657,7 +23655,6 @@
     function textExtrasCommand(text) {
         const trimmed = text.trim(), first = trimmed.split(/\s+/)[0].toLowerCase(), rest = trimmed.slice(first.length).trim();
         const now = Math.floor(Date.now() / 1000);
-        if (enabled("slashFaces") && TEXT_FACES[first]) { patchHit("slashFaces"); return (rest ? rest + " " : "") + TEXT_FACES[first]; }
         if (enabled("spoilerShortcut") && first === "/spoiler" && rest) { patchHit("spoilerShortcut"); return "||" + rest + "||"; }
         if (enabled("randomTools")) {
             if (first === "/flip") { patchHit("randomTools"); return "\uD83E\uDE99 " + (Math.random() < 0.5 ? "Heads" : "Tails"); }
@@ -30911,7 +30908,7 @@
                 if (features.translateOutgoing) actions = hookExport(actions, "sendMessage", translateOutgoingSend);
                 if (features.bypassSlowmode) actions = hookExport(actions, "sendMessage", bypassSlowmodeSend);
                 if (features.mentionGuard || features.duplicateGuard || features.secretGuard || features.inviteGuard || features.tidyOutgoing || features.capsGuard || features.wallGuard) actions = hookExport(actions, "sendMessage", sendGuardsSend);
-                if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.slashFaces || features.randomTools || features.timestampShortcuts || features.spoilerShortcut) actions = hookExport(actions, "sendMessage", textExtrasSend);
+                if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.randomTools || features.timestampShortcuts || features.spoilerShortcut) actions = hookExport(actions, "sendMessage", textExtrasSend);
                 // Outermost: it asks about what actually goes out, after every other text rewrite above.
                 if (features.sendGuardRail) actions = hookExport(actions, "sendMessage", sendGuardRailSend);
                 msgActions = actions;
@@ -31067,7 +31064,7 @@
         584:["validUser"], 1087:["customIdle"], 2029:["noConfirmPin", "quickDelete"], 1285:["tenorGifs"],
         1417:["fullImages"], 5177:["serverEdit"], 5485:["landscapeFull"], 5944:["cleanChannels"],
         6058:["platformIndicators"], 7316:["dndBanners"], 6925:["voiceOptions"], 7894:["systemEmoji"],
-        7320:["cleanLinks"], 8134:["silentLeave"], 8660:["fixEmbeds", "silentDelete", "silentEdit", "mentionGuard", "duplicateGuard", "secretGuard", "inviteGuard", "tidyOutgoing", "autoCapitalize", "limitRepeats", "emoticonEmoji", "suppressLinkEmbeds", "slashFaces", "randomTools", "timestampShortcuts", "spoilerShortcut", "capsGuard", "wallGuard"],
+        7320:["cleanLinks"], 8134:["silentLeave"], 8660:["fixEmbeds", "silentDelete", "silentEdit", "mentionGuard", "duplicateGuard", "secretGuard", "inviteGuard", "tidyOutgoing", "autoCapitalize", "limitRepeats", "emoticonEmoji", "suppressLinkEmbeds", "randomTools", "timestampShortcuts", "spoilerShortcut", "capsGuard", "wallGuard"],
         9159:["messageHighlight", "voice", "voiceDownload"], 8889:["compressUploads"], 8899:["anonFiles"],
         9196:["gestures"], 7655:["alwaysTrust"], 11157:["splitMessages"], 11865:["jumpToTop"],
         11299:["cloneExpressions"], 12633:["localBookmarks", "localEdit", "noDelete", "partialCopy", "viewRaw", "searchMessageWeb", "copyWithContext", "messageLinks"],
