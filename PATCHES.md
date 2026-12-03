@@ -1,4 +1,4 @@
-# Fifix Patches (`v0.1.2`)
+# Fifix Patches (`v0.1.3`)
 
 Total patches: **191** — target app: `com.discord` (Discord Android `355.10`).
 

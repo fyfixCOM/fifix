@@ -150,7 +150,7 @@
     if (features.socialActions) selectModules([5209, 8660, 15675]);
     if (features.searchMessageWeb || features.copyWithContext || features.messageLinks) selectModules([12633]);
     if (features.mentionGuard || features.duplicateGuard || features.secretGuard || features.inviteGuard || features.tidyOutgoing) selectModules([8660]);
-    if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.randomTools || features.timestampShortcuts || features.spoilerShortcut || features.capsGuard || features.wallGuard) selectModules([8660]);
+    if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.slashFaces || features.randomTools || features.timestampShortcuts || features.spoilerShortcut || features.capsGuard || features.wallGuard) selectModules([8660]);
     if (features.saveExpressions) selectModules([1417, 6969, 7010, 8633, 11299, 11375]);
     if (features.spotifyShare) selectModules([1388, 6058, 8633, 15675]);
     if (features.expandBios) selectModules([15481]);
@@ -182,7 +182,7 @@
     if (features.quests) selectModules([584, 8808, 10133, 8857, 16119, 16154]);
     if (features.creationDate) selectModules([5248, 15872, 19068]);
     if (features.customRPC) selectModules([584, 5131, 5177, 5248, 6058]);
-    const revision = "0.1.2";
+    const revision = "0.1.1";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
     // The exact Discord build these patches were compiled for (DiscordPatches.kt versionCode). Diagnostics compare it
@@ -196,10 +196,8 @@
     // whole feature then did nothing while its settings row said it was on. Those modules are re-hooked below.
     const earlyModules = new Map();
     // Every feature starts off: nothing changes in Discord until you turn it on. Options inside a feature keep
-    // their own defaults, so turning a feature on does what it says straight away. The one exception is Fifix's own
-    // Troubleshooting pair: Debug logging and the crash screen start on, so the first problem after a fresh install
-    // is already recorded and shown instead of vanishing.
-    const settings = { debugLog: true, crashScreen: true, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: false, stickers: false, hyperlinks: false,
+    // their own defaults, so turning a feature on does what it says straight away.
+    const settings = { debugLog: false, crashScreen: false, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: false, stickers: false, hyperlinks: false,
         noTyping: false, quickDelete: false, noDelete: false, noDeleteSave: false, noDeleteLimit: 0, noDeleteEdits: false, noDeleteColor: "default", noDeleteBrightness: 50, noDeleteLogDeleted: false, noDeleteLogEdits: false, noDeleteLogOwn: false, noDeleteLogBots: false,
         jumpToTop: false, hiddenChannels: false, hiddenChannelsMenu: false, pastelize:false, pastelAll:false, pastelContent:false, platformIndicators:false, piDmHeader:true, piUserList:true, piProfile:true, piHideMobile:true, reviewDB:false, reviewWarning:true, readAll:false, readAllMode:"guilds",
         quests:false, questsVideo:true, questsPlay:true, questsActivity:true, questsEnroll:true, questsPriority:"expiring", questsNotifyDone:true, questsSkippedIds:"",
@@ -221,7 +219,7 @@
         reduceAnimations:false, reduceAnimationsBurst:true, reduceAnimationsTyping:true, externalBrowser:false,
         pinnedFeatures:"",
         unlockStreamQuality:false, unlockStreamQualityPreset:"1080p60", unlockSpotifyFree:false, noVoiceCancel:false, unlockSoundboard:false,
-        whoReacted:false, bypassSlowmode:false, bypassSlowmodeQueue:true, typingNames:false, typingAvatars:false, typingAvatarsMax:3, typingIndicatorUnlock:false,
+        whoReacted:false, bypassSlowmode:false, bypassSlowmodeQueue:true, typingNames:false, typingAvatars:false, typingAvatarsMax:3, typingIndicatorUnlock:false, typingIndicatorUnlockPreview:true,
         hideSystemMessages:false, hideSystemMessagesJoin:true, hideSystemMessagesBoost:true, hideSystemMessagesPin:true, hideSystemMessagesThread:false, hideSystemMessagesPoll:false,
         quickBlockIgnore:false, skipOnboarding:false, alwaysDeveloperMode:false, disableStickerAutopreview:false,
         performanceBoost:false, perfStopTrackers:true, perfFreezeMedia:false, perfAutoTrimBg:true,
@@ -266,7 +264,7 @@
         quietInCalls:false, mutedJoinReminder:false,
         callJoinCount:false, aloneAlert:false, voiceSessionTotal:false, lateCallNotice:false,
         mentionGuard:false, duplicateGuard:false, secretGuard:false, inviteGuard:false, tidyOutgoing:false,
-        autoCapitalize:false, limitRepeats:false, emoticonEmoji:false, suppressLinkEmbeds:false, randomTools:false, timestampShortcuts:false, spoilerShortcut:false, capsGuard:false, wallGuard:false,
+        autoCapitalize:false, limitRepeats:false, emoticonEmoji:false, suppressLinkEmbeds:false, slashFaces:false, randomTools:false, timestampShortcuts:false, spoilerShortcut:false, capsGuard:false, wallGuard:false,
         patPat:false, socialActions:false, searchMessageWeb:false, copyWithContext:false, messageLinks:false,
         copyCodeBlocks:false,
         screenshotRedactor:false, screenshotRedactorNames:true, screenshotRedactorAvatars:true, screenshotRedactorSecrets:true,
@@ -282,7 +280,7 @@
     let DEFAULT_SETTINGS = null;
     function defaultSettings() {
         return DEFAULT_SETTINGS || (DEFAULT_SETTINGS = Object.freeze({
-            debugLog: true, crashScreen: true, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: false, stickers: false, hyperlinks: false,
+            debugLog: false, crashScreen: false, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: false, stickers: false, hyperlinks: false,
             noTyping: false, quickDelete: false, noDelete: false, noDeleteSave: false, noDeleteLimit: 0, noDeleteEdits: false, noDeleteColor: "default", noDeleteBrightness: 50, noDeleteLogDeleted: false, noDeleteLogEdits: false, noDeleteLogOwn: false, noDeleteLogBots: false,
             jumpToTop: false, hiddenChannels: false, hiddenChannelsMenu: false, pastelize: false, pastelAll: false, pastelContent: false, platformIndicators: false, piDmHeader: false, piUserList: false, piProfile: false, piHideMobile: false, reviewDB: false, reviewWarning: false, readAll: false, readAllMode: "guilds",
             quests: false, questsVideo: false, questsPlay:true, questsActivity: false, questsEnroll: false, questsPriority: "expiring", questsNotifyDone: false, questsSkippedIds: "",
@@ -304,7 +302,7 @@
             reduceAnimations: false, reduceAnimationsBurst: false, reduceAnimationsTyping: false, externalBrowser: false,
             pinnedFeatures: "",
             unlockStreamQuality: false, unlockStreamQualityPreset: "1080p60", unlockSpotifyFree: false, noVoiceCancel: false, unlockSoundboard: false,
-            whoReacted: false, bypassSlowmode: false, bypassSlowmodeQueue: false, typingNames: false, typingAvatars: false, typingAvatarsMax: 0, typingIndicatorUnlock: false,
+            whoReacted: false, bypassSlowmode: false, bypassSlowmodeQueue: false, typingNames: false, typingAvatars: false, typingAvatarsMax: 0, typingIndicatorUnlock: false, typingIndicatorUnlockPreview: false,
             hideSystemMessages: false, hideSystemMessagesJoin: false, hideSystemMessagesBoost: false, hideSystemMessagesPin: false, hideSystemMessagesThread: false, hideSystemMessagesPoll: false,
             quickBlockIgnore: false, skipOnboarding: false, alwaysDeveloperMode: false, disableStickerAutopreview: false,
             performanceBoost: false, perfStopTrackers: false, perfFreezeMedia: false, perfAutoTrimBg: false,
@@ -349,7 +347,7 @@
             quietInCalls: false, mutedJoinReminder: false,
             callJoinCount: false, aloneAlert: false, voiceSessionTotal: false, lateCallNotice: false,
             mentionGuard: false, duplicateGuard: false, secretGuard: false, inviteGuard: false, tidyOutgoing: false,
-            autoCapitalize: false, limitRepeats: false, emoticonEmoji: false, suppressLinkEmbeds: false, randomTools: false, timestampShortcuts: false, spoilerShortcut: false, capsGuard: false, wallGuard: false,
+            autoCapitalize: false, limitRepeats: false, emoticonEmoji: false, suppressLinkEmbeds: false, slashFaces: false, randomTools: false, timestampShortcuts: false, spoilerShortcut: false, capsGuard: false, wallGuard: false,
             patPat: false, socialActions: false, searchMessageWeb: false, copyWithContext: false, messageLinks: false,
             copyCodeBlocks: false,
             screenshotRedactor: false, screenshotRedactorNames: false, screenshotRedactorAvatars: false, screenshotRedactorSecrets: false,
@@ -668,11 +666,9 @@
     // 1.20.0 folded Spaces in channel names into Clean channel names: someone who only had spaces on keeps exactly that
     // (cleaning on, with only its Spaces option), and someone who had both keeps both.
     function migrateSettings(raw) {
-        // Debug logging and the crash screen became on by default in 0.1.2: a settings file from before (which saved
-        // debugLog:false, because that is what the switch said) would otherwise keep both off for ever and start a
-        // report with nothing behind it. Turning either one off saves debugLogDefaultOn with the file, so a deliberate
-        // choice is never overridden again.
-        if (raw && typeof raw === "object" && raw.debugLogDefaultOn !== true) { raw.debugLog = true; raw.crashScreen = true; }
+        // Debug logging became on by default: a settings file from before turns it on once. Turning it off saves
+        // debugLogDefaultOn with the file, so it stays off after that.
+        if (raw && typeof raw === "object" && raw.debugLogDefaultOn !== true) raw.debugLog = true;
         // 1.20.0 folded Hide the gift button, Hide the call button, Hide extra buttons and Hide the Quests banner into Remove
         // anything: whatever they hid stays removed, as Remove anything spots.
         if (raw && typeof raw === "object" && (raw.hideGift === true || raw.hideCall === true || raw.hideButtons === true || raw.hideQuestDock === true)) {
@@ -1149,21 +1145,12 @@
                 }
             }
             status.storage = "ready";
-            // Any module Discord required before this build could wrap its factory kept the exports it built
-            // itself: Metro caches them. Re-running the factory rebuilds those exports and hands the copy
-            // Discord holds back to the dispatcher, which is the only way a switch turned on later reaches a
-            // module the app had already opened at launch.
-            // Modules Discord opened before this build could wrap `__d` kept their unwrapped exports. Without
-            // this pass the switch shows on and nothing changes, which is the bug this file exists to stop.
             try { rehookSelectedModules(); } catch (_) { void _; }
             wiredFeatures.forEach(feat => { if (enabled(feat)) patchHit(feat); });
             if (features.systemFont && enabled("systemFont")) patchHit("systemFont");
             if (features.noHandsfree && enabled("noHandsfree")) patchHit("noHandsfree");
             if (features.hypeSquad && enabled("hypeSquad")) patchHit("hypeSquad");
             debugLogReady();
-            // Both of these start on, so the native side is told what the saved file says right away: a switch turned
-            // back on takes effect without a restart, and a fresh install leaves the crash screen armed.
-            diagCall(settings.crashScreen ? "screen:on" : "screen:off").catch(() => {});
             if (features.backgroundMedia) { backgroundMediaStart(); if (enabled("backgroundMedia")) patchHit("backgroundMedia"); }
             if (features.nitroThemes && settings.nitroThemes) { nitroThemeRecheck(); patchHit("nitroThemes"); }
             if ((features.nitroThemes || features.accountSwitcher) && nitroThemeHasAny()) later(nitroThemeReapply, 0);
@@ -1619,7 +1606,7 @@
         customRPC:[7438, "GameControllerIcon"], textMacros:[11858, "KeyboardIcon"], autoVoiceMute:[13050, "MicrophoneIcon"],
         voiceLogger:[7432, "VoiceNormalIcon"], forceKrisp:[11071, "WaveformIcon"],
         inAppBranding:[17885, "PaintPaletteIcon"], statusPresets:[15961, "ChatSmileIcon"], keepScreenAwake:[10467, "ScreenIcon"],
-        autoMuteNewGuilds:[10994, "BellSlashIcon"], translateOutgoing:[10505, "LanguageIcon"], mentionGuard:[8087, "AtIcon"], duplicateGuard:[6023, "CopyIcon"], secretGuard:[8092, "LockIcon"], inviteGuard:[6019, "LinkIcon"], tidyOutgoing:[13355, "SparklesIcon"], autoCapitalize:[11858, "KeyboardIcon"], limitRepeats:[10901, "PencilIcon"], emoticonEmoji:[13355, "SparklesIcon"], suppressLinkEmbeds:[8393, "LinkExternalSmallIcon"], capsGuard:[8160, "WarningIcon"], wallGuard:[8160, "WarningIcon"], randomTools:[13355, "SparklesIcon"], timestampShortcuts:[12557, "TimerIcon"], spoilerShortcut:[11855, "PencilSparkleIcon"], patPat:[13355, "SparklesIcon"], socialActions:[7432, "VoiceNormalIcon"], searchMessageWeb:[7826, "MagnifyingGlassIcon"], copyWithContext:[6023, "CopyIcon"], messageLinks:[6019, "LinkIcon"], saveExpressions:[6025, "DownloadIcon"],
+        autoMuteNewGuilds:[10994, "BellSlashIcon"], translateOutgoing:[10505, "LanguageIcon"], mentionGuard:[8087, "AtIcon"], duplicateGuard:[6023, "CopyIcon"], secretGuard:[8092, "LockIcon"], inviteGuard:[6019, "LinkIcon"], tidyOutgoing:[13355, "SparklesIcon"], autoCapitalize:[11858, "KeyboardIcon"], limitRepeats:[10901, "PencilIcon"], emoticonEmoji:[13355, "SparklesIcon"], suppressLinkEmbeds:[8393, "LinkExternalSmallIcon"], capsGuard:[8160, "WarningIcon"], wallGuard:[8160, "WarningIcon"], slashFaces:[6021, "SendMessageIcon"], randomTools:[13355, "SparklesIcon"], timestampShortcuts:[12557, "TimerIcon"], spoilerShortcut:[11855, "PencilSparkleIcon"], patPat:[13355, "SparklesIcon"], socialActions:[7432, "VoiceNormalIcon"], searchMessageWeb:[7826, "MagnifyingGlassIcon"], copyWithContext:[6023, "CopyIcon"], messageLinks:[6019, "LinkIcon"], saveExpressions:[6025, "DownloadIcon"],
         spotifyShare:[18806, "SpotifyNeutralIcon"], expandBios:[17581, "FullscreenEnterIcon"], autoSpoilerUploads:[7633, "EyeSlashIcon"],
         noteIndicators:[11073, "FileIcon"], recentChannels:[6032, "ClockIcon"], callVibration:[10996, "BellIcon"],
         charCounter:[18299, "LettersIcon"], persistentDrafts:[10901, "PencilIcon"], privacyQuickPanel:[11224, "ShieldIcon"],
@@ -1750,7 +1737,7 @@
         openSpotifyInApp:["Spotify", "Spotify app", "Spotify link", "Open in Spotify"],
         startupTimings:["Startup", "Cold start", "Benchmark", "Profiler", "Hermes", "Heap", "GC", "RAM"],
         customRPC:["RPC", "Rich Presence", "Custom status", "Playing", "Streaming", "Listening", "Watching", "Competing", "Activity", "Buttons", "Images", "Party", "Profiles"],
-        textMacros:["Macros", "Shortcuts", "Tableflip", "Lenny", "Timestamps", "/ts", "Emoticons", "Snippets"],
+        textMacros:["Macros", "Shortcuts", "Shrug", "Tableflip", "Lenny", "Timestamps", "/ts", "Emoticons", "Snippets"],
         autoVoiceMute:["Auto mute", "Auto deafen", "Voice join", "Mic", "Microphone", "Voice channel"],
         voiceLogger:["Voice logger", "Join", "Leave", "Voice alerts", "Voice activity", "Call log"],
         forceKrisp:["Krisp", "Fullband", "Noise cancellation", "Voice quality", "Microphone", "Audio"],
@@ -1764,6 +1751,7 @@
         suppressLinkEmbeds:["Embed", "Preview", "Link", "Suppress", "Hide"],
         capsGuard:["Caps", "Shouting", "Capital", "Uppercase", "Guard"],
         wallGuard:["Long", "Wall of text", "Length", "Guard"],
+        slashFaces:["Shrug", "Tableflip", "Lenny", "Face", "Kaomoji"],
         randomTools:["Dice", "Roll", "Coin", "Flip", "Pick", "Random"],
         timestampShortcuts:["Time", "Timestamp", "/now", "/in", "/at", "Time zone"],
         spoilerShortcut:["Spoiler", "/spoiler", "Hide", "Shortcut"],
@@ -2672,6 +2660,7 @@
         toggle("sending", "suppressLinkEmbeds", "Hide link previews on send", "Wraps links in <> so Discord does not embed them. A message that is only one link is left alone.");
         toggle("sending", "capsGuard", "Caps lock guard", "Asks before you send a long message that is mostly capital letters.");
         toggle("sending", "wallGuard", "Long message guard", "Asks before you send a message over 1200 characters.");
+        toggle("sending", "slashFaces", "Text face shortcuts", "Type /shrug, /tableflip, /unflip or /lenny after your text to add the face.");
         toggle("sending", "randomTools", "Dice and coin shortcuts", "Send /flip, /roll 2d6 or /pick a, b, c to get a random result in chat.");
         toggle("sending", "timestampShortcuts", "Time shortcuts", "Send /now, /in 10m or /at 18:30 to post a time everyone sees in their own time zone.");
         toggle("sending", "spoilerShortcut", "Spoiler shortcut", "Start a message with /spoiler to hide the rest behind a spoiler tag.");
@@ -4187,12 +4176,7 @@
 
     let userStore, channelStore, emojiStore, stickerStore, stickerRules, emojiCatalog;
     const premiumOriginal = {};
-    // A store that is not the shape this build expects must never throw inside a guard: hookExport catches it and
-    // answers with Discord's stock value, which is exactly how a switched-on feature silently stayed shut.
-    function currentUser() {
-        try { return userStore && typeof userStore.getCurrentUser === "function" ? userStore.getCurrentUser() : null; }
-        catch (_) { return null; }
-    }
+    function currentUser() { return userStore && userStore.getCurrentUser(); }
     let nativeCapabilities = 0;
     function capability(key, user) {
         // The orig capability delegates to canUserUse. Conversion must see real
@@ -18701,7 +18685,7 @@
         const groups = [
             on ? null : offCard("status", bcIcon(17976, "EyeDropperIcon"), "customThemes"),
             gallery,
-            el(Group, {key:"install", title:tr("Add from link")},
+            el(Group, {key:"install", title:tr("Add from link"), description:tr("Downloads the theme once and keeps it on this phone.")},
                 el(RN.View, {key:"input", style:{padding:12}}, urlInput), problem),
             el(Group, {key:"display", title:tr("Display")},
                 switchRow(Switch, "customThemesBackground", "Show theme background image", "Shows the wallpaper behind chat, for themes that come with one.", rowIcon(8085, "ImageIcon"))),
@@ -19961,7 +19945,7 @@
             // Its only row needs Custom themes; without it the group was an empty "Display" title.
             features.customThemes ? el(Group, {key:"display", title:tr("Display")},
                 switchRow(Switch, "iconPacksTheme", "Follow theme's icon pack", "Uses the icon pack recommended by your active custom theme, when it sets one.", rowIcon(17976, "EyeDropperIcon"))) : null,
-            el(Group, {key:"install", title:tr("Add from link")},
+            el(Group, {key:"install", title:tr("Add from link"), description:tr("Paste a custom icon pack folder URL or config.json link.")},
                 el(RN.View, {key:"input", style:{padding:12}}, urlInput), problem),
             iconPacks.custom.length ? el(Group, {key:"manage", title:tr("Manage")},
                 actionRow(ui, "clear", "Clear custom icon packs",
@@ -23657,11 +23641,12 @@
             } catch (_) { send(); }
         });
     }
-    // 73. Text extras: autoCapitalize, limitRepeats, emoticonEmoji, suppressLinkEmbeds, randomTools, timestampShortcuts,
+    // 73. Text extras: autoCapitalize, limitRepeats, emoticonEmoji, suppressLinkEmbeds, slashFaces, randomTools, timestampShortcuts,
     // spoilerShortcut. One #7598 sendMessage hook placed outside the send guards, so the guards see the final text.
     const TEXT_EXTRA_SKIP = /```[\s\S]*?```|`[^`\n]*`|<(?:@!?&?|#|a?:\w+:|t:)[^>\n]*>|https?:\/\/[^\s<>]+/g;
     const TEXT_EMOTICONS = {":)":"\uD83D\uDE42", ":-)":"\uD83D\uDE42", ":D":"\uD83D\uDE04", ":-D":"\uD83D\uDE04", ":(":"\uD83D\uDE41", ":-(":"\uD83D\uDE41", ";)":"\uD83D\uDE09", ";-)":"\uD83D\uDE09",
         ":P":"\uD83D\uDE1B", ":p":"\uD83D\uDE1B", ":-P":"\uD83D\uDE1B", "<3":"❤️", ":O":"\uD83D\uDE2E", ":o":"\uD83D\uDE2E", "XD":"\uD83D\uDE06", ":'(":"\uD83D\uDE22"};
+    const TEXT_FACES = {"/shrug":"¯\\\\\\_(ツ)\\_/¯", "/tableflip":"(╯°□°)╯︵ ┻━┻", "/unflip":"┬─┬ ノ( ゜-゜ノ)", "/lenny":"( ͡° ͜ʖ ͡°)"};
     function textExtrasMap(text, fn) {
         const re = new RegExp(TEXT_EXTRA_SKIP.source, "g");
         let out = "", last = 0, m;
@@ -23672,6 +23657,7 @@
     function textExtrasCommand(text) {
         const trimmed = text.trim(), first = trimmed.split(/\s+/)[0].toLowerCase(), rest = trimmed.slice(first.length).trim();
         const now = Math.floor(Date.now() / 1000);
+        if (enabled("slashFaces") && TEXT_FACES[first]) { patchHit("slashFaces"); return (rest ? rest + " " : "") + TEXT_FACES[first]; }
         if (enabled("spoilerShortcut") && first === "/spoiler" && rest) { patchHit("spoilerShortcut"); return "||" + rest + "||"; }
         if (enabled("randomTools")) {
             if (first === "/flip") { patchHit("randomTools"); return "\uD83E\uDE99 " + (Math.random() < 0.5 ? "Heads" : "Tails"); }
@@ -24120,7 +24106,7 @@
                     icon:rowIcon(6030, "TrashIcon"), disabled:perfState.busy, onPress:() => perfRunTrim(false)}) : null,
                 Row ? el(Row, {key:"restart", label:tr("Restart Discord cleanly"), subLabel:tr("Cold-reloads Hermes and Android views to reclaim fragmented memory."),
                     icon:rowIcon(12100, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null),
-            footnote("note", "Debug logging is on by default, so a problem has a log behind it. All memory numbers come directly from Hermes and Android Runtime.")
+            footnote("note", "Debug logging is off by default for maximum speed. All memory numbers come directly from Hermes and Android Runtime.")
         ].filter(Boolean));
     }
 
@@ -25527,6 +25513,7 @@
     // 46. Quick Text Macros & Discord Timestamps (textMacros): expands built-in emoticons, /ts timestamps & custom macros via #7598.
     // Protects fenced code blocks, inline code spans, and URLs so code snippets are never corrupted.
     const TEXT_MACROS_BUILTIN = {
+        "/shrug":"\u00af\\_(\u30c4)_/\u00af",
         "/tableflip":"(\u256f\u00b0\u25a1\u00b0)\u256f\ufe35 \u253b\u2501\u253b",
         "/flip":"(\u256f\u00b0\u25a1\u00b0)\u256f\ufe35 \u253b\u2501\u253b",
         "/unflip":"\u252c\u2500\u252c\u30ce( \u00ba _ \u00ba\u30ce)",
@@ -25584,7 +25571,7 @@
             });
         }
         if (settings.textMacrosBuiltin && out.indexOf("/") >= 0) {
-            out = out.replace(/(^|\s)(\/(?:tableflip|flip|unflip|lenny|disapprove|sparkle|heart))(?=$|\s|[.,!?])/gi, (full, lead, cmd) => {
+            out = out.replace(/(^|\s)(\/(?:shrug|tableflip|flip|unflip|lenny|disapprove|sparkle|heart))(?=$|\s|[.,!?])/gi, (full, lead, cmd) => {
                 const rep = TEXT_MACROS_BUILTIN[cmd.toLowerCase()];
                 return rep ? lead + rep : full;
             });
@@ -27494,55 +27481,31 @@
     // Answering "yes" to every caller was wrong (another account's perk would have been reported as owned), so only
     // the viewer's own user - or no user at all, which is the same question - is relaxed, and Discord answers the rest.
     function typingIndicatorPerkHook(orig, self, args) {
-        if (!enabled("typingIndicatorUnlock")) return orig.apply(self, args);
-        const target = args && args.length ? args[0] : null;
-        // Called with no user at all, the question is "can the signed-in user set this?", so there is nothing to look
-        // up and nothing to compare: answer yes. Only a real, different account keeps Discord's own answer.
-        if (!target) { patchHit("typingIndicatorUnlock"); return true; }
-        const user = currentUser();
-        if (user && String(typeof target === "object" ? target.id : target) === String(user.id)) {
-            patchHit("typingIndicatorUnlock");
-            return true;
+        if (enabled("typingIndicatorUnlock")) {
+            const target = args && args.length ? args[0] : null, user = currentUser();
+            if (!target || (user && (typeof target === "object" ? String(target.id) : String(target)) === String(user.id))) {
+                patchHit("typingIndicatorUnlock");
+                return true;
+            }
         }
         return orig.apply(self, args);
     }
     function TypingIndicatorUnlockSettings() {
         useSettings("typingIndicatorUnlock");
+        useSettings("typingIndicatorUnlockPreview");
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("typingIndicatorUnlock"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
-        // The rows carry a description, so they are built with Discord's own switch row: `description` is not a prop
-        // TableRow reads, and a plain row with no arrow and no trailing came out as a bare label.
-        const info = (key, label, description, icon) => Switch ?
-            el(Switch, {key, label:tr(label), subLabel:tr(description), icon, value:on, disabled:!on,
-                onValueChange:() => { /* informational: the switch that matters is the one in Features */ }}) :
-            Row ? el(Row, {key, label:tr(label), arrow:false, trailing:null, description:tr(description)}) : null;
+        const on = enabled("typingIndicatorUnlock"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(11858, "KeyboardIcon"), "typingIndicatorUnlock"),
-            el(Group, {key:"opts", title:tr("What it changes")}, [
-                info("editor", "Discord's own editor", "Emoji, animation and suggestion are picked in Discord's profile settings, not here.", rowIcon(12631, "PencilIcon")),
-                info("who", "Who sees it", "Your phone draws it. Other people see it only where Discord lets a server set a style.", rowIcon(7436, "GroupIcon")),
-                // The bar itself is a preview of what the setting does; it is what makes the difference visible without
-                // leaving the page, and it is the one control here that does something on this screen.
-                el(TypingIndicatorPreviewRow, {key:"preview"})
-            ].filter(Boolean)),
+            Row ? el(Group, {key:"opts", title:tr("What it changes")}, [
+                el(Row, {key:"editor", label:tr("Discord's own editor"), arrow:false, trailing:null,
+                    description:tr("Emoji, animation and suggestion are picked in Discord's profile settings, not here.")}),
+                el(Row, {key:"who", label:tr("Who sees it"), arrow:false, trailing:null,
+                    description:tr("Your phone draws it. Other people see it only where Discord lets a server set a style.")})
+            ]) : null,
             footnote("note", "The perk's own check is what this switch opens; nothing is bought and no receipt is faked.")
         ].filter(Boolean));
-    }
-    // Draws the typing bar Discord would draw with the picked emoji, so the row above it is not the only feedback.
-    function TypingIndicatorPreviewRow(props) {
-        useSettings("typingIndicatorUnlock");
-        const ui = reviewUI();
-        if (!React || !RN) return null;
-        if (!enabled("typingIndicatorUnlock")) return null;
-        const Text = inspectedExport(5919, "Text"), config = typingIndicatorConfig.current;
-        const emoji = config && (config.emoji || config.emojiName || config.emojiId) ? String(config.emoji || config.emojiName || "") : "";
-        const label = tr("Typing…");
-        return el(RN.View, {key:props && props.key, style:{paddingHorizontal:16, paddingVertical:8, flexDirection:"row", alignItems:"center", gap:6}},
-            [el(RN.View, {key:"dots", style:{flexDirection:"row", alignItems:"center", gap:3}},
-                [0, 1, 2].map(i => el(RN.View, {key:"d" + i, style:{width:6, height:6, borderRadius:3, backgroundColor:"#949ba4"}}))),
-             Text ? el(Text, {key:"text", variant:"text-sm/medium", color:"text-muted"}, emoji ? emoji + " " + label : label) :
-                el(RN.Text, {key:"text", style:{color:"#949ba4", fontSize:13}}, emoji ? emoji + " " + label : label)]);
     }
     // ── 101. Save attachments (saveAttachments): one row on a message's hold menu that writes every picture and
     // file it carries to Downloads through Discord's own file module, so nothing is uploaded anywhere.
@@ -30304,7 +30267,6 @@
                 if (exports && typeof exports.default === "function") iconPacks.resolveOriginal = exports.default;
                 return hookExport(exports, "default", resolveAssetSourceHook);
             case 328: return features.iconPacks ? hookImageModule(exports) : exports;
-            case 1119: return features.iconPacks ? hookAssetRegistryModule(exports) : exports;
             case 6009: return features.iconPacks ? hookExport(exports, "BaseIconImage", baseIconImageHook) : exports;
             case 11179: return features.appIcons ? hookAppIconConstants(exports) : exports;
             // App icons: 355.10 has no canUseAllAppIcons anywhere in the bundle (14083 is a game-invite modal now). The
@@ -30949,7 +30911,7 @@
                 if (features.translateOutgoing) actions = hookExport(actions, "sendMessage", translateOutgoingSend);
                 if (features.bypassSlowmode) actions = hookExport(actions, "sendMessage", bypassSlowmodeSend);
                 if (features.mentionGuard || features.duplicateGuard || features.secretGuard || features.inviteGuard || features.tidyOutgoing || features.capsGuard || features.wallGuard) actions = hookExport(actions, "sendMessage", sendGuardsSend);
-                if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.randomTools || features.timestampShortcuts || features.spoilerShortcut) actions = hookExport(actions, "sendMessage", textExtrasSend);
+                if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.slashFaces || features.randomTools || features.timestampShortcuts || features.spoilerShortcut) actions = hookExport(actions, "sendMessage", textExtrasSend);
                 // Outermost: it asks about what actually goes out, after every other text rewrite above.
                 if (features.sendGuardRail) actions = hookExport(actions, "sendMessage", sendGuardRailSend);
                 msgActions = actions;
@@ -31105,7 +31067,7 @@
         584:["validUser"], 1087:["customIdle"], 2029:["noConfirmPin", "quickDelete"], 1285:["tenorGifs"],
         1417:["fullImages"], 5177:["serverEdit"], 5485:["landscapeFull"], 5944:["cleanChannels"],
         6058:["platformIndicators"], 7316:["dndBanners"], 6925:["voiceOptions"], 7894:["systemEmoji"],
-        7320:["cleanLinks"], 8134:["silentLeave"], 8660:["fixEmbeds", "silentDelete", "silentEdit", "mentionGuard", "duplicateGuard", "secretGuard", "inviteGuard", "tidyOutgoing", "autoCapitalize", "limitRepeats", "emoticonEmoji", "suppressLinkEmbeds", "randomTools", "timestampShortcuts", "spoilerShortcut", "capsGuard", "wallGuard"],
+        7320:["cleanLinks"], 8134:["silentLeave"], 8660:["fixEmbeds", "silentDelete", "silentEdit", "mentionGuard", "duplicateGuard", "secretGuard", "inviteGuard", "tidyOutgoing", "autoCapitalize", "limitRepeats", "emoticonEmoji", "suppressLinkEmbeds", "slashFaces", "randomTools", "timestampShortcuts", "spoilerShortcut", "capsGuard", "wallGuard"],
         9159:["messageHighlight", "voice", "voiceDownload"], 8889:["compressUploads"], 8899:["anonFiles"],
         9196:["gestures"], 7655:["alwaysTrust"], 11157:["splitMessages"], 11865:["jumpToTop"],
         11299:["cloneExpressions"], 12633:["localBookmarks", "localEdit", "noDelete", "partialCopy", "viewRaw", "searchMessageWeb", "copyWithContext", "messageLinks"],
@@ -31121,7 +31083,6 @@
     // 1164 was NativeFileModule on 352.17 and is something else on 355.10, so it stays only for older builds.
     const INSTRUMENTED_MODULES = new Set([17, 19, 414, 1149, 1164, 1297, 8175, 8178]);
     function activateModule(id, module) {
-        try { activatedModules.add(id); } catch (_) { void _; }
         try { debugLog.hooked.add(id); } catch (_) { void _; }
         try { probeState.seen.add(id); if (probeState.seen.size === 120) probeReport(null); } catch (_) { void _; }
         // The 120-module trigger can land before the dispatcher has hooked anything, so take the report once more a few
@@ -31149,34 +31110,6 @@
                 global.console.warn("[Fifix] Hook unavailable", String(error));
         }
     }
-    // The re-hook pass. A selected module Discord required before Fifix started was built by the plain `__d`, so the
-    // dispatcher never saw it: the switch showed on and nothing changed. Two seams close that, and both hand the
-    // dispatcher the object Discord is already holding, never a copy (Metro caches those exports, and every importer
-    // kept the same object; the hooks change it in place):
-    //   1. `decorateRequire` hooks a selected module the moment anything requires it, cached or not;
-    //   2. this pass re-runs the dispatcher over every selected id that is already initialised, so a module nothing
-    //      requires again is still live when storage becomes ready.
-    const activatedModules = new Set();
-    const rehookDone = new Set();
-    function hookSelectedModule(id, exports) {
-        if (activatedModules.has(id) || !exports || (typeof exports === "object" && !Object.keys(exports).length)) return;
-        try { activateModule(id, {exports}); } catch (error) {
-            dlog("E", "hooks", "hook " + id + ": " + dlogText(error));
-        }
-    }
-    function rehookSelectedModules() {
-        // Every id the build selected, not only the ones whose `__d` this build wrapped: on a launch, Discord's own
-        // modules may all have been defined before Fifix started, and those are exactly the ones that need this pass.
-        for (let id = 0; id < targetModules.length; id++) {
-            if (targetModules[id] !== 1 || activatedModules.has(id) || rehookDone.has(id)) continue;
-            rehookDone.add(id);
-            let exports;
-            // Requiring an id Metro never defined returns undefined and costs nothing; one that is already cached comes
-            // back without running again. A module whose factory throws here must not take the rest of the app with it.
-            try { exports = global.__r ? global.__r(id) : null; } catch (_) { exports = null; }
-            hookSelectedModule(id, exports);
-        }
-    }
     function decorateDefine(define) {
         if (typeof define !== "function") return define;
         return function (factory, id, dependencies) {
@@ -31185,10 +31118,9 @@
             if (targetModules[id] !== 1 || typeof factory !== "function")
                 return define(factory, id, dependencies);
             const wrappedFactory = function () {
-                // Kept for the re-hook pass: if Discord required this module before Fifix's code ran, the exports it
-                // is holding were built by the factory below and this wrapper never saw them. Only the module record
-                // is needed; the factory is kept for diagnostics and is deliberately not re-run.
-                try { earlyModules.set(id, {factory, module:arguments[4]}); } catch (_) { void _; }
+                // Kept for the re-hook pass: if Discord required this module before Fifix's code ran, its exports
+                // were built by the factory below and this wrapper never saw them.
+                earlyModules.set(id, {factory, module:arguments[4]});
                 let result;
                 // 7517 (the channel list) and the modules that must keep Discord's real answers get their own imports.
                 // Discord's own server settings (8910 GuildSettingsActionCreators, 8911 GuildSettingsStore, 18678 its landing page)
@@ -31256,31 +31188,9 @@
     function defineValue(value) {
         Object.defineProperty(global, "__d", { configurable: true, enumerable: true, writable: true, value });
     }
-    // Metro's `__r` hands a module's exports to whoever asks. Wrapping it is the second half of the early-module fix:
-    // a selected module that Discord required before this build ran is hooked the next time anything requires it,
-    // instead of staying stock for the rest of the session.
-    function decorateRequire(require) {
-        if (typeof require !== "function") return require;
-        return function (id) {
-            const exports = require.apply(this, arguments);
-            if (targetModules[id] === 1) { try { hookSelectedModule(id, exports); } catch (_) { void _; } }
-            return exports;
-        };
-    }
     const existing = global.__d;
     if (typeof existing === "function") defineValue(decorateDefine(existing));
     else holdDefine(existing);
-    // Same decoration for the require side. Discord replaces `__r` rarely, so a plain assignment with the value's own
-    // writability preserved is enough; when it is not writable the existing function is kept and seam 2 still runs.
-    try {
-        const existingRequire = global.__r;
-        if (typeof existingRequire === "function") {
-            const decorated = decorateRequire(existingRequire);
-            if (decorated !== existingRequire) global.__r = decorated;
-        }
-    } catch (_) { void _; }
     // Local diagnostics/test API; not a network endpoint and no client-mod globals.
-    // rehookNow is the same pass storage-ready runs, exposed so a behaviour test can prove a module Metro cached
-    // before Fifix started is hooked too (tests/early_modules_behaviour.cjs); the settings page calls it through it.
-    global.__fifixPatches = Object.freeze({ revision, settings, features, status, setSetting, formatSize, getSize, patchHits, pendingReload, runPatchSelfTest, reopenDiscord, rehookNow: rehookSelectedModules, hookErrors: debugLog.runtimeErrors, hookFailed: debugLog.hookFailed });
+    global.__fifixPatches = Object.freeze({ revision, settings, features, status, setSetting, formatSize, getSize, patchHits, pendingReload, runPatchSelfTest, reopenDiscord });
 })(globalThis);

@@ -1,3 +1,13 @@
+## [0.1.3](https://github.com/fyfixCOM/fifix/compare/v0.1.2...v0.1.3) (2026-12-03)
+
+### 🔧 Improvements
+
+* **Discord - Quiet replies stay off for one reply:** Added a "Keep it off for one reply" switch in Quiet replies (`quietRepliesLocked`) that hooks `updatePendingReplyShouldMention` alongside `createPendingReply` and `createShallowPendingReply` so the @ mention toggle in the reply bar cannot turn the ping back on
+* **Discord - Upload compression cap:** Added an "Only files over the limit" switch in Compress uploads (`compressUploadsCap`) so files that already fit under the upload limit are left untouched
+* **Discord - ShowMeYourName plain names & readable role colours:** Added "Hide special characters" (`showMeYourNamePlain`) to strip decorative emoji/symbols from display names while keeping the real `@username`, plus "Keep names readable" (`showMeYourNameReadable`) and "Brighten Discord's gold" (`showMeYourNameReadableGold`) to lift dark role colours for chat readability
+* **Discord - Stop interface animations:** Added "Stop interface animations" (`reduceAnimationsSpeed`) in Reduce chat animations, setting Discord's global animation speed to 0 after React Native initializes
+* **Discord - Jump to first message only when scrolled up:** Added "Only when scrolled up" (`jumpToTopScrolled`) in Jump to first message so the button hides when you are at the bottom of the chat
+
 ## [0.1.2](https://github.com/fyfixCOM/fifix/compare/v0.1.1...v0.1.2) (2026-12-02)
 
 ### 🐛 Bug Fixes
