@@ -182,7 +182,7 @@
     if (features.quests) selectModules([584, 8808, 10133, 8857, 16119, 16154]);
     if (features.creationDate) selectModules([5248, 15872, 19068]);
     if (features.customRPC) selectModules([504, 5131, 5177, 5248, 6058]);
-    const revision = "0.1.5";
+    const revision = "0.1.6";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
     // The exact Discord build these patches were compiled for (DiscordPatches.kt versionCode). Diagnostics compare it
@@ -27288,8 +27288,17 @@
             const clean = redactorSecrets(message.content);
             if (clean !== message.content) { next = Object.assign({}, next, {content:clean}); changed = true; }
         }
-        if (settings.screenshotRedactorAvatars && changed && next.author && typeof next.author === "object") {
+        if (settings.screenshotRedactorAvatars && next.author && typeof next.author === "object") {
             next = Object.assign({}, next, {author:Object.assign({}, next.author, {avatar:null, avatarURL:null})});
+            changed = true;
+        }
+        if (settings.screenshotRedactorNames && typeof next.username === "string" && author && author.id) {
+            const alias = redactorAlias(author.id, next.username);
+            if (alias && alias !== next.username) { next = Object.assign({}, next, {username:alias}); changed = true; }
+        }
+        if (settings.screenshotRedactorAvatars && typeof next.avatarURL === "string") {
+            next = Object.assign({}, next, {avatarURL:null});
+            changed = true;
         }
         if (changed) patchHit("screenshotRedactor");
         return changed ? next : message;
