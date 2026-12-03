@@ -19585,13 +19585,6 @@
     function hookImageModule(exports) {
         return exports && exports.default ? hookComponent(exports, imageHook) : exports;
     }
-    function hookAssetRegistryModule(exports) {
-        if (exports && typeof exports.getAssetByID === "function") {
-            iconPacks.registry = exports;
-            if (enabled("iconPacks")) { iconPacks.appliedKey = ""; iconPacksApply(); }
-        }
-        return exports;
-    }
     function iconPacksPersist() {
         if (!files || !iconPacks.loaded) return;
         // Only the pack in use keeps its file list on the phone (~40-90 KB); others download again when picked. Keeping
