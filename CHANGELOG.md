@@ -1,3 +1,9 @@
+## [0.1.4](https://github.com/fyfixCOM/fifix/compare/v0.1.3...v0.1.4) (2026-12-03)
+
+### 🐛 Bug Fixes
+
+* **Discord - Startup crash on boot:** Fixed the build script injecting `rehookSelectedModules` into `$core` after `rehookNow` was inlined, so Discord boots cleanly without crashing
+
 ## [0.1.3](https://github.com/fyfixCOM/fifix/compare/v0.1.2...v0.1.3) (2026-12-03)
 
 ### 🔧 Improvements
