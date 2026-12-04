@@ -1,3 +1,9 @@
+## [0.1.8](https://github.com/fyfixCOM/fifix/compare/v0.1.7...v0.1.8) (2026-12-03)
+
+### 🐛 Bug Fixes
+
+* **Discord:** Fixed remaining 352.17 module IDs in the dispatcher to match Discord 355.10
+
 ## [0.1.7](https://github.com/fyfixCOM/fifix/compare/v0.1.6...v0.1.7) (2026-12-03)
 
 ### 🐛 Bug Fixes

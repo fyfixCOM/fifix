@@ -182,7 +182,7 @@
     if (features.quests) selectModules([584, 8808, 10133, 8857, 16119, 16154]);
     if (features.creationDate) selectModules([5248, 15872, 19068]);
     if (features.customRPC) selectModules([504, 5131, 5177, 5248, 6058]);
-    const revision = "0.1.7";
+    const revision = "0.1.8";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
     // The exact Discord build these patches were compiled for (DiscordPatches.kt versionCode). Diagnostics compare it
@@ -13199,7 +13199,7 @@
             // One row set was hooked twice on the same id; the second wrap never ran, so quick reactions were never
             // marked for removal. Now both wraps happen, menu first, then the reaction row inside it.
             case 12633: return hookComponent(hookComponent(exports, messageMenu), quickReactions);
-            case 10131: return hideQuestHooks(exports);
+            case 8857: return hideQuestHooks(exports);
             case 10141: return hideQuestDock(exports);
         }
         return exports;

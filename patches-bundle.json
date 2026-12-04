@@ -1,9 +1,9 @@
 {
-  "created_at": "2026-12-03T16:27:50",
-  "description": "### \ud83d\udc1b Bug Fixes\n\n* **Discord - Typing indicator unlock:** Fixed `typingIndicatorUnlock` config hook to also set `unlocked` and `isPremium` flags so the editor unlocks without the Nitro upsell\n",
-  "download_url": "https://github.com/fyfixCOM/fifix/releases/download/v0.1.7/fifix-0.1.7.mpp",
-  "page_url": "https://github.com/fyfixCOM/fifix/releases/tag/v0.1.7",
+  "created_at": "2026-12-04T01:49:34",
+  "description": "### \ud83d\udc1b Bug Fixes\n\n* **Discord:** Fixed remaining 352.17 module IDs in the dispatcher to match Discord 355.10\n",
+  "download_url": "https://github.com/fyfixCOM/fifix/releases/download/v0.1.8/fifix-0.1.8.mpp",
+  "page_url": "https://github.com/fyfixCOM/fifix/releases/tag/v0.1.8",
   "public_key": "SDmNmMm9bctTcxhNGpXanJxv87Xup1g5YfvWgRn/rx8=",
   "signature_download_url": "",
-  "version": "0.1.7"
+  "version": "0.1.8"
 }
