@@ -85,8 +85,10 @@ def main():
     # as a fallback for older builds is harmless; a `case N:` on a stub is not: the switch turns on and wraps nothing.
     hooked = {int(m.group(1)) for m in re.finditer(r"^\s*case (\d+):", source, re.M)}
     # 17 (RN), 19 (React) and 584 (the Flux shim older builds used) are require shims by design: the runtime binds RN and
-    # React from them, and 584 stays as the fallback for a build that still has Flux there. They are expected, not bugs.
-    EXPECTED = {17, 19, 584}
+    # React from them, and 584 stays as the fallback for a build that still has Flux there. 14677 is the JumpToPresent
+    # arrow image asset (module.exports = registerAsset(...)), whose factory writes only `module.exports` and therefore
+    # reports ["exports"] in bundle_exports just like a shim. They are expected, not bugs.
+    EXPECTED = {17, 19, 584, 14677}
     for m in re.finditer(r"selectModules\(\[([^\]]*)\]\)", source):
         hooked |= {int(x) for x in m.group(1).split(",") if x.strip().isdigit()}
     fatal = [p for p in problems if p[0] in hooked and p[0] not in EXPECTED]

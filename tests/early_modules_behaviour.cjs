@@ -84,6 +84,11 @@ if (afterRehook !== earlyBar) problems.push('4 early-2: the re-hook pass patched
 if (afterRehook.default === earlyDefault) problems.push('4 early-2: a module Metro cached before Fifix ran stayed stock after the re-hook pass');
 if (!afterRehook.hasTypingIndicatorContent) problems.push('4 early-2: the re-hook pass dropped the rest of the module');
 
+// Calling rehookNow() again must NOT re-wrap an already-hooked module (fix #3: duplicate buttons/indicators).
+const hookedOnce = afterRehook.default;
+g.__fifixPatches.rehookNow();
+if (g.__r(14576).default !== hookedOnce) problems.push('5 idempotent: rehookNow wrapped an already-hooked module a second time');
+
 // Discord opens the chat before React Native's initializer has run, which is the case this protects.
 g.__r(12345);
 const bar = g.__r(14576);

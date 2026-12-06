@@ -34,7 +34,7 @@
     if (features.fakeDeafen) selectModules([16161, 20117]);
     if (features.quickDelete) selectModules([5542, 2029]);
     if (features.noDelete) selectModules([584, 6362, 6364, 1388, 5155, 8660, 9159, 12633, 12461]);
-    if (features.jumpToTop) selectModules([14675, 14676, 20658, 11865, 8660, 6362]);
+    if (features.jumpToTop) selectModules([14675, 14676, 14677, 11865, 8660, 6362]);
     if (features.hiddenChannels) selectModules([1072, 1083, 1099, 5155, 5209, 5236, 8731, 5238, 5944, 8660, 584, 1388, 18951, 7015, 7060, 16402, 6890, 16215, 18786, 10205]);
     if (features.pastelize) selectModules([9159, 1251, 5218, 14561]);
     if (features.platformIndicators) selectModules([6058, 6063, 1388, 5155, 15469, 10581, 15643, 18759, 10594, 16610, 16619, 15746]);
@@ -5292,6 +5292,12 @@
         return orig.apply(self, args);
     }
     const JUMP_GROUP_STYLE = {gap:8}, JUMP_FLIP_STYLE = {transform:[{scaleY:-1}]};
+    function validJumpIcon(value) {
+        const icon = value && typeof value === "object" && "default" in value ? value.default : value;
+        if (typeof icon === "number" && Number.isFinite(icon) && icon > 0) return icon;
+        if (icon && typeof icon === "object" && typeof icon.uri === "string" && icon.uri) return icon;
+        return null;
+    }
     function jumpButton(orig, self, args) {
         if (React) useSettings("jumpToTop");
         const props = args[0], screenIndex = props && props.screenIndex;
@@ -5314,11 +5320,17 @@
         const onPress = () => msgActions.jumpToMessage({channelId, messageId:channelId, flash:true, jumpType:"ANIMATED", returnMessageId});
         const child = result && result.props && result.props.children;
         if (child && child.props && typeof child.props.onPress === "function") {
+            const seen = validJumpIcon(child.props.icon);
+            if (seen) jumpIcon = seen;
             const top = React.cloneElement(child, {key:"fifix-jump-top", onPress, accessibilityLabel:tr("Jump to top")});
             return React.cloneElement(result, {children:el(RN.View, {style:JUMP_GROUP_STYLE},
                 el(RN.View, {style:JUMP_FLIP_STYLE}, top), child)});
         }
-        if (result || !jumpPill || !jumpIcon) return result;
+        if (result || !jumpPill) return result;
+        if (!jumpIcon && typeof global.__r === "function") {
+            try { const icon = validJumpIcon(global.__r(14677)); if (icon) jumpIcon = icon; } catch (_) { void _; }
+        }
+        if (!jumpIcon) return result;
         // Never render bare black text over chat/media. Use Discord's themed native pill.
         const bottom = Math.max(0,Number.isFinite(inputHeight) ? inputHeight : 64) + Math.max(0,Number(suggestionHeight) || 0) + 12;
         return el(RN.View, {pointerEvents:"box-none", style:{position:"absolute",bottom,right:16}},
@@ -11645,10 +11657,20 @@
         if (!enabled("serverEdit") || !Array.isArray(items) || !guildId || !/^\d{17,20}$/.test(guildId)) return items;
         return items.concat([{IconComponent:bcIcon(10901, "PencilIcon"), label:tr("Edit locally"), action:() => openServerEdit(guildId)}]);
     }
+    const hookedOps = new WeakMap();
+    function rememberHook(patched, orig, operation) {
+        const prev = hookedOps.get(orig);
+        const ops = prev ? new Set(prev) : new Set();
+        ops.add(operation);
+        hookedOps.set(patched, ops);
+        return patched;
+    }
     // Rewrites a component's props before Discord's own render, through memo and forwardRef wrappers.
     // The change runs inside the render, so it may use hooks, and it always runs, so the hook count never changes.
     function propsComponent(component, change) {
         if (typeof component === "function") {
+            const seenOps = hookedOps.get(component);
+            if (seenOps && seenOps.has(change)) return component;
             const patched = function (props, second) {
                 const next = change(props), n = arguments.length;
                 if (n <= 1) return component.call(this, next);
@@ -11657,7 +11679,7 @@
                 return component.apply(this, args);
             };
             if (component.displayName) patched.displayName = component.displayName;
-            return patched;
+            return rememberHook(patched, component, change);
         }
         if (component && typeof component === "object" && component.$$typeof) for (const key of ["type", "render"]) {
             const inner = data(component, key);
@@ -13356,6 +13378,8 @@
             } catch (_) { void _; }
             return exports;
         }
+        const seenOps = hookedOps.get(orig);
+        if (seenOps && seenOps.has(operation)) return exports;
         // Hot two-argument hooks (permission checks, message lookups) can declare operation.call2(orig, self, a, b):
         // passing `arguments` on to apply is ~3x the cost of the call itself on Hermes.
         // One-argument hooks (RowGenerator.generate) can declare operation.call1(orig, self, a) the same way.
@@ -13408,6 +13432,7 @@
             } :
             function () { return runGuardedHook(tag, operation, orig, this, arguments, false); };
         copyStatics(patched, orig);
+        rememberHook(patched, orig, operation);
         return replaceValue(exports, key, patched);
     }
     // A wrapper must keep the static members of the function it replaces: resolveAssetSource (81) carries
@@ -13431,6 +13456,8 @@
             const inner = typeof component.type === "function" ? "type" : typeof component.render === "function" ? "render" : null;
             if (!inner) return exports;
             const orig = component[inner], call2 = operation.call2, call1 = operation.call1;
+            const seenOps = hookedOps.get(orig);
+            if (seenOps && seenOps.has(operation)) return exports;
             const tag = "comp:" + String(key) + ":" + (operation && operation.name ? operation.name : "hook");
             const patched = typeof call2 === "function" ?
                 function (a, b) {
@@ -13446,6 +13473,7 @@
                 } :
                 function () { return runGuardedHook(tag, operation, orig, this, arguments, true); };
             copyStatics(patched, orig);
+            rememberHook(patched, orig, operation);
             return replaceValue(exports, key, cloneWith(component, inner, patched));
         }
         return hookExport(exports, key, operation);
@@ -30863,8 +30891,8 @@
             case 5209: return features.hiddenChannels && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "getChannelId", hiddenSelectedChannel)) : exports;
             case 11865: if (features.jumpToTop || features.bulkDelete) chatHeight = exports; return exports;
             case 14676: if (features.jumpToTop) jumpPill = exports.default; return exports;
-            // 352.17's arrow is a registered image asset: Metro exports the asset id itself, not a default.
-            case 20658: if (features.jumpToTop) jumpIcon = exports && typeof exports === "object" && "default" in exports ? exports.default : exports; return exports;
+            // 355.10's JumpToPresent arrow is a registered image asset: Metro exports the asset id itself, not a default.
+            case 14677: if (features.jumpToTop) { const icon = validJumpIcon(exports); if (icon) jumpIcon = icon; } return exports;
             case 14675: return features.jumpToTop ? hookComponent(exports, jumpButton) : exports;
             case 9196: return features.gestures ? hookExport(exports, "handleAddDefaultDoubleTapReaction", doubleTapMessage) : exports;
             // Discord's "double-tap to react" tips, reminders and banners would point at a gesture that now replies.
@@ -31079,7 +31107,28 @@
     // `files` stays null, and storage, the crash screen, Export logs and browsing history all fail quietly.
     // 1164 was NativeFileModule on 352.17 and is something else on 355.10, so it stays only for older builds.
     const INSTRUMENTED_MODULES = new Set([17, 19, 414, 1149, 1164, 1297, 8175, 8178]);
+    const activatedObjects = new WeakMap(), activatedValues = new Map();
+    function isModuleActivated(id, exp) {
+        if (exp !== null && (typeof exp === "object" || typeof exp === "function")) {
+            const ids = activatedObjects.get(exp);
+            return !!(ids && ids.has(id));
+        }
+        return activatedValues.has(id) && activatedValues.get(id) === exp;
+    }
+    function markModuleActivated(id, exp) {
+        if (exp !== null && (typeof exp === "object" || typeof exp === "function")) {
+            let ids = activatedObjects.get(exp);
+            if (!ids) { ids = new Set(); activatedObjects.set(exp, ids); }
+            ids.add(id);
+        } else {
+            activatedValues.set(id, exp);
+        }
+    }
     function activateModule(id, module) {
+        if (!module || module.exports == null) return;
+        const initial = module.exports;
+        if (isModuleActivated(id, initial)) return;
+        markModuleActivated(id, initial);
         try { debugLog.hooked.add(id); } catch (_) { void _; }
         try { probeState.seen.add(id); if (probeState.seen.size === 120) probeReport(null); } catch (_) { void _; }
         // The 120-module trigger can land before the dispatcher has hooked anything, so take the report once more a few
@@ -31094,17 +31143,51 @@
                     typeof nativeFiles.readFile === "function" && typeof nativeFiles.writeFile === "function")
                     initFiles(nativeFiles);
             }
-            module.exports = activatePlugins(id, module.exports);
+            const plugged = activatePlugins(id, module.exports);
+            if (plugged !== module.exports) module.exports = plugged;
             const wired = MODULE_TELEMETRY[id];
             if (wired) for (let i = 0; i < wired.length; i++) if (features[wired[i]]) wireFeature(wired[i]);
-            if (features.hideAnything && HIDE_HOOKED[id]) { module.exports = hideAnythingHooks(id, module.exports); wireFeature("hideAnything"); }
-            if (INSTRUMENTED_MODULES.has(id)) module.exports = instrument(module.exports, 0);
+            if (features.hideAnything && HIDE_HOOKED[id]) {
+                const hidden = hideAnythingHooks(id, module.exports);
+                if (hidden !== module.exports) module.exports = hidden;
+                wireFeature("hideAnything");
+            }
+            if (INSTRUMENTED_MODULES.has(id)) {
+                const inst = instrument(module.exports, 0);
+                if (inst !== module.exports) module.exports = inst;
+            }
         } catch (error) {
             status.audioError = "Hook unavailable: " + String(error);
             dlog("E", "hooks", "module " + id + ": " + dlogText(error));
             try { debugLog.hookFailed.set(id, String(error && error.message || error)); } catch (_) { void _; }
             if (global.console && typeof global.console.warn === "function")
                 global.console.warn("[Fifix] Hook unavailable", String(error));
+        }
+        if (module.exports !== initial && module.exports != null) markModuleActivated(id, module.exports);
+    }
+    function rehookNow() {
+        const req = global.__r;
+        if (typeof req !== "function") return;
+        let mods = null;
+        try { if (typeof req.getModules === "function") mods = req.getModules(); } catch (_) { mods = null; }
+        for (let id = 0; id < targetModules.length; id++) {
+            if (!targetModules[id] || id === 120 || debugLog.hooked.has(id)) continue;
+            try {
+                if (mods) {
+                    const entry = typeof mods.get === "function" ? mods.get(id) : mods[id];
+                    if (entry) {
+                        if (entry.isInitialized === false) continue;
+                        if (entry.isInitialized === true && entry.publicModule && entry.publicModule.exports != null) {
+                            activateModule(id, entry.publicModule);
+                            continue;
+                        }
+                    }
+                }
+                const exp = req(id);
+                if (!debugLog.hooked.has(id) && exp != null && (typeof exp === "object" || typeof exp === "function" || typeof exp === "number")) {
+                    activateModule(id, { exports: exp });
+                }
+            } catch (_) { void _; }
         }
     }
     function decorateDefine(define) {
@@ -31189,14 +31272,5 @@
     if (typeof existing === "function") defineValue(decorateDefine(existing));
     else holdDefine(existing);
     // Local diagnostics/test API; not a network endpoint and no client-mod globals.
-    global.__fifixPatches = Object.freeze({ revision, settings, features, status, setSetting, formatSize, getSize, patchHits, pendingReload, runPatchSelfTest, reopenDiscord, rehookNow: () => {
-        const req = global.__r;
-        if (typeof req !== "function") return;
-        for (let id = 0; id < targetModules.length; id++) if (targetModules[id]) {
-            try {
-                const exp = req(id);
-                if (exp && typeof exp === "object") activateModule(id, { exports: exp });
-            } catch (_) { void _; }
-        }
-    } });
+    global.__fifixPatches = Object.freeze({ revision, settings, features, status, setSetting, formatSize, getSize, patchHits, pendingReload, runPatchSelfTest, reopenDiscord, rehookNow });
 })(globalThis);

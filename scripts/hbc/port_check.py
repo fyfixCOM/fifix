@@ -343,7 +343,7 @@ BOOTSTRAP_MODULES = [
     (14646, 'modules/chat_input/native/action_buttons/ChatInputActions.tsx', ['displayName', 'default'], 'ChatInputSendAndGiftButton'),
     (14675, 'components_native/chat/JumpToPresentButton.tsx', ['default'], 'JumpToPresentButton'),
     (14676, 'modules/chat_input/native/ChatFloatingNavButton.tsx', ['default'], 'JumpToPresentPill'),
-    (13194, None, ['__packager_asset', 'registerAsset'], 'JumpToPresent arrow asset'),
+    (14677, None, ['__packager_asset', 'registerAsset'], 'JumpToPresent arrow asset'),
     (14689, 'modules/double_tap_to_react/native/DoubleTapToReactChatInputBanner.tsx', ['DoubleTapToReactChatInputBanner'], 'DoubleTapToReactChatInputBanner'),
     (14830, 'actions/native/PushNotificationActionCreators.tsx', ['default', 'setPushPermissionState'], 'PushNotificationActionCreators'),
     (14831, 'modules/multi_account/MultiAccountStore.tsx', ['INVALID', 'VALIDATING', 'VALID'], 'MultiAccountStore'),

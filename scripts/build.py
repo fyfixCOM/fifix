@@ -309,7 +309,7 @@ function lazyCoreRuntime(code) {
 
     const stage2Items = items.filter(it => !eagerSet.has(it.idx));
     let stage2Code = stage2Items.map(it => it.src).join('\n') +
-        '\nreturn{rehookNow:()=>{const r=global.__r;if(typeof r==="function")for(let i=0;i<targetModules.length;i++)if(targetModules[i])try{const e=r(i);if(e&&typeof e==="object")activateModule(i,{exports:e});}catch(_){}},listImport:listImport,splitRealImport:splitRealImport,lengthConstants:lengthConstants,multiAccountConstants:multiAccountConstants,activateModule:activateModule,setSetting:setSetting,formatSize:formatSize,getSize:getSize,patchHits:patchHits,pendingReload:pendingReload,runPatchSelfTest:runPatchSelfTest,reopenDiscord:reopenDiscord};';
+        '\nreturn{rehookNow:rehookNow,listImport:listImport,splitRealImport:splitRealImport,lengthConstants:lengthConstants,multiAccountConstants:multiAccountConstants,activateModule:activateModule,setSetting:setSetting,formatSize:formatSize,getSize:getSize,patchHits:patchHits,pendingReload:pendingReload,runPatchSelfTest:runPatchSelfTest,reopenDiscord:reopenDiscord};';
     let nrStr = null;
     const nrAst = acorn.parse('(function(){' + stage2Code + '})', {ecmaVersion: 'latest'});
     const nrBody = nrAst.body[0].expression.body.body;
