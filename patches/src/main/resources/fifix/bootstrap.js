@@ -34,7 +34,7 @@
     if (features.fakeDeafen) selectModules([16161, 20117]);
     if (features.quickDelete) selectModules([5542, 2029]);
     if (features.noDelete) selectModules([584, 6362, 6364, 1388, 5155, 8660, 9159, 12633, 12461]);
-    if (features.jumpToTop) selectModules([14675, 14676, 13194, 11865, 8660, 6362]);
+    if (features.jumpToTop) selectModules([14675, 14676, 20658, 11865, 8660, 6362]);
     if (features.hiddenChannels) selectModules([1072, 1083, 1099, 5155, 5209, 5236, 8731, 5238, 5944, 8660, 584, 1388, 18951, 7015, 7060, 16402, 6890, 16215, 18786, 10205]);
     if (features.pastelize) selectModules([9159, 1251, 5218, 14561]);
     if (features.platformIndicators) selectModules([6058, 6063, 1388, 5155, 15469, 10581, 15643, 18759, 10594, 16610, 16619, 15746]);
@@ -182,7 +182,7 @@
     if (features.quests) selectModules([584, 8808, 10133, 8857, 16119, 16154]);
     if (features.creationDate) selectModules([5248, 15872, 19068]);
     if (features.customRPC) selectModules([504, 5131, 5177, 5248, 6058]);
-    const revision = "0.1.8";
+    const revision = "0.1.9";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
     // The exact Discord build these patches were compiled for (DiscordPatches.kt versionCode). Diagnostics compare it
@@ -30864,7 +30864,7 @@
             case 11865: if (features.jumpToTop || features.bulkDelete) chatHeight = exports; return exports;
             case 14676: if (features.jumpToTop) jumpPill = exports.default; return exports;
             // 352.17's arrow is a registered image asset: Metro exports the asset id itself, not a default.
-            case 13194: if (features.jumpToTop) jumpIcon = exports && typeof exports === "object" && "default" in exports ? exports.default : exports; return exports;
+            case 20658: if (features.jumpToTop) jumpIcon = exports && typeof exports === "object" && "default" in exports ? exports.default : exports; return exports;
             case 14675: return features.jumpToTop ? hookComponent(exports, jumpButton) : exports;
             case 9196: return features.gestures ? hookExport(exports, "handleAddDefaultDoubleTapReaction", doubleTapMessage) : exports;
             // Discord's "double-tap to react" tips, reminders and banners would point at a gesture that now replies.

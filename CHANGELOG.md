@@ -1,3 +1,9 @@
+## [0.1.9](https://github.com/fyfixCOM/fifix/compare/v0.1.8...v0.1.9) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **Discord - Jump to first message:** Fixed chat crash caused by stale icon module ID `13194` instead of `ArrowLargeDownIcon` ([#1](https://github.com/fyfixCOM/fifix/issues/1))
+
 ## [0.1.8](https://github.com/fyfixCOM/fifix/compare/v0.1.7...v0.1.8) (2026-12-03)
 
 ### 🐛 Bug Fixes
