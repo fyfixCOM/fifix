@@ -77,7 +77,7 @@ function createHarness(opts = {}) {
     ctx.global = ctx;
 
     const marker = 'global.__fifixPatches = Object.freeze(';
-    const probe = 'global.__fifixTest = { settings, defaultSettings, backupContents, backupIsDefault, backupText, backupParse, backupApply, rearmFeatureInits, sanitizeThemeSpec, sanitizeCustomIconPack, customThemes, BUILTIN_THEMES, platformChanged, platformSubscribe, currentId, rawDeleted, debugLogStart, diagnosticsText, fifixFlux, quest, questsScan, questsSettingChanged, badges, badgeStartGame, badgeProblem, bgKeepAlive, backgroundSync, bgKeepAliveDetach, persistDeleted };\n    ';
+    const probe = 'global.__fifixTest = { settings, defaultSettings, backupContents, backupIsDefault, backupText, backupParse, backupApply, rearmFeatureInits, sanitizeThemeSpec, sanitizeCustomIconPack, customThemes, BUILTIN_THEMES, platformChanged, platformSubscribe, currentId, rawDeleted, debugLogStart, diagnosticsText, fifixFlux, quest, questsScan, questsSettingChanged, badges, badgeStartGame, badgeProblem, bgKeepAlive, backgroundSync, bgKeepAliveDetach, persistDeleted, staffTagKind, staffTag, autoMuteGuildState, keepScreenAwakeSync };\n    ';
     const instrumented = SRC
         .replace('const features = /*__FEATURES__*/{};', 'const features = new Proxy({}, { get: (t, k) => k === "toJSON" ? undefined : true });')
         .replace(marker, probe + marker);
@@ -647,6 +647,203 @@ async function run() {
         h2.advance(60 * 1000);
         assert.equal(h2.internal.bgKeepAlive.active, false, 'detached right at 4h cumulative after restart');
         ok('bgKeepAlive persists Android 15+ 4h/24h dataSync budget across simulated cold restart');
+    }
+
+    // 23. #8: Metro circular ES-module poisoning (AuthenticationStore #502 -> Dispatcher #572 must NOT eagerly __r GuildStore #5177 or SelectedChannelStore #5209)
+    for (const withTimers of [true, false]) {
+        const loaded = [];
+        const mods = new Map();
+        const syncCalls = [];
+        let authInProgress = false;
+        const metroRequire = id => {
+            if (authInProgress && id !== 502 && id !== 572) syncCalls.push(id);
+            const entry = mods.get(id);
+            if (!entry) return undefined;
+            if (entry.isInitialized) return entry.publicModule.exports;
+            // Exact Metro semantics: mark isInitialized = true BEFORE running factory!
+            entry.isInitialized = true;
+            entry.factory.call(c, c, metroRequire, metroImportDefault, metroRequire, entry.publicModule, entry.publicModule.exports);
+            loaded.push(id);
+            return entry.publicModule.exports;
+        };
+        const metroImportDefault = id => {
+            const exp = metroRequire(id);
+            return exp && exp.__esModule ? exp.default : exp;
+        };
+        metroRequire.getModules = () => mods;
+        const pendingTimers = [];
+        const c = {
+            console: { log() {}, warn() {}, error() {} },
+            __DEV__: false,
+            Date, Math, JSON, Object, Array, Map, Set, WeakMap, Proxy, Reflect, Promise, Error, TypeError, BigInt, Number, String, Boolean, RegExp, Symbol,
+            URL, URLSearchParams,
+            __d(factory, id) { mods.set(id, { factory, isInitialized: false, publicModule: { exports: {} } }); },
+            __r: metroRequire,
+        };
+        if (withTimers) {
+            c.setTimeout = (fn, ms) => { pendingTimers.push({ fn, ms }); return pendingTimers.length; };
+            c.clearTimeout = () => {};
+        }
+        c.globalThis = c; c.global = c;
+        const inst = SRC.replace('const features = /*__FEATURES__*/{};', 'const features = new Proxy({}, { get: (t, k) => k === "toJSON" ? undefined : true });');
+        vm.createContext(c);
+        vm.runInContext(inst, c);
+
+        const subs = new Map();
+        const disp = {
+            dispatch(ev) {
+                const list = subs.get(ev.type) || [];
+                for (const fn of list) fn(ev);
+                return Promise.resolve();
+            },
+            subscribe(t, fn) { if (!subs.has(t)) subs.set(t, []); subs.get(t).push(fn); },
+            unsubscribe(t, fn) { subs.set(t, (subs.get(t) || []).filter(f => f !== fn)); },
+            addInterceptor() {},
+        };
+
+        // 502: AuthenticationStore imports 572 (Dispatcher) BEFORE assigning exports.default
+        c.__d((g, r, id, ia, m, e) => {
+            Object.defineProperty(e, '__esModule', { value: true });
+            authInProgress = true;
+            id(572);
+            authInProgress = false;
+            e.default = { getId: () => '1309221226857893938' };
+        }, 502, []);
+        c.__d((g, r, id, ia, m, e) => {
+            Object.defineProperty(e, '__esModule', { value: true });
+            e.default = disp;
+        }, 572, []);
+        // 5177: GuildStore captures AuthenticationStore via importDefault(502) and reads Auth.getId() on GUILD_MEMBER_ADD
+        let guildMemberAddChecks = 0;
+        c.__d((g, r, id, ia, m, e) => {
+            Object.defineProperty(e, '__esModule', { value: true });
+            const Auth = id(502);
+            const D = id(572);
+            D.subscribe('GUILD_MEMBER_ADD', ev => {
+                guildMemberAddChecks++;
+                if (Auth.getId() !== ev.user.id) return false;
+                return true;
+            });
+            e.default = { getGuild: () => null, getGuilds: () => ({ g1: { id: 'g1' } }), getGuildsArray: () => [{ id: 'g1' }] };
+        }, 5177, []);
+        c.__d((g, r, id, ia, m, e) => {
+            Object.defineProperty(e, '__esModule', { value: true });
+            e.default = { getVoiceChannelId: () => null, getChannelId: () => null };
+        }, 5209, []);
+        c.__d((g, r, id, ia, m, e) => {
+            Object.defineProperty(e, '__esModule', { value: true });
+            e.default = { requestLock() {}, releaseLock() {} };
+        }, 12897, []);
+        // Uninitialized lazy module that rehookNow() must skip
+        let lazyLoaded = false;
+        c.__d((g, r, id, ia, m) => { lazyLoaded = true; m.exports = { default: {} }; }, 14561, []);
+
+        // Also turn on features before 502 loads to stress worst-case active-settings paths
+        c.__fifixPatches.settings.autoMuteNewGuilds = true;
+        c.__fifixPatches.settings.keepScreenAwake = true;
+        c.__fifixPatches.settings.userNotif = true;
+        c.__fifixPatches.settings.removedAlerts = true;
+
+        metroRequire(502);
+        assert.deepEqual(syncCalls, [], `no sync __r inside #502 -> #572 (withTimers=${withTimers}), got: ${syncCalls}`);
+
+        // Now Discord naturally loads GuildStore (#5177) after #502 finished
+        metroRequire(5177);
+        await disp.dispatch({ type: 'GUILD_MEMBER_ADD', guildId: 'g1', user: { id: '99999' } });
+        assert.equal(guildMemberAddChecks, 1, 'GuildStore GUILD_MEMBER_ADD executed cleanly without TypeError');
+
+        // Verify rehookNow() with getModules() never initializes lazy or missing target modules
+        c.__fifixPatches.rehookNow();
+        assert.equal(lazyLoaded, false, 'rehookNow skips uninitialized modules in getModules()');
+
+        // Also check #577/#579/#6058/#8857 don't synchronously pull #1192/#5323/#5248/#2120 during activation
+        const extraSync = [];
+        for (const [mid, label] of [[1192, 'ThemeStore'], [5323, 'ThemeContext'], [5248, 'RelStore'], [2120, 'AppState']]) {
+            c.__d((g, r, id, ia, m) => { extraSync.push(`${mid}:${label}`); m.exports = { default: {} }; }, mid, []);
+        }
+        c.__fifixPatches.settings.customThemes = true;
+        c.__fifixPatches.settings.iconPacks = true;
+        c.__fifixPatches.settings.userNotifFriends = true;
+        c.__d((g, r, id, ia, m) => { m.exports = { _private: { RawColors: { WHITE: '#ffffff' } } }; }, 579, []);
+        c.__d((g, r, id, ia, m) => { m.exports = { _private: { SemanticColors: { BG: { dark: { raw: 'WHITE' } } } } }; }, 577, []);
+        c.__d((g, r, id, ia, m) => { m.exports = { default: { getStatus: () => 'online' } }; }, 6058, []);
+        c.__d((g, r, id, ia, m) => { m.exports = { default: { updateServiceHandler() {}, removeServiceHandler() {} } }; }, 8857, []);
+        metroRequire(579);
+        metroRequire(577);
+        metroRequire(6058);
+        metroRequire(8857);
+        assert.deepEqual(extraSync, [], `no sync store pulls from 577/579/6058/8857 (withTimers=${withTimers}), got: ${extraSync}`);
+    }
+    ok('#8: case 572/577/579/6058/8857 never trigger sync circular __r() poisoning of AuthenticationStore #502');
+
+    // 24. #8: autoMuteNewGuilds still ignores existing guilds and mutes genuinely new ones after deferred seed
+    {
+        const h = createHarness();
+        const muted = [];
+        const subs = new Map();
+        const disp = {
+            dispatch(ev) { for (const fn of (subs.get(ev.type) || [])) fn(ev); return Promise.resolve(); },
+            subscribe(t, fn) { if (!subs.has(t)) subs.set(t, []); subs.get(t).push(fn); },
+            unsubscribe() {},
+            addInterceptor() {},
+        };
+        const guildMap = { '1001': { id: '1001', name: 'Old Server' } };
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: disp }; }, 572, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { getGuild: k => guildMap[k], getGuilds: () => guildMap, getGuildsArray: () => Object.values(guildMap) } }; }, 5177, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { updateGuildNotificationSettings(gid, p) { muted.push([gid, p]); } } }; }, 7883, []);
+
+        h.__r(572);
+        h.__r(5177);
+        h.api.setSetting('autoMuteNewGuilds', true);
+        h.advance(10);
+        disp.dispatch({ type: 'CONNECTION_OPEN' });
+        disp.dispatch({ type: 'GUILD_CREATE', guild: { id: '1001', name: 'Old Server' } });
+        disp.dispatch({ type: 'GUILD_CREATE', guild: { id: '2002', name: 'Brand New Server' } });
+        h.advance(1000);
+        assert.equal(muted.length, 1, 'only the newly joined guild was muted');
+        assert.equal(muted[0][0], '2002');
+        assert.equal(muted[0][1].muted, true);
+        ok('autoMuteNewGuilds skips existing servers and auto-mutes newly joined servers after deferred seed');
+    }
+
+    // 25. #8: keepScreenAwakeSync skips loading #12897/#5209 when disabled and idle
+    {
+        const h = createHarness();
+        const touched = [];
+        h.ctx.__d((g, r, id, ia, m) => { touched.push(12897); m.exports = { default: { requestLock() {}, releaseLock() {} } }; }, 12897, []);
+        h.ctx.__d((g, r, id, ia, m) => { touched.push(5209); m.exports = { default: { getVoiceChannelId: () => null } }; }, 5209, []);
+        h.api.settings.keepScreenAwake = false;
+        h.internal.keepScreenAwakeSync();
+        assert.deepEqual(touched, [], 'keepScreenAwake off touches zero modules');
+        ok('keepScreenAwakeSync skips resolving native/store modules when disabled');
+    }
+
+    // 26. #8: staffTagKind does not cache null for 30s while guild/member/role stores are unhydrated
+    {
+        const h = createHarness();
+        h.setNow(1_750_000_000_000);
+        let guild = null, member = null, role = null, roleReads = 0;
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { getGuild: () => guild } }; }, 5177, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { getMember: () => member } }; }, 5218, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { getRole: () => { roleReads++; return role; } } }; }, 5212, []);
+
+        assert.equal(h.internal.staffTagKind('g1', 'u1'), null, 'null while guild unhydrated');
+        guild = { id: 'g1', ownerId: 'owner1' };
+        assert.equal(h.internal.staffTagKind('g1', 'u1'), null, 'null while member unhydrated');
+        member = { roles: ['r1'] };
+        assert.equal(h.internal.staffTagKind('g1', 'u1'), null, 'null while role unhydrated');
+        role = { permissions: BigInt(16) }; // MANAGE_CHANNELS -> manager
+        assert.equal(h.internal.staffTagKind('g1', 'u1'), 'manager', 'resolves immediately once hydrated (no 30s stale null)');
+
+        // Complete negative lookup (hydrated guild + member + 0n role) IS cached for 30s
+        member = { roles: ['r2'] };
+        role = { permissions: BigInt(0) };
+        roleReads = 0;
+        assert.equal(h.internal.staffTagKind('g1', 'u2'), null);
+        assert.equal(roleReads, 1);
+        assert.equal(h.internal.staffTagKind('g1', 'u2'), null);
+        assert.equal(roleReads, 1, 'hydrated non-staff member uses 30s cache');
+        ok('staffTagKind avoids 30s negative cache until guild/member/roles hydrate');
     }
 
     console.log(`\nissue regressions OK: ${passed}/${passed} passed`);

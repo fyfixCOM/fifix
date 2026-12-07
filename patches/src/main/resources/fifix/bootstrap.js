@@ -941,6 +941,7 @@
             customRPCQueue(0);
         }
         if (features.keepScreenAwake && featureFor(key) === "keepScreenAwake") keepScreenAwakeSync();
+        if (features.autoMuteNewGuilds && key === "autoMuteNewGuilds" && value) autoMuteNewGuildsSeed();
         if (features.voiceLogger && key === "voiceLogger" && value) {
             const selStore = inspectedExport(5209, "default");
             const curCh = selStore && typeof selStore.getVoiceChannelId === "function" ? selStore.getVoiceChannelId() : null;
@@ -10151,12 +10152,30 @@
         }
         return next;
     }
-    // Deferred retention bookkeeping; runs immediately where timers are absent.
-    function later(fn, ms, immediate) { if (typeof global.setTimeout === "function") return global.setTimeout(fn, ms); if (immediate !== false) fn(); return undefined; }
+    let activatingDepth = 0;
+    // Deferred retention bookkeeping; runs immediately where timers are absent, EXCEPT while a Metro module
+    // factory is mid-activation (where sync __r() can poison circular ES imports like AuthenticationStore #502 -> GuildStore #5177).
+    function later(fn, ms, immediate) {
+        if (typeof global.setTimeout === "function") return global.setTimeout(fn, ms);
+        if (activatingDepth > 0) {
+            if (immediate !== false && typeof Promise === "function") Promise.resolve().then(fn);
+            return undefined;
+        }
+        if (immediate !== false) fn();
+        return undefined;
+    }
+    function deferAfterInit(fn) {
+        if (typeof global.setTimeout === "function") return global.setTimeout(fn, 0);
+        if (typeof Promise === "function") return Promise.resolve().then(fn);
+        return undefined;
+    }
     function inspectedExport(id, key) {
         // Demand-load only a verified bundled helper at the UI action/render boundary.
         // No module scans, remote scripts, or eager initialization of unrelated screens.
         if (typeof global.__r !== "function") return null;
+        if (activatingDepth > 0 && settings.debugLog && id !== 1655 && id !== 12012) {
+            try { dlog("W", "hooks", "sync inspectedExport(" + id + ") during module activation"); } catch (_) { void _; }
+        }
         try {
             const exports = global.__r(id);
             const value = key === undefined ? exports : (exports && exports[key]);
@@ -14335,7 +14354,7 @@
         const active = enabled("userNotif");
         if (active && !userNotif.subscribed) {
             userNotif.subscribed = true;
-            userNotifSeedStatuses();
+            if (activatingDepth > 0) userNotifSeedSoon(); else userNotifSeedStatuses();
             userNotifSubscribeGuilds();
             USER_NOTIF_EVENTS.forEach(type => d.subscribe(type, userNotifEvent));
         } else if (!active && userNotif.subscribed) {
@@ -14343,7 +14362,7 @@
             if (typeof d.unsubscribe === "function") USER_NOTIF_EVENTS.forEach(type => d.unsubscribe(type, userNotifEvent));
             userNotif.statuses.clear(); userNotif.cooldowns.clear(); userNotif.subscribedGuilds.clear();
         } else if (active) {
-            userNotifSeedStatuses();
+            if (activatingDepth > 0) userNotifSeedSoon(); else userNotifSeedStatuses();
             userNotifSubscribeGuilds();
         }
     }
@@ -18482,7 +18501,7 @@
             BUILTIN_THEMES.find(t => t.id === customThemes.active) || null;
     }
     function customThemesBumpFallbackContextKey() {
-        const mod = customThemes.themeContextMod || (customThemes.themeContextMod = global.__r && global.__r(5323));
+        const mod = customThemes.themeContextMod || (activatingDepth > 0 ? null : (customThemes.themeContextMod = global.__r && global.__r(5323)));
         const fb = mod && mod.FALLBACK_THEME_CONTEXT_VALUE;
         if (fb && typeof fb === "object" && typeof fb.key === "string") {
             const base = fb.key.split("#v")[0];
@@ -18491,6 +18510,7 @@
     }
     function customThemesApply() {
         if (!customThemes.rawTable || !customThemes.semTable) {
+            if (activatingDepth > 0) return;
             const m592 = global.__r && global.__r(579);
             const m590 = global.__r && global.__r(577);
             if (m592 && m592._private && m592._private.RawColors) customThemes.rawTable = m592._private.RawColors;
@@ -18509,8 +18529,15 @@
         customThemesBumpFallbackContextKey();
         // Notify ThemeStore (1207) so RootThemeContextProvider re-evaluates createThemedContext (4926) with the new
         // revision key, invalidating createStyles (5191) and useToken (4818) caches once and keeping O(1) lookups.
-        const store = customThemes.themeStore || (customThemes.themeStore = inspectedExport(1192, "default"));
+        const store = customThemes.themeStore || (activatingDepth > 0 ? null : (customThemes.themeStore = inspectedExport(1192, "default")));
         try { if (store && typeof store.emitChange === "function") store.emitChange(); } catch (_) { void _; }
+        if (activatingDepth > 0 && (!customThemes.themeContextMod || !customThemes.themeStore)) {
+            deferAfterInit(() => {
+                customThemesBumpFallbackContextKey();
+                const ts = customThemes.themeStore || (customThemes.themeStore = inspectedExport(1192, "default"));
+                try { if (ts && typeof ts.emitChange === "function") ts.emitChange(); } catch (_) { void _; }
+            });
+        }
         if (features.iconPacks && enabled("iconPacks")) iconPacksApply();
         if (features.materialYou || features.customThemes || features.amoledPreset) myNativeSync(active);
         notify("customThemes");
@@ -19232,7 +19259,7 @@
     };
     // Which appearance Discord shows: ThemeStore's theme is the slot key the color tables use.
     function nativeThemeSlot() {
-        const store = customThemes.themeStore || (customThemes.themeStore = inspectedExport(1192, "default"));
+        const store = customThemes.themeStore || (activatingDepth > 0 ? null : (customThemes.themeStore = inspectedExport(1192, "default")));
         let theme = "";
         try { theme = store && typeof store.theme === "string" ? store.theme : ""; } catch (_) { void _; }
         return THEME_SLOTS.indexOf(theme) >= 0 ? theme : "dark";
@@ -19706,7 +19733,7 @@
     function iconPacksBumpThemeRevision() {
         customThemes.revision++;
         customThemesBumpFallbackContextKey();
-        const store = customThemes.themeStore || (customThemes.themeStore = inspectedExport(1192, "default"));
+        const store = customThemes.themeStore || (activatingDepth > 0 ? null : (customThemes.themeStore = inspectedExport(1192, "default")));
         try { if (store && typeof store.emitChange === "function") store.emitChange(); } catch (_) { void _; }
     }
     function iconPacksApply() {
@@ -20656,30 +20683,39 @@
         const key = guildId + ":" + authorId, now = Date.now(), hit = staffTag.cache.get(key);
         // A role or permission can change at any time, so what was found is only kept for half a minute.
         if (hit && now - hit.at < 30000) return hit.kind;
-        let kind = null;
+        let kind = null, complete = false;
         try {
             const guilds = staffTag.guilds || (staffTag.guilds = inspectedExport(5177, "default"));
             const members = staffTag.members || (staffTag.members = inspectedExport(5218, "default"));
             const roles = staffTag.roles || (staffTag.roles = inspectedExport(5212, "default"));
             const guild = guilds && typeof guilds.getGuild === "function" ? guilds.getGuild(guildId) : null;
-            if (guild && String(guild.ownerId) === String(authorId)) kind = "owner";
+            if (guild && String(guild.ownerId) === String(authorId)) { kind = "owner"; complete = true; }
             else if (guild && members && roles && typeof members.getMember === "function" && typeof roles.getRole === "function") {
                 const member = members.getMember(guildId, authorId);
-                const masks = staffTag.masks || (staffTag.masks = {admin:BigInt(8), manager:BigInt(16) | BigInt(32) | BigInt(268435456),
-                    mod:BigInt(2) | BigInt(4) | BigInt(8192) | BigInt(1099511627776), none:BigInt(0)});
-                let bits = masks.none;
-                const list = member && member.roles;
-                if (list && list.length) for (let i = 0; i < list.length; i++) {
-                    const role = roles.getRole(guildId, list[i]), value = role && staffTagBits(role.permissions);
-                    if (value != null) bits |= value;
+                if (member) {
+                    const masks = staffTag.masks || (staffTag.masks = {admin:BigInt(8), manager:BigInt(16) | BigInt(32) | BigInt(268435456),
+                        mod:BigInt(2) | BigInt(4) | BigInt(8192) | BigInt(1099511627776), none:BigInt(0)});
+                    let bits = masks.none, missingRole = false;
+                    const list = member.roles;
+                    if (list && list.length) for (let i = 0; i < list.length; i++) {
+                        const role = roles.getRole(guildId, list[i]);
+                        if (!role) { missingRole = true; continue; }
+                        const value = staffTagBits(role.permissions);
+                        if (value != null) bits |= value;
+                    }
+                    if ((bits & masks.admin) !== masks.none) kind = "admin";
+                    else if ((bits & masks.manager) !== masks.none) kind = "manager";
+                    else if ((bits & masks.mod) !== masks.none) kind = "mod";
+                    complete = kind !== null || !missingRole;
                 }
-                if ((bits & masks.admin) !== masks.none) kind = "admin";
-                else if ((bits & masks.manager) !== masks.none) kind = "manager";
-                else if ((bits & masks.mod) !== masks.none) kind = "mod";
             }
-        } catch (_) { kind = null; }
-        if (staffTag.cache.size > 2000) staffTag.cache.clear();
-        staffTag.cache.set(key, {kind, at:now});
+        } catch (_) { return null; }
+        // Only cache a negative (null) result once guild, member, and role records are hydrated so
+        // late store hydration after startup does not stick a message without its tag for 30s.
+        if (complete) {
+            if (staffTag.cache.size > 2000) staffTag.cache.clear();
+            staffTag.cache.set(key, {kind, at:now});
+        }
         return kind;
     }
     // Called for every chat row, so a message with nothing to tag comes back untouched, not copied.
@@ -26188,11 +26224,15 @@
     const WAKE_LOCK_KEY = "fifix-voice-wakelock";
     function keepScreenAwakeSync() {
         try {
+            const active = enabled("keepScreenAwake") && wakeLockState.appActive && (settings.keepScreenAwakeVoice || settings.keepScreenAwakeVideo);
+            // Skip resolving NativeScreenWakeLockModule (#12897) or SelectedChannelStore (#5209) when off and idle.
+            if (!active && !wakeLockState.held) return;
+            if (activatingDepth > 0) { deferAfterInit(keepScreenAwakeSync); return; }
             const mod = inspectedExport(12897, "default");
             if (!mod || typeof mod.requestLock !== "function" || typeof mod.releaseLock !== "function") return;
             const sel = inspectedExport(5209, "default");
             const inVoice = !!(sel && typeof sel.getVoiceChannelId === "function" && sel.getVoiceChannelId());
-            const want = enabled("keepScreenAwake") && wakeLockState.appActive && inVoice && (settings.keepScreenAwakeVoice || settings.keepScreenAwakeVideo);
+            const want = active && inVoice;
             if (want && !wakeLockState.held) {
                 mod.requestLock(WAKE_LOCK_KEY);
                 wakeLockState.held = true;
@@ -26206,7 +26246,7 @@
     function keepScreenAwakeInit(d) {
         if (wakeLockState.subscribed || !d || typeof d.subscribe !== "function") return;
         wakeLockState.subscribed = true;
-        const onChange = () => later(keepScreenAwakeSync, 150);
+        const onChange = () => later(keepScreenAwakeSync, 150, false);
         try {
             d.subscribe("VOICE_CHANNEL_SELECT", onChange);
             d.subscribe("RTC_CONNECTION_STATE", onChange);
@@ -26219,7 +26259,7 @@
                     keepScreenAwakeSync();
                 });
             }
-            onChange();
+            if (enabled("keepScreenAwake")) onChange();
         } catch (e) { dlog("W", "keepScreenAwake", e); }
     }
     function KeepScreenAwakeSettings() {
@@ -26239,32 +26279,50 @@
         ].filter(Boolean));
     }
 
-    // 53. Auto-Mute New Servers (autoMuteNewGuilds): #584 GUILD_CREATE + #4877 GuildStore + #7247 updateGuildNotificationSettings.
-    const autoMuteGuildState = {subscribed:false, ready:false, known:new Set(), mutedCount:0};
+    // 53. Auto-Mute New Servers (autoMuteNewGuilds): #572 GUILD_CREATE + #5177 GuildStore + #7883 updateGuildNotificationSettings.
+    const autoMuteGuildState = {subscribed:false, ready:false, known:new Set(), mutedCount:0, store:null, seedQueued:false};
     function autoMuteNewGuildsSeed() {
+        // Never force-require GuildStore (#5177) synchronously inside a Metro module factory (case 572 runs while
+        // AuthenticationStore #502 is mid-init, which permanently poisons GuildStore's imported default as undefined).
+        if (activatingDepth > 0) { autoMuteNewGuildsSeedSoon(); return; }
         try {
-            const gStore = inspectedExport(5177, "default");
-            const all = gStore && typeof gStore.getGuilds === "function" ? gStore.getGuilds() : null;
+            const gStore = autoMuteGuildState.store || (enabled("autoMuteNewGuilds") ? inspectedExport(5177, "default") : null);
+            if (!gStore || typeof gStore.getGuilds !== "function") return;
+            autoMuteGuildState.store = gStore;
+            const all = gStore.getGuilds();
             if (all && typeof all === "object") Object.keys(all).forEach(id => autoMuteGuildState.known.add(String(id)));
             autoMuteGuildState.ready = true;
         } catch (_) { autoMuteGuildState.ready = true; }
     }
+    function autoMuteNewGuildsSeedSoon() {
+        if (autoMuteGuildState.seedQueued) return;
+        autoMuteGuildState.seedQueued = true;
+        deferAfterInit(() => { autoMuteGuildState.seedQueued = false; autoMuteNewGuildsSeed(); });
+    }
     function autoMuteNewGuildsInit(d) {
         if (autoMuteGuildState.subscribed || !d || typeof d.subscribe !== "function") return;
         autoMuteGuildState.subscribed = true;
-        // Seed the servers that already exist *before* subscribing. Without this the first GUILD_CREATE after a
-        // restart (Discord re-sends every guild on CONNECTION_OPEN) looked new and muted a server you never joined.
-        autoMuteNewGuildsSeed();
-        const onOpen = () => { autoMuteGuildState.known.clear(); autoMuteNewGuildsSeed(); };
+        // Defer seeding until after the synchronous module require() stack finishes (#8).
+        // Any GUILD_CREATE arriving before seeding finishes is recorded as already-known instead of muted.
+        autoMuteNewGuildsSeedSoon();
+        const onOpen = ev => {
+            autoMuteGuildState.known.clear();
+            autoMuteGuildState.ready = false;
+            if (ev && Array.isArray(ev.guilds)) for (let i = 0; i < ev.guilds.length; i++) {
+                const g = ev.guilds[i];
+                if (g && g.id) autoMuteGuildState.known.add(String(g.id));
+            }
+            autoMuteNewGuildsSeed();
+        };
         const onGuildCreate = ev => {
             try {
                 const guild = ev && ev.guild;
                 const gid = guild && guild.id ? String(guild.id) : "";
                 if (!gid) return;
+                if (!enabled("autoMuteNewGuilds")) { autoMuteGuildState.known.add(gid); return; }
                 if (!autoMuteGuildState.ready) { autoMuteGuildState.known.add(gid); return; }
                 if (autoMuteGuildState.known.has(gid)) return;
                 autoMuteGuildState.known.add(gid);
-                if (!enabled("autoMuteNewGuilds")) return;
                 const payload = {};
                 if (settings.autoMuteNewGuildsMute) { payload.muted = true; payload.mute_config = {selected_time_window:-1, end_time:null}; }
                 if (settings.autoMuteNewGuildsEveryone) payload.suppress_everyone = true;
@@ -30548,20 +30606,21 @@
             case 14833: return features.accountSwitcher ? hookIsStaffForMultiAccount(exports) : exports;
             case 5248:
                 if (features.hideBlocked && exports && exports.default) hideBlocked.relationships = exports.default;
-                if (features.userNotif && exports && exports.default) { userNotif.relationships = exports.default; userNotifSeedStatuses(); }
+                if (features.userNotif && exports && exports.default) { userNotif.relationships = exports.default; userNotifSeedSoon(); }
                 return exports;
             case 1404: return features.experiments ? hookStaffEnv(exports) : exports;
             case 8744: if (features.hideBlocked && exports && exports.default) hideBlocked.references = exports.default; return exports;
             case 14561: return (features.hideBlocked || features.hideSystemMessages || features.messageTimestamps || features.screenshotRedactor || features.hideMessage || features.pronounTags || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.disableStickerAutopreview || features.performanceBoost || features.showMeYourName || features.pastelize || features.staffTag || features.timeoutDuration) ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
             case 5177:
                 if (features.serverEdit && exports && exports.default) exports = serverEditHookStore(exports);
+                if (features.autoMuteNewGuilds && exports && exports.default) autoMuteGuildState.store = exports.default;
                 if (features.userNotif && exports && exports.default) { userNotif.guilds = exports.default; userNotifSubscribeGuilds(); }
                 return exports;
             case 1414:
                 if (features.serverEdit) exports = serverEditHookAvatars(exports);
                 if (features.fullImages) exports = hookFullAvatars(exports);
                 return exports;
-            case 8857: if ((features.quests || features.badges || features.userNotif || features.removedAlerts) && exports && exports.default) { bgKeepAlive.fg = exports.default; backgroundSync(); } return exports;
+            case 8857: if ((features.quests || features.badges || features.userNotif || features.removedAlerts) && exports && exports.default) { bgKeepAlive.fg = exports.default; deferAfterInit(backgroundSync); } return exports;
             case 16119:
                 if (features.platformSpoof) exports = platformSpoofHook(exports);
                 return (features.quests || features.badges || features.userNotif || features.removedAlerts) ? hookGatewaySocket(exports) : exports;
@@ -30606,7 +30665,7 @@
                 if ((features.pastelize || features.noDelete || features.translate || features.messageHighlight || features.bulkDelete || features.staffTag || features.timeoutDuration || features.voiceDownload || features.localEdit || features.messageTimestamps || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.showMeYourName || features.noteIndicators) && exports.default && exports.default.prototype)
                     hookExport(exports.default.prototype, "generate", messageRow);
                 return exports;
-            case 6058: if (features.platformIndicators || features.userNotif || features.spotifyShare) { presenceStore = exports.default; if (features.userNotif) userNotifSeedStatuses(); } return exports;
+            case 6058: if (features.platformIndicators || features.userNotif || features.spotifyShare) { presenceStore = exports.default; if (features.userNotif) userNotifSeedSoon(); } return exports;
             case 6063: if (features.platformIndicators) sessionsStore = exports.default; return exports;
             case 15469:
                 if (!features.platformIndicators) return exports;
@@ -30986,7 +31045,7 @@
                 // Arm on the store itself: the chat asks the store for a row, and the copy has to be served from there even
                 // when the dispatcher module has not been loaded yet (module order is not guaranteed across builds).
                 rearmKeepDeleted();
-                rearmDispatcher();
+                if (fluxModule) rearmDispatcher(); else deferAfterInit(rearmDispatcher);
                 return exports;
             case 8808: if (features.quests) questAttach(exports.default); return exports;
             case 1495: return features.fullImages ? hookExport(exports, "getMobileOptimizedSrc", fullImagesSrc) : exports;
@@ -31342,12 +31401,13 @@
         const initial = module.exports;
         if (isModuleActivated(id, initial)) return;
         markModuleActivated(id, initial);
-        try { debugLog.hooked.add(id); } catch (_) { void _; }
-        try { probeState.seen.add(id); if (probeState.seen.size === 120) probeReport(null); } catch (_) { void _; }
-        // The 120-module trigger can land before the dispatcher has hooked anything, so take the report once more a few
-        // seconds into the session, when the self-test rows mean something. probeReport writes only once.
-        try { if (!probeState.late) { probeState.late = true; setTimeout(function () { probeReport(null); }, 8000); } } catch (_) { void _; }
+        activatingDepth++;
         try {
+            try { debugLog.hooked.add(id); } catch (_) { void _; }
+            try { probeState.seen.add(id); if (probeState.seen.size === 120) deferAfterInit(() => probeReport(null)); } catch (_) { void _; }
+            // The 120-module trigger can land before the dispatcher has hooked anything, so take the report once more a few
+            // seconds into the session, when the self-test rows mean something. probeReport writes only once.
+            try { if (!probeState.late) { probeState.late = true; setTimeout(function () { probeReport(null); }, 8000); } } catch (_) { void _; }
             // 355.10: NativeFileModule is 1149 (it was 1164). Storage, the crash screen and Export logs all hang off
             // `files`, and nothing else ever sets it, so on the wrong id every one of them silently stops working.
             if (id === 1149 || id === 1164) {
@@ -31375,6 +31435,8 @@
             try { debugLog.hookFailed.set(id, String(error && error.message || error)); } catch (_) { void _; }
             if (global.console && typeof global.console.warn === "function")
                 global.console.warn("[Fifix] Hook unavailable", String(error));
+        } finally {
+            activatingDepth--;
         }
         if (module.exports !== initial && module.exports != null) markModuleActivated(id, module.exports);
     }
@@ -31388,13 +31450,11 @@
             try {
                 if (mods) {
                     const entry = typeof mods.get === "function" ? mods.get(id) : mods[id];
-                    if (entry) {
-                        if (entry.isInitialized === false) continue;
-                        if (entry.isInitialized === true && entry.publicModule && entry.publicModule.exports != null) {
-                            activateModule(id, entry.publicModule);
-                            continue;
-                        }
+                    if (!entry || entry.isInitialized === false) continue;
+                    if (entry.isInitialized === true && entry.publicModule && entry.publicModule.exports != null) {
+                        activateModule(id, entry.publicModule);
                     }
+                    continue;
                 }
                 const exp = req(id);
                 if (!debugLog.hooked.has(id) && exp != null && (typeof exp === "object" || typeof exp === "function" || typeof exp === "number")) {
