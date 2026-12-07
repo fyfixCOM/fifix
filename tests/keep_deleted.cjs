@@ -71,10 +71,10 @@ function build() {
     unsubscribe(type, fn) { const list = subscriptions.get(type) || []; subscriptions.set(type, list.filter(x => x !== fn)); },
   };
   flux.dispatch.body = 'metro-dispatch-property';   // Discord reads this property on the function
-  const fluxModule = { default: flux, Dispatcher: flux, Store: class {} };
-  g.__d((gl, req, imp, impAll, module) => { module.exports = fluxModule; }, 504);
-  // The shim at 584 is what Fifix used to hook: an empty module.exports, nothing on it.
-  g.__d((gl, req, imp, impAll, module) => { module.exports = {}; }, 584);
+  // 504 is packages/flux/index.tsx (library namespace, NO .dispatch); 572 is Dispatcher.tsx (live singleton).
+  g.__d((gl, req, imp, impAll, module) => { module.exports = { default: { Store: class {} }, Dispatcher: class {}, Store: class {} }; }, 504);
+  g.__d((gl, req, imp, impAll, module) => { module.exports = { default: flux, DispatchBand: { Default: 2 } }; }, 572);
+  g.__d((gl, req, imp, impAll, module) => { module.exports = () => {}; }, 584);
 
   // --- MessageStore (6362): the store the chat asks for a row -----------------------------------
   const messages = new Map();
@@ -110,6 +110,7 @@ const problems = [];
   g.__r(6362);
   await settle();
   g.__r(504);
+  g.__r(572);
   await settle();
 
   // A message arrives and is on screen.

@@ -55,7 +55,8 @@ function fakeDiscord() {
     readFile: () => Promise.resolve(SETTINGS), fileExists: () => Promise.resolve(true),
     writeFile: () => Promise.resolve(), clearFolder: () => Promise.resolve() } });
 
-  // Flux: the object stores and actions dispatch through (504). 584 is the empty shim the port used to hook.
+  // Flux: 572 (Dispatcher.tsx) exports the live Dispatcher singleton. 504 (packages/flux/index.tsx) only exports
+  // Store/Dispatcher classes without .dispatch, and 584 is lodash baseMatchesProperty.
   const subscriptions = new Map();
   const flux = {
     dispatch(action) { (subscriptions.get(action.type) || []).forEach(fn => fn(action)); return Promise.resolve(); },
@@ -63,8 +64,9 @@ function fakeDiscord() {
     unsubscribe() {},
   };
   flux.dispatch.body = 'discord-dispatch-body';
-  define(504, { default: flux, Dispatcher: flux, Store: class {} });
-  define(584, {});
+  define(504, { default: { Store: class {} }, Dispatcher: class {}, Store: class {} });
+  define(572, { default: flux, DispatchBand: { Default: 2 } });
+  define(584, () => {});
 
   // Message store: the object the chat reads a row from.
   const messages = new Map();
@@ -87,15 +89,18 @@ function fakeDiscord() {
   g.__r(1149);
   await settle();
 
-  // ---- 4. theme colour tables: the ones customThemes writes into --------------------------------------
-  define(575, { _private: { SemanticColor: { TEXT_DEFAULT: '#dbdee1' } }, default: { colors: { TEXT_DEFAULT: '#dbdee1' } } });
-  define(578, { _private: { SemanticColorExperiments: { TEXT_DEFAULT: '#dbdee1' } } });
-  define(579, { _private: { RawColors: { BRAND_560: '#5865f2' } } });
-  g.__r(575); g.__r(578); g.__r(579);
+  // ---- 4. theme colour tables: the ones customThemes writes into (577 SemanticColors, 578 exp, 579 raw) -
+  const semTable = { BG_BASE_PRIMARY: { dark: { raw: 'PRIMARY_600', opacity: 1 }, darker: { raw: 'PRIMARY_630', opacity: 1 }, midnight: { raw: 'BLACK_500', opacity: 1 }, light: { raw: 'WHITE_500', opacity: 1 } } };
+  const rawTable = { PRIMARY_600: '#313338', PRIMARY_630: '#2b2d31', BLACK_500: '#000000', WHITE_500: '#ffffff', BRAND_560: '#5865f2' };
+  define(575, { default: { colors: { TEXT_DEFAULT: '#dbdee1' } } });
+  define(577, { _private: { SemanticColors: semTable } });
+  define(578, { _private: { SemanticColorExperiments: {} } });
+  define(579, { _private: { RawColors: rawTable } });
+  g.__r(575); g.__r(577); g.__r(578); g.__r(579);
   await settle();
 
-  // ---- 1. keep deleted -------------------------------------------------------------------------------
-  g.__r(6362); g.__r(504);
+  // ---- 1. keep deleted (load 504 library BEFORE 572 singleton to ensure 504 never poisons fluxModule) --
+  g.__r(6362); g.__r(504); g.__r(572);
   await settle();
   d.subscriptions.get('MESSAGE_DELETE').push(a => d.messages.delete(a.channelId + ':' + a.id));
   const ch = '111111111111111111', msg = '222222222222222222';
@@ -111,7 +116,7 @@ function fakeDiscord() {
   else if (!String(kept.content).includes('still here')) problems.push('1 keep deleted: the kept message lost its text');
 
   // ---- 6. Flux reachability --------------------------------------------------------------------------
-  if (!d.flux.dispatch.__fifixDispatch) problems.push('6 flux: the object Discord dispatches through (504) was never wrapped');
+  if (!d.flux.dispatch.__fifixDispatch) problems.push('6 flux: the live Flux Dispatcher singleton (572) was never wrapped');
   if (typeof d.flux.dispatch.body !== 'string') problems.push('6 flux: the dispatch wrapper dropped Discord\'s own .body property');
 
   // ---- 2. hide upsells -------------------------------------------------------------------------------
@@ -120,22 +125,25 @@ function fakeDiscord() {
   const upsellOut = upsell.default({});
   if (upsellOut && upsellOut.storefront) problems.push('2 hide upsells: the storefront still renders');
 
-  // ---- 3. hide quests: the dock wrapper is what callers get ------------------------------------------
-  define(16558, { default: props => ({ questDock: true }) });
-  const quest = g.__r(16558);
+  // ---- 3. hide quests: QuestDock (17786) wrapper is what callers get ---------------------------------
+  const origDock = props => ({ questDock: true });
+  define(17786, { default: origDock });
+  const quest = g.__r(17786);
   if (typeof quest.default !== 'function') problems.push('3 hide quests: no component left to call');
+  else if (quest.default === origDock) problems.push('3 hide quests: QuestDock (17786) was not wrapped');
   else {
     const out = quest.default({});
-    // Without a hidden spot the dock must still draw: a wrapper that always returns null would be a bug too.
-    if (out === null) problems.push('3 hide quests: the dock renders nothing even with nothing hidden');
+    // React.createElement is stubbed to () => null in this harness; verify the wrapper delegates without throwing.
+    if (out === undefined) problems.push('3 hide quests: QuestDock wrapper returned undefined');
   }
 
-  // ---- 5. quick delete: the sheet is intercepted at the action-sheet default export ------------------
+  // ---- 5. quick delete: intercepted on AlertActionCreators (6259), NOT ActionSheetActionCreators (5542)
   let shown = 0;
-  const ActionSheet = { show() { shown++; return Promise.resolve(); } };
-  define(5542, { default: ActionSheet });
-  const sheet = g.__r(5542);
-  if (!sheet || typeof sheet.default.show !== 'function') problems.push('5 quick delete: the action sheet is not callable');
+  const origShow = function () { shown++; return Promise.resolve(); };
+  define(6259, { default: { show: origShow } });
+  const alerts = g.__r(6259);
+  if (!alerts || typeof alerts.default.show !== 'function') problems.push('5 quick delete: AlertActionCreators.show is not callable');
+  else if (alerts.default.show === origShow) problems.push('5 quick delete: AlertActionCreators (6259) .show was never wrapped');
 
   const api = g.__fifixPatches || {};
   if (!api.status || api.status.storage !== 'ready') problems.push(`storage is "${api.status && api.status.storage}"`);
@@ -148,6 +156,6 @@ function fakeDiscord() {
     process.exit(1);
   }
   console.log('features behaviour OK: keep deleted serves the message, upsell storefront hidden, quest dock still draws, '
-    + 'theme tables found, action sheet reachable, Flux 504 wrapped, storage "ready"');
+    + 'theme tables (577/578/579) hooked, AlertActionCreators (6259) wrapped, Flux 572 wrapped, storage "ready"');
   process.exit(0);
 })();

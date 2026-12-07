@@ -19,10 +19,11 @@
     // Every module a `case N:` label names has to be registered here, or the dispatcher never hands it to
     // activatePlugins and the label is dead code. These 13 were reachable only by luck (when another feature happened to
     // register the same module); scripts/audit_coverage.py keeps the list honest.
-    selectModules([1087, 1266, 6009, 6841, 7446, 7946, 8576, 9037, 9196, 11886, 14042, 17219, 19565]);
-    // 575/578/579 are the colour tables (589/590/591 are empty shims in 355.10), 5542 the action sheet, 2029 i18n,
-    // 12633 the message menu. Without these in the list the dispatcher never sees them, so the switch did nothing.
-    selectModules([17, 19, 27, 120, 504, 575, 578, 579, 1149, 2029, 2189, 5542, 6880, 8857, 12408, 12633, 12983, 17062, 17216]);
+    selectModules([1072, 1266, 6009, 6841, 6907, 7946, 8137, 8404, 8576, 9196, 11886, 15636, 17219, 19565]);
+    // 572 is the live Flux Dispatcher singleton (584 is lodash baseMatchesProperty, 504 is the flux package namespace),
+    // 575 tokens.native, 577/578/579 the colour tables (589/590/591 are empty shims in 355.10), 5542 ActionSheetActionCreators,
+    // 6259 AlertActionCreators, 2029 i18n, 12633 the message menu.
+    selectModules([17, 19, 27, 120, 504, 572, 575, 577, 578, 579, 1149, 2029, 2189, 5542, 6259, 6880, 8857, 12408, 12633, 12983, 17062, 17216]);
     if (features.picker) targetModules[414] = 1;
     if (features.voice) selectModules([1285, 8873, 8846]);
     if (features.anonFiles) selectModules([8846, 8899]);
@@ -32,48 +33,48 @@
     if (features.freeNitro) selectModules([1388, 5155, 6969, 7010, 10081, 10082, 7225, 8660]);
     if (features.noTyping) targetModules[14603] = 1;
     if (features.fakeDeafen) selectModules([16161, 20117]);
-    if (features.quickDelete) selectModules([5542, 2029]);
-    if (features.noDelete) selectModules([584, 6362, 6364, 1388, 5155, 8660, 9159, 12633, 12461]);
+    if (features.quickDelete) selectModules([6259, 2029]);
+    if (features.noDelete) selectModules([572, 6362, 6364, 1388, 5155, 8660, 9159, 12633, 12461]);
     if (features.jumpToTop) selectModules([14675, 14676, 14677, 11865, 8660, 6362]);
-    if (features.hiddenChannels) selectModules([1072, 1083, 1099, 5155, 5209, 5236, 8731, 5238, 5944, 8660, 584, 1388, 18951, 7015, 7060, 16402, 6890, 16215, 18786, 10205]);
+    if (features.hiddenChannels) selectModules([1072, 1083, 1099, 5155, 5209, 5236, 8731, 5238, 5944, 8660, 572, 1388, 18951, 7015, 7060, 16402, 6890, 16215, 18786, 10205]);
     if (features.pastelize) selectModules([9159, 1251, 5218, 14561]);
     if (features.platformIndicators) selectModules([6058, 6063, 1388, 5155, 15469, 10581, 15643, 18759, 10594, 16610, 16619, 15746]);
-    if (features.reviewDB) selectModules([15774, 16428, 16481, 7399, 7746, 7954, 1388, 584]);
+    if (features.reviewDB) selectModules([15774, 16428, 16481, 7399, 7746, 7954, 1388, 572]);
     if (features.readAll) targetModules[19074] = 1;
-    if (features.quests) selectModules([584, 8808, 8857, 16119, 16154]);
-    if (features.badges) selectModules([584, 1388, 7316, 8547, 8857, 16119, 16154]);
+    if (features.quests) selectModules([572, 8808, 8857, 16119, 16154]);
+    if (features.badges) selectModules([572, 1388, 7316, 8547, 8857, 16119, 16154]);
     if (features.systemEmoji) targetModules[7894] = 1;
     if (features.gestures) selectModules([10594, 9554, 12673, 14689, 1388, 12461]);
-    if (features.validUser) selectModules([584, 1388]);
+    if (features.validUser) selectModules([572, 1388]);
     if (features.youBarSettings) targetModules[19174] = 1;
     if (features.splitMessages) selectModules([1072, 1388, 5155, 8660, 11157, 11156, 15662]);
-    if (features.translate) selectModules([584, 1388, 6362, 9159, 12633, 12004]);
-    if (features.userNotif) selectModules([584, 1388, 5155, 5177, 5209, 5218, 5248, 6058, 8857, 16119, 16154]);
-    if (features.accountSwitcher) selectModules([584, 1388, 5136, 7055, 7767, 14830, 14831, 14832, 14833, 14835, 18664, 19155, 19174]);
-    if (features.appIcons) selectModules([1388, 10081, 11179, 10082, 14083, 14799, 18161, 18162, 19806, 20182]);
-    if (features.nitroThemes) selectModules([584, 1388, 5136, 10081, 5330, 10082, 17634, 17891]);
-    if (features.customThemes) selectModules([575, 578, 579, 1192, 5323, 5324, 13114, 12004]);
-    if (features.materialYou) selectModules([575, 578, 579, 1192, 5323, 5324, 13114]);
+    if (features.translate) selectModules([572, 1388, 6362, 9159, 12633, 12004]);
+    if (features.userNotif) selectModules([572, 1388, 5155, 5177, 5209, 5218, 5248, 6058, 8857, 16119, 16154]);
+    if (features.accountSwitcher) selectModules([572, 1388, 5136, 7055, 7767, 14830, 14831, 14832, 14833, 14835, 18664, 19155, 19174]);
+    if (features.appIcons) selectModules([1388, 10081, 11179, 10082, 15316, 18161, 18162, 19806, 20182]);
+    if (features.nitroThemes) selectModules([572, 1388, 5136, 10081, 5330, 10082, 17634, 17891]);
+    if (features.customThemes) selectModules([575, 577, 578, 579, 1192, 5323, 5324, 13114, 12004]);
+    if (features.materialYou) selectModules([575, 577, 578, 579, 1192, 5323, 5324, 13114]);
     if (features.iconPacks) selectModules([81, 1119, 328, 1192, 6327, 5323, 5324, 13114]);
-    if (features.messageHighlight) selectModules([584, 1388, 6362, 9159]);
+    if (features.messageHighlight) selectModules([572, 1388, 6362, 9159]);
     if (features.serverInfo) selectModules([1388, 19068]);
-    if (features.serverEdit) selectModules([1417, 5177, 19068, 8404, 8405, 20438]);
+    if (features.serverEdit) selectModules([1414, 5177, 19068, 8404, 8405, 20438]);
     if (features.fixEmbeds) selectModules([1388, 8660]);
     if (features.tenorGifs) selectModules([1285, 11340]);
-    if (features.hideBlocked) selectModules([584, 5155, 5209, 5248, 6362, 8134, 8744, 14561]);
+    if (features.hideBlocked) selectModules([572, 5155, 5209, 5248, 6362, 8134, 8744, 14561]);
     if (features.staffTag) selectModules([9159, 14561]);
-    if (features.fullImages) selectModules([1417, 1495, 8633]);
+    if (features.fullImages) selectModules([1414, 1495, 8633]);
     if (features.alwaysTrust) selectModules([12511, 7655]);
-    if (features.noConfirmPin) selectModules([5542, 2029]);
+    if (features.noConfirmPin) selectModules([6259, 2029]);
     if (features.listenAlong) targetModules[15751] = 1;
     if (features.clickableMentions) selectModules([1388, 5155, 5209, 13808]);
-    if (features.expandBar) selectModules([584, 1388, 5155, 5209, 13808, 13809, 14641, 14570]);
+    if (features.expandBar) selectModules([572, 1388, 5155, 5209, 13808, 13809, 14641, 14570]);
     if (features.silentLeave) selectModules([5155, 8134]);
-    if (features.silentEdit || features.silentDelete) selectModules([584, 1388, 5155, 6362, 8660]);
-    if (features.localEdit) selectModules([584, 1388, 6362, 9159, 12633]);
+    if (features.silentEdit || features.silentDelete) selectModules([572, 1388, 5155, 6362, 8660]);
+    if (features.localEdit) selectModules([572, 1388, 6362, 9159, 12633]);
     if (features.customIdle) selectModules([1072, 1083]);
     if (features.pauseInvites) selectModules([19068, 5177, 5238, 1072]);
-    if (features.fastDeleteChannels) selectModules([10895, 5542, 2029, 5155, 5238, 1072]);
+    if (features.fastDeleteChannels) selectModules([10895, 6259, 2029, 5155, 5238, 1072]);
     if (features.mutualGroupDMs) selectModules([15872, 5155, 1388, 1099]);
     if (features.platformSpoof) selectModules([16119]);
     if (features.guildLurk) targetModules[15081] = 1;
@@ -85,12 +86,12 @@
     if (features.landscapeFull) targetModules[5485] = 1;
     if (features.voiceDownload) selectModules([6362, 9159, 12461]);
     if (features.cloneExpressions) selectModules([11299, 11375]);
-    if (features.removedAlerts) selectModules([584, 1388, 6862, 8137, 8404, 8857, 16119, 16154]);
-    if (features.bulkDelete) selectModules([584, 1072, 1083, 1388, 5155, 5209, 5238, 6362, 8660, 9159, 11865, 12633, 12004, 12461]);
-    if (features.experiments) selectModules([584, 1388, 1404]);
-    if (features.hideAnything) selectModules([6890, 7720, 7940, 7961, 7983, 8558, 9531, 10064, 10131, 10141, 11243, 11252, 12023, 12429, 12633, 13265, 13717, 14646, 14650, 14654, 14663, 14664, 14901, 14932, 15480, 15693, 15870, 16445, 16452, 17216, 17218, 17490, 18855, 18855, 18856, 19460, 20517]);
-    if (features.voiceOptions) { targetModules[584] = 1; targetModules[11033] = 1; targetModules[6925] = 1; }
-    if (features.cleanLinks) selectModules([5998, 5999, 7320, 8660]);
+    if (features.removedAlerts) selectModules([572, 1388, 6907, 8137, 8404, 8857, 16119, 16154]);
+    if (features.bulkDelete) selectModules([572, 1072, 1083, 1388, 5155, 5209, 5238, 6362, 8660, 9159, 11865, 12633, 12004, 12461]);
+    if (features.experiments) selectModules([572, 1388, 1404]);
+    if (features.hideAnything) selectModules([7940, 7983, 8558, 9531, 10509, 11252, 11642, 12530, 12633, 12670, 13264, 13265, 13511, 14646, 14650, 14654, 14662, 14663, 14696, 14901, 15469, 15480, 15635, 15774, 15853, 15872, 15879, 16350, 16417, 16423, 16431, 16479, 17038, 17218, 17219, 17695, 17786, 18343, 18750, 18751, 18855, 18857, 19565, 19577, 19664]);
+    if (features.voiceOptions) { targetModules[572] = 1; targetModules[11033] = 1; targetModules[6925] = 1; }
+    if (features.cleanLinks) selectModules([5998, 5999, 7946, 8660]);
     if (features.hideUpsells) selectModules([14114, 6881, 11177, 9035, 9571, 11278, 11280, 11281, 11293, 15883, 17072, 17116, 17176, 17164, 17187, 17188, 18492, 19541, 19649]);
     if (features.localBookmarks) selectModules([5155, 5177, 12633, 1099]);
     if (features.partialCopy) selectModules([8725, 9004, 12633]);
@@ -99,8 +100,8 @@
     if (features.messageTimestamps) selectModules([6362, 9159, 14561]);
     if (features.bypassGates) selectModules([6362, 6847, 6848, 10809, 8634, 9159, 8632, 12422, 14561]);
     if (features.textTransforms) selectModules([8660, 8725, 9004, 12633]);
-    if (features.hideCosmetics) selectModules([2106, 6362, 7027, 9159, 8409, 8071, 8589, 8624, 10654, 14561]);
-    if (features.saveMediaAssets) selectModules([1388, 1417, 5177, 15675, 19068]);
+    if (features.hideCosmetics) selectModules([2106, 6362, 7027, 9159, 8409, 8589, 8624, 10654, 14561]);
+    if (features.saveMediaAssets) selectModules([1388, 1414, 5177, 15675, 19068]);
     if (features.roleMembers) selectModules([1388, 5218, 7940]);
     if (features.reduceAnimations) selectModules([5264, 5911, 14576, 14579]);
     if (features.externalBrowser) selectModules([5998, 5999, 6034]);
@@ -123,65 +124,65 @@
     if (features.copyEmbeds) selectModules([12633]);
     if (features.revealMaskedLinks) selectModules([6362, 9159, 14561]);
     if (features.confirmReactions) selectModules([8863]);
-    if (features.keywordAlerts) selectModules([584, 1388, 5155, 6362, 9159, 14561]);
+    if (features.keywordAlerts) selectModules([572, 1388, 5155, 6362, 9159, 14561]);
     if (features.cleanComposer) selectModules([14646, 14650, 14654, 14662]);
     if (features.quoteForward) selectModules([5155, 5177, 7240, 8660, 12633]);
     if (features.copyProfileDetails) selectModules([1388, 7352, 15675]);
     if (features.friendConfirm) selectModules([12123]);
     if (features.showMeYourName) selectModules([9159, 14561]);
     if (features.permissionsViewer) selectModules([1083, 1388, 5155, 5177, 5218, 5238, 10895, 15675, 19068]);
-    if (features.reverseImageSearch) selectModules([1417, 12633, 15675, 19068]);
-    if (features.callTimer) selectModules([584, 14665]);
+    if (features.reverseImageSearch) selectModules([1414, 12633, 15675, 19068]);
+    if (features.callTimer) selectModules([572, 16106]);
     if (features.memberCount) selectModules([5177, 19068]);
     if (features.voiceChannelStatus) selectModules([1083, 5155, 5238, 10895, 19201]);
     if (features.openSpotifyInApp) selectModules([6034, 7653, 12688]);
     if (features.startupTimings) selectModules([10]);
-    if (features.customRPC) selectModules([504, 5131]);
+    if (features.customRPC) selectModules([572, 5131]);
     if (features.textMacros) selectModules([8660]);
-    if (features.autoVoiceMute) selectModules([584, 1388, 2133, 5155, 5209, 6215]);
-    if (features.voiceLogger) selectModules([584, 1388, 5155, 5209, 5971]);
+    if (features.autoVoiceMute) selectModules([572, 1388, 2133, 5155, 5209, 6215]);
+    if (features.voiceLogger) selectModules([572, 1388, 5155, 5209, 5971]);
     if (features.forceKrisp) selectModules([16569]);
     if (features.inAppBranding) selectModules([12408, 13808]);
-    if (features.statusPresets) selectModules([5131, 9537, 11098]);
-    if (features.keepScreenAwake) selectModules([584, 2120, 5209, 11536]);
-    if (features.autoMuteNewGuilds) selectModules([584, 5177, 7247]);
+    if (features.statusPresets) selectModules([5131, 9537, 9540]);
+    if (features.keepScreenAwake) selectModules([572, 2120, 5209, 12897]);
+    if (features.autoMuteNewGuilds) selectModules([572, 5177, 7883]);
     if (features.translateOutgoing) selectModules([8660]);
-    if (features.patPat) selectModules([1417, 5209, 8660, 15675]);
+    if (features.patPat) selectModules([1414, 5209, 8660, 15675]);
     if (features.socialActions) selectModules([5209, 8660, 15675]);
     if (features.searchMessageWeb || features.copyWithContext || features.messageLinks) selectModules([12633]);
     if (features.mentionGuard || features.duplicateGuard || features.secretGuard || features.inviteGuard || features.tidyOutgoing) selectModules([8660]);
     if (features.autoCapitalize || features.limitRepeats || features.emoticonEmoji || features.suppressLinkEmbeds || features.randomTools || features.timestampShortcuts || features.spoilerShortcut || features.capsGuard || features.wallGuard) selectModules([8660]);
-    if (features.saveExpressions) selectModules([1417, 6969, 7010, 8633, 11299, 11375]);
+    if (features.saveExpressions) selectModules([1414, 6969, 7010, 8633, 11299, 11375]);
     if (features.spotifyShare) selectModules([1388, 6058, 8633, 15675]);
     if (features.expandBios) selectModules([15481]);
     if (features.autoSpoilerUploads) selectModules([5155, 5209, 8846, 8899]);
-    if (features.noteIndicators) selectModules([9159, 12633, 14561, 14371]);
-    if (features.recentChannels) selectModules([584, 1099, 5155, 5177, 5209, 10895]);
-    if (features.callVibration) selectModules([584, 1072, 1388, 5209, 5971]);
-    if (features.charCounter) selectModules([584, 1388, 5209, 8725, 13808, 14570]);
-    if (features.persistentDrafts) selectModules([584, 5209, 8725, 9004]);
+    if (features.noteIndicators) selectModules([9159, 12633, 14561, 15776]);
+    if (features.recentChannels) selectModules([572, 1099, 5155, 5177, 5209, 10895]);
+    if (features.callVibration) selectModules([572, 1072, 1388, 5209, 5971]);
+    if (features.charCounter) selectModules([572, 1388, 5209, 8725, 13808, 14570]);
+    if (features.persistentDrafts) selectModules([572, 5209, 8725, 9004]);
     if (features.privacyQuickPanel) selectModules([5131, 14603]);
-    if (features.amoledPreset) selectModules([575, 578, 579, 1192, 5323, 5324, 13114]);
+    if (features.amoledPreset) selectModules([575, 577, 578, 579, 1192, 5323, 5324, 13114]);
     if (features.quietHours) selectModules([11018, 11031]);
     if (features.shareAsQuote) selectModules([12633]);
     if (features.voiceVolumeBoost) selectModules([13019]);   // VolumeSlider.tsx; 11654 is an empty require shim now
-    if (features.voiceSleepTimer) selectModules([584, 5209, 6925]);
-    if (features.autoLeaveEmpty) selectModules([584, 1388, 5209, 5971, 6925]);
-    if (features.callSummary || features.callReminder || features.leaveWhenDeafened || features.mutedJoinReminder || features.callJoinCount || features.aloneAlert || features.voiceSessionTotal || features.lateCallNotice) selectModules([584, 1388, 5209, 5971, 6925]);
+    if (features.voiceSleepTimer) selectModules([572, 5209, 6925]);
+    if (features.autoLeaveEmpty) selectModules([572, 1388, 5209, 5971, 6925]);
+    if (features.callSummary || features.callReminder || features.leaveWhenDeafened || features.mutedJoinReminder || features.callJoinCount || features.aloneAlert || features.voiceSessionTotal || features.lateCallNotice) selectModules([572, 1388, 5209, 5971, 6925]);
     if (features.quietInCalls) selectModules([11018, 11031, 5209]);
     if (features.copyCodeBlocks) selectModules([12633]);
     if (features.screenshotRedactor) selectModules([9159, 12633, 14561]);
     if (features.hideMessage) selectModules([12633, 14561]);
     if (features.sendGuardRail) selectModules([8660]);
     if (features.saveAttachments) selectModules([12633]);
-    if (features.remindMe) selectModules([584, 12633, 1099]);
+    if (features.remindMe) selectModules([572, 12633, 1099]);
     if (features.pronounTags) selectModules([9159, 14561]);
     if (features.messageLinkPreview) selectModules([1099, 1285, 1388, 5155, 6362, 12633]);
     if (features.favoriteChannels) selectModules([1099, 5155, 5177, 10895]);
-    if (features.serverEmojiBrowser) selectModules([6970, 7011, 8633, 19068]);
-    if (features.quests) selectModules([584, 8808, 10133, 8857, 16119, 16154]);
+    if (features.serverEmojiBrowser) selectModules([6970, 7010, 8633, 19068]);
+    if (features.quests) selectModules([572, 8808, 10133, 8857, 16119, 16154]);
     if (features.creationDate) selectModules([5248, 15872, 19068]);
-    if (features.customRPC) selectModules([504, 5131, 5177, 5248, 6058]);
+    if (features.customRPC) selectModules([572, 5131, 5177, 5248, 6058]);
     const revision = "0.1.10";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
@@ -3236,7 +3237,7 @@
         }
         // Discord's Dispatcher (584) has no way to remove an interceptor: once added, it only reads the switch.
         if (!debugLog.flux) {
-            const dispatcher = inspectedExport(584, "default");
+            const dispatcher = inspectedExport(572, "default");
             if (dispatcher && typeof dispatcher.addInterceptor === "function") try {
                 dispatcher.addInterceptor(action => {
                     if (!settings.debugLog || !action || !action.type) return false;
@@ -4308,12 +4309,20 @@
         if (!features.noDelete && !features.messageHighlight && !features.bulkDelete && !features.localEdit &&
             !features.reviewDB && !features.hiddenChannels) return;
         try {
-            let mod = fluxModule || (fluxModule = inspectedExport(504, "default"));
-            // packages/flux keeps the dispatcher instance on `default`, and it is what Discord's stores subscribe to;
-            // a module that only exports the Dispatcher class has no dispatch to wrap, so fall back to the namespace.
-            if (mod && typeof mod.dispatch !== "function") mod = inspectedExport(504) || mod;
+            let mod = fluxModule && typeof fluxModule.dispatch === "function" ? fluxModule : null;
+            // 572 (Dispatcher.tsx) exports the live Flux Dispatcher singleton in Discord 355.10; 504 is packages/flux/index
+            // (library namespace without .dispatch). Only fall back to 504 if a caller explicitly provides .dispatch on it.
+            if (!mod) {
+                const d572 = inspectedExport(572, "default");
+                if (d572 && typeof d572.dispatch === "function") mod = d572;
+            }
+            if (!mod) {
+                const d504 = inspectedExport(504, "default") || inspectedExport(504);
+                if (d504 && typeof d504.dispatch === "function") mod = d504;
+            }
             if (!mod) return;
-            if (!mod.__fifixDispatch && typeof mod.dispatch === "function") {
+            fluxModule = mod;
+            if (typeof mod.dispatch === "function" && !mod.dispatch.__fifixDispatch) {
                 const original = mod.dispatch;
                 const wrapped = function () { return dispatchEvent(original, mod, arguments); };
                 // Discord's own internals branch on `dispatch.body` (it is used as a function property in several callers),
@@ -5359,13 +5368,13 @@
     // The mobile list has a second VIEW_CHANNEL filter. Give ONLY that factory a
     // metadata-list facade; the real permission store and all other callers stay stock.
     function listImport(importer, owner) {
-        if (owner !== undefined && owner !== 7669) return realImport(importer);
+        if (owner !== undefined && owner !== 8731) return realImport(importer);
         if (typeof importer !== "function") return importer;
         return function () {
             const result = importer.apply(this,arguments);
-            if (!result || arguments[0] !== 4855 && arguments[0] !== 4935) return result;
+            if (!result || arguments[0] !== 5155 && arguments[0] !== 5238) return result;
             const real = result.default || result;
-            if (arguments[0] === 4855) {
+            if (arguments[0] === 5155) {
                 const methods=new Map();
                 const facade=new Proxy(real,{get(target,key) {
                     const value=Reflect.get(target,key,target);
@@ -5404,18 +5413,18 @@
         if (typeof importer !== "function") return importer;
         return function () {
             const result = importer.apply(this, arguments), id = arguments[0];
-            if (result && id === 4877 && features.serverEdit) return serverEditRealResult(result);
-            if (!result || id !== 4935 && id !== 4933) return result;
+            if (result && id === 5177 && features.serverEdit) return serverEditRealResult(result);
+            if (!result || id !== 5238 && id !== 5236) return result;
             const real = result.default || result;
             let facade = null;
-            if (id === 4935 && permissionsCanOrig) {
+            if (id === 5238 && permissionsCanOrig) {
                 if (!realPermissions || Object.getPrototypeOf(realPermissions) !== real) {
                     realPermissions = Object.create(real);
                     realPermissions.can = permissionsCanOrig;
                     if (permissionsBasicOrig) realPermissions.canBasicChannel = permissionsBasicOrig;
                 }
                 facade = realPermissions;
-            } else if (id === 4933 && guildChannelsGetOrig) {
+            } else if (id === 5236 && guildChannelsGetOrig) {
                 if (!realGuildChannels || Object.getPrototypeOf(realGuildChannels) !== real) {
                     realGuildChannels = Object.create(real);
                     realGuildChannels.getChannels = guildChannelsGetOrig;
@@ -5737,7 +5746,7 @@
         // themed card, Discord buttons. String title/body/confirmText + children
         // selects the modern AlertModal path in AlertActionCreators.show (module 5400).
         // Demand-loaded at tap time: no extra Metro factories are wrapped at startup.
-        const alerts = inspectedExport(5542, "default");
+        const alerts = inspectedExport(6259, "default");
         const Text = inspectedExport(5919, "Text");
         if (React && alerts && typeof alerts.show === "function" && Text) {
             try {
@@ -5918,7 +5927,7 @@
             guildReads:x(7060,"default"), markGuilds:x(16402,"default"), sections:x(1072,"AnalyticsSections"),
             privateReads:x(16258,"default"), privateSort:x(7240,"default"), requestUtils:x(7058,"filterOutMessageRequestsAndSpamById"),
             reads:x(7015,"default"), readActions:readActionsExport(), readTypes:x(6949,"ReadStateTypes"),
-            renderSections:x(17768,"FastListRenderSections")};
+            renderSections:x(19064,"FastListRenderSections")};
         if (api.sorted && api.guildStore && api.lurking && api.guildReads && api.markGuilds && api.privateReads && api.privateSort && api.requestUtils && api.reads && api.readActions && api.renderSections) readAllCache.api=api;
         return api;
     }
@@ -6603,7 +6612,7 @@
         try { const value = store[key]; return typeof value === "function" ? value.call(store) : value; } catch (_) { return undefined; }
     }
     function questDispatch(action) {
-        const dispatcher = quest.dispatcher || inspectedExport(584, "default");
+        const dispatcher = quest.dispatcher || inspectedExport(572, "default");
         try {
             if (!dispatcher || typeof dispatcher.dispatch !== "function") return false;
             const result = dispatcher.dispatch(action);
@@ -9941,7 +9950,7 @@
     function messageHighlightRedraw() {
         let d = dispatcher;
         if (!d) {
-            const mod = inspectedExport(584, "default");
+            const mod = inspectedExport(572, "default");
             if (mod && typeof mod.dispatch === "function") d = mod.dispatch.bind(mod);
         }
         if (typeof d !== "function" || !highlightRecent.size) return;
@@ -10409,12 +10418,12 @@
             return value;
         };
         let tokens=null;
-        try { const t=typeof global.__r==="function" && global.__r(587); tokens=t && (t.default || t); } catch (_) { void _; }
+        try { const t=typeof global.__r==="function" && global.__r(575); tokens=t && (t.default || t); } catch (_) { void _; }
         const parts={TableRow:x(7443,"TableRow"),TableRowGroup:nativeRowGroup || x(7746,"TableRowGroup"),TableSwitchRow:nativeSwitchRow || x(7954,"TableSwitchRow"),
-            Stack:x(6327,"Stack"),Card:x(7445,"Card"),FormRow:x(8983,"FormRow"),FormLabel:x(8983,"FormLabel"),FormSubLabel:x(8983,"FormSubLabel"),
+            Stack:x(6327,"Stack"),Card:x(7445,"Card"),FormRow:x(8106,"FormRow"),FormLabel:x(8106,"FormLabel"),FormSubLabel:x(8106,"FormSubLabel"),
             TextInput:x(7619,"TextInput"),Send:x(6021,"SendMessageIcon"),ActionSheet:x(7951,"ActionSheet"),Header:x(7913,"BottomSheetTitleHeader"),
-            Close:x(7952,"ActionSheetCloseButton"),sheets:x(5542,"default"),showSheet:x(5542,"showActionSheet"),simpleSheet:x(7948,"showSimpleActionSheet"),clipboard:x(7320,"Clipboard"),
-            alerts:x(5542,"default"),toasts:x(6005,"default"),pushModal:x(5482,"pushModal"),popModal:x(5482,"popModal"),OAuth:oauthModal || x(7399,"default"),
+            Close:x(7952,"ActionSheetCloseButton"),sheets:x(5542,"default"),showSheet:x(5542,"showActionSheet"),simpleSheet:x(7948,"showSimpleActionSheet"),clipboard:x(7946,"Clipboard"),
+            alerts:x(6259,"default"),toasts:x(6005,"default"),pushModal:x(5482,"pushModal"),popModal:x(5482,"popModal"),OAuth:oauthModal || x(7399,"default"),
             createStyles:x(5306,"createStyles"),theme:x(5323,"useThemeContext"),colors:tokens && tokens.colors};
         if (Object.keys(parts).every(key => parts[key] != null)) reviewParts=parts;
         return parts;
@@ -11112,7 +11121,7 @@
             // Discord counts @everyone as a role; nobody thinks of it as one.
             roles:typeof roles === "number" ? Math.max(0, roles - 1) : null,
             emojis:serverSize(serverCall(serverStore(6970), "getGuildEmojis", guildId)),
-            stickers:serverSize(serverCall(serverStore(7011), "getStickersByGuildId", guildId)),
+            stickers:serverSize(serverCall(serverStore(7010), "getStickersByGuildId", guildId)),
             events:Array.isArray(events) ? events.length : 0,
             boost:serverBoost(guild), created:snowflakeMs(guildId),
             joined:joined && typeof joined.getTime === "function" ? joined.getTime() : typeof joined === "number" ? joined : NaN,
@@ -11154,7 +11163,7 @@
         if (!settings.serverInfoFriends) return false;
         const last = serverInfo.asked.get(guildId) || 0, ids = serverCall(serverStore(5248), "getFriendIDs") || [];
         if (!ids.length || Date.now() - last < 5 * 60000) return false;
-        const actions = serverStore(6862);
+        const actions = serverStore(6907);
         if (!actions || typeof actions.requestMembersById !== "function") return false;
         serverInfo.asked.set(guildId, Date.now());
         try { for (let i = 0; i < ids.length; i += 100) actions.requestMembersById(guildId, ids.slice(i, i + 100)); return true; } catch (_) { return false; }
@@ -11959,7 +11968,7 @@
             const creators = inspectedExport(5136, "PreloadedUserSettingsActionCreators");
             const current = creators && typeof creators.getCurrentValue === "function" ? creators.getCurrentValue() : null;
             const PreloadedUserSettings = inspectedExport(1196, "PreloadedUserSettings");
-            const dispatcher = inspectedExport(584, "default");
+            const dispatcher = inspectedExport(572, "default");
             if (!current || !PreloadedUserSettings || !dispatcher) return;
             const proto = PreloadedUserSettings.create({appearance:current.appearance});
             dispatcher.dispatch({type:"USER_SETTINGS_PROTO_UPDATE", local:true, partial:true, settings:{type:nitroThemeSettingsType(), proto}});
@@ -12121,7 +12130,7 @@
     const HIDE_SPOT_KEYS = Object.create(null);
     HIDE_SPOTS.forEach(spot => { HIDE_SPOT_KEYS[spot[0]] = spot; });
     // Modules hooked for it (also selected in targetModules).
-    const HIDE_HOOKED = {14646:1, 14650:1, 14654:1, 14663:1, 14664:1, 6890:1, 7961:1, 14901:1, 17490:1, 17597:1, 15870:1, 13265:1, 14932:1, 15480:1, 7940:1, 15693:1, 15480:1, 16452:1, 13717:1, 8558:1, 17218:1, 17216:1, 14650:1, 16445:1, 7983:1, 11252:1, 10064:1, 18855:1, 18855:1, 18856:1, 7720:1, 20517:1, 14901:1, 11243:1, 9531:1, 16452:1, 16452:1, 12023:1, 19460:1, 7983:1, 12429:1, 12633:1, 12633:1, 10131:1, 10141:1};
+    const HIDE_HOOKED = {7940:1, 7983:1, 8558:1, 9531:1, 10509:1, 11252:1, 11642:1, 12530:1, 12633:1, 12670:1, 13264:1, 13265:1, 13511:1, 14646:1, 14650:1, 14654:1, 14662:1, 14663:1, 14696:1, 14901:1, 15469:1, 15480:1, 15635:1, 15774:1, 15853:1, 15872:1, 15879:1, 16350:1, 16417:1, 16423:1, 16431:1, 16479:1, 17038:1, 17218:1, 17219:1, 17695:1, 17786:1, 18343:1, 18750:1, 18751:1, 18855:1, 18857:1, 19565:1, 19577:1, 19664:1};
     const hideEdit = {on:false, top:false, last:null};
     // Labels of the profile menu's removable items while removal mode draws them (ContextMenuItem only gets the label).
     const hideMenuLabels = new Map();
@@ -12209,7 +12218,7 @@
         const name = hideSpotTitle(key), title = tr("Remove this button?");
         const body = tr("{name} disappears right away. You can bring it back any time in Fifix, under Remove anything.", {name});
         const confirm = () => { setSpotHidden(key, true); haptic("IMPACT_MEDIUM"); };
-        const alerts = inspectedExport(5542, "default");
+        const alerts = inspectedExport(6259, "default");
         if (alerts && typeof alerts.show === "function") {
             try { alerts.show({title, body, confirmText:tr("Remove"), cancelText:tr("Cancel"), onConfirm:confirm}); return; } catch (_) { void _; }
         }
@@ -13177,52 +13186,50 @@
         if (!exports) return exports;
         switch (id) {
             case 14646: return hookComponent(exports, hideTree(chatAttachSpot));
-            case 14650: {
-                exports = hookComponent(exports, hideWhole("chat.apps"));
-                // Second block for this id, from the attach menu: it was dead code until the labels were merged.
-                return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, attachMenuSpots)) : exports;
-            }
+            case 14650: return hookComponent(exports, hideWhole("chat.apps"));
+            case 11642: return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, attachMenuSpots)) : exports;
             case 14654: return hookComponent(exports, hideWhole("chat.gift"));
             case 14663: return hookComponent(exports, hideWhole("chat.voice"));
-            case 14664: return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, withoutVoiceButton)) : exports;
-            case 6890: return hookComponent(exports, hideTree(dmSpot));
-            case 7961: return hookComponent(exports, hideTree(profileSpot));
-            case 14901: return hookComponent(hookComponent(exports, hideTree(messagesSpot, messagesGone)), chatBeginning);
-            case 17490: return hookExport(exports, "default", messagesSpecs);
-            case 18855: {
-                exports = hookExport(exports, "useRedesignGuildHeaderHeight", guildHeaderHeight);
-                exports = hookComponent(exports, serverHeaderOuter);
-                return hookComponent(exports, hideTree(guildHeaderSpot));
-            }
-            case 15870: return hookComponent(exports, profileTabsBar, "Tabs");
+            case 14662: return exports.default ? replaceValue(exports, "default", propsComponent(exports.default, withoutVoiceButton)) : exports;
+            case 15635: return hookComponent(exports, hideTree(dmSpot));
+            case 15879: return hookComponent(exports, hideTree(profileSpot));
+            case 14901: return hookComponent(exports, chatBeginning);
+            case 18751: return hookComponent(exports, hideTree(messagesSpot, messagesGone));
+            case 18750: return hookExport(exports, "default", messagesSpecs);
+            case 18855: return hookExport(exports, "useRedesignGuildHeaderHeight", guildHeaderHeight);
+            case 14696: return hookComponent(exports, serverHeaderOuter);
+            case 16417: return hookComponent(exports, hideTree(guildHeaderSpot));
+            case 13264: return hookComponent(exports, profileTabsBar, "Tabs");
             case 13265: return hookComponent(exports, segmentedItemMark, "TabItem");
-            case 14932: return hookComponent(exports, hideWhole("profile.mutuals"));
-            case 15480: return hookComponent(hookComponent(exports, aboutMeCard), noteSpot);
+            case 15872: return hookComponent(exports, hideWhole("profile.mutuals"));
+            case 15480: return hookComponent(exports, aboutMeCard);
+            case 15774: return hookComponent(exports, noteSpot);
             case 7940: return hookComponent(exports, rolesCard);
-            case 15693: return hookComponent(exports, hideWhole("profile.connections"), "UserProfileAccountConnectionsCard");
-            case 16452: return hookComponent(hookComponent(hookComponent(exports, hideTree(youSpot)), hideWhole("you.friends")), hideWhole("you.orbs"));
-            case 13717: return hookComponent(exports, appWithHideBar);
+            case 15853: return hookComponent(exports, hideWhole("profile.connections"), "UserProfileAccountConnectionsCard");
+            case 10509: return hookComponent(exports, hideTree(youSpot));
+            case 19664: return hookComponent(exports, hideWhole("you.friends"));
+            case 18343: return hookComponent(exports, hideWhole("you.orbs"));
+            case 17038: return hookComponent(exports, appWithHideBar);
             case 8558: return hookComponent(exports, profileMenu);
             case 17218: return hookExport(exports, "renderSettingItem", settingItemMark);
             case 17219: return hookExport(exports, "toSettingListItems", settingListItems);   // SettingRendererUtils.tsx
-            case 16445: return hookComponent(exports, menuItemMark, "ContextMenuItem");
+            case 16479: return hookComponent(exports, menuItemMark, "ContextMenuItem");
             case 7983: return hookExport(exports, "useSegmentedControlState", segmentedState);
             case 11252: return hookComponent(exports, segmentedItemMark, "SegmentedControlItem");
-            case 10064: return hookComponent(exports, primaryInfo);
-            case 18856: return hookComponent(exports, hideTree(guildTabSpot));
-            case 7720: return hookComponent(hookComponent(exports, hideTree(guildRowSpot), "GuildUnreadAction"), hideTree(guildRowSpot), "GuildActionSheetSecondaryActions");
-            case 20517: return hookComponent(exports, hideWhole("guild.emoji"));
-            case 11243: return hookComponent(exports, hideWhole("chat.emoji"));
+            case 15469: return hookComponent(exports, primaryInfo);
+            case 16423: return hookComponent(exports, hideTree(guildTabSpot));
+            case 16350: return hookComponent(hookComponent(exports, hideTree(guildRowSpot), "GuildUnreadAction"), hideTree(guildRowSpot), "GuildActionSheetSecondaryActions");
+            case 16431: return hookComponent(exports, hideWhole("guild.emoji"));
+            case 13511: return hookComponent(exports, hideWhole("chat.emoji"));
             case 9531: return hookComponent(exports, statusBubble);
-            case 12023: return hookComponent(exports, channelStickyHeader);
-            case 19460: return hookComponent(exports, detailsBar);
+            case 18857: return hookComponent(exports, channelStickyHeader);
+            case 19577: return hookComponent(exports, detailsBar);
             case 19565: return hookExport(exports, "useSearchSegmentedControlState", searchTabsState);   // useSearchSegmentedControlState.tsx
-            case 12429: return hookExport(exports, "default", memberListAction);
-            // One row set was hooked twice on the same id; the second wrap never ran, so quick reactions were never
-            // marked for removal. Now both wraps happen, menu first, then the reaction row inside it.
-            case 12633: return hookComponent(hookComponent(exports, messageMenu), quickReactions);
-            case 8857: return hideQuestHooks(exports);
-            case 10141: return hideQuestDock(exports);
+            case 12530: return hookExport(exports, "default", memberListAction);
+            case 12633: return hookComponent(exports, messageMenu);
+            case 12670: return hookComponent(exports, quickReactions);
+            case 17695: return hideQuestHooks(exports);
+            case 17786: return hideQuestDock(exports);
         }
         return exports;
     }
@@ -14184,7 +14191,7 @@
     function userNotifAvatarUri(user, size) {
         if (!user) return null;
         let uri = null;
-        const avatars = inspectedExport(1417, "default");
+        const avatars = inspectedExport(1414, "default");
         try { if (avatars && typeof avatars.getUserAvatarURL === "function") uri = avatars.getUserAvatarURL(user, false, size || 64); } catch (_) { void _; }
         if ((typeof uri !== "string" || !/^https?:\/\//.test(uri)) && typeof user.id === "string" && typeof user.avatar === "string" && user.avatar)
             uri = "https://cdn.discordapp.com/avatars/" + user.id + "/" + user.avatar + ".png?size=" + (size || 64);
@@ -14642,7 +14649,7 @@
             try { still = tokens.getToken(userId); } catch (_) { void _; }
             // Signed in to it again while the check ran: switch with the new token.
             if (result !== "invalid" || still !== token) return orig.apply(self, args);
-            const d = inspectedExport(584, "default");
+            const d = inspectedExport(572, "default");
             try { if (d && typeof d.dispatch === "function") d.dispatch({type:"MULTI_ACCOUNT_VALIDATE_TOKEN_FAILURE", userId}); } catch (_) { void _; }
             notify("accountSwitcher");
             openAddAccountModal();
@@ -14844,7 +14851,7 @@
         const wrapRegister = function (orig, self, args) {
             if (!enabled("accountSwitcher") || !currentUser() || accountSwitcher.registering) return orig.apply(self, args);
             accountSwitcherSync();
-            const d = inspectedExport(584, "default");
+            const d = inspectedExport(572, "default");
             const authActions = inspectedExport(6834, "default");
             if (!d || typeof d.dispatch !== "function" || !authActions || typeof authActions.switchAccountToken !== "function") {
                 return orig.apply(self, args);
@@ -15455,7 +15462,7 @@
         if (typeof importer !== "function") return importer;
         return function () {
             const result = importer.apply(this, arguments);
-            if (arguments[0] !== 9694 || !result || typeof result !== "object") return result;
+            if (arguments[0] !== 11157 || !result || typeof result !== "object") return result;
             if (splitRealSource !== result) {
                 splitRealSource = result;
                 // Read at call time: the hooks on 9561 are only added once Discord's environment is ready.
@@ -18290,7 +18297,7 @@
     function customThemesApply() {
         if (!customThemes.rawTable || !customThemes.semTable) {
             const m592 = global.__r && global.__r(579);
-            const m590 = global.__r && global.__r(589);
+            const m590 = global.__r && global.__r(577);
             if (m592 && m592._private && m592._private.RawColors) customThemes.rawTable = m592._private.RawColors;
             if (m590 && m590._private && m590._private.SemanticColors) customThemes.semTable = m590._private.SemanticColors;
             const mExp = global.__r && global.__r(578);
@@ -20183,7 +20190,7 @@
         dispatcher.subscribe("CONNECTION_OPEN", () => { if (enabled("experiments")) experimentsEnable(); });
     }
     function experimentsEnable() {
-        const d = experiments.dispatcher || inspectedExport(584, "default"), me = experimentsMe();
+        const d = experiments.dispatcher || inspectedExport(572, "default"), me = experimentsMe();
         const store = inspectedExport(5522, "default"), flags = inspectedExport(1072, "UserFlags");
         if (!d || !me || !store || typeof store.getSerializedState !== "function" || !flags || typeof flags.STAFF !== "number") return false;
         let handlers = null;
@@ -21667,7 +21674,7 @@
         useSettings("cloneExpressions");
         const ui = reviewUI(), item = props.item, Group = ui.TableRowGroup || RN.View, Text = inspectedExport(5919, "Text");
         const [name, setName] = React.useState(item.name), [busy, setBusy] = React.useState(""), targets = React.useMemo(() => cloneTargets(item.kind, item.animated), []);
-        const iconUrl = inspectedExport(1417, "default");
+        const iconUrl = inspectedExport(1414, "default");
         const pick = target => {
             if (busy || !target.free) return;
             const clean = cloneName(name, item.kind === "sticker");
@@ -22996,7 +23003,7 @@
         saveMediaCopyUrl("Saved link to clipboard", url);
     }
     function resolveMediaUrl(kind, obj) {
-        const av = inspectedExport(1417, "default") || inspectedExport(1417);
+        const av = inspectedExport(1414, "default") || inspectedExport(1414);
         const cdn = (global.GLOBAL_ENV && global.GLOBAL_ENV.CDN_HOST) ? "https://" + global.GLOBAL_ENV.CDN_HOST : "https://cdn.discordapp.com";
         try {
             if (kind === "avatar" && av && typeof av.getUserAvatarURL === "function") return String(av.getUserAvatarURL(obj, true, 4096) || "");
@@ -23311,7 +23318,7 @@
             // Keep SCREEN_SHARE FGS alive up to 35s for Android 14-17 MediaProjection consent dialogs,
             // clearing immediately as soon as Discord dispatches STREAM_CREATE or a self-stream voice update.
             try {
-                const disp = inspectedExport(584, "default");
+                const disp = inspectedExport(572, "default");
                 if (disp && typeof disp.subscribe === "function" && typeof disp.unsubscribe === "function") {
                     const me = currentId();
                     const onStreamLive = evt => {
@@ -25248,7 +25255,7 @@
         } catch (_) { return false; }
     }
     function customRPCApply() {
-        const d = customRPCState.disp || inspectedExport(584, "default");
+        const d = customRPCState.disp || inspectedExport(572, "default");
         if (!d || typeof d.dispatch !== "function") return;
         try {
             if (!enabled("customRPC") || customRPCHasRealActivity()) {
@@ -25892,9 +25899,8 @@
     function statusPresetsApply(preset) {
         const ui = reviewUI();
         try {
-            // 355.10 has no setCustomStatus export anywhere in the bundle (the custom status text goes through the
-            // user-settings proto store, which Fifix does not touch), so the presence part below is what works.
-            const setCS = null;
+            // 9540 is modules/custom_status/setCustomStatus.tsx (default export writing CustomStatusSetting).
+            const setCS = inspectedExport(9540, "default");
             const cav = inspectedExport(9537, "ClearAfterValues");
             const us = inspectedExport(5131);
             if (typeof setCS === "function") {
@@ -25974,7 +25980,7 @@
     const WAKE_LOCK_KEY = "fifix-voice-wakelock";
     function keepScreenAwakeSync() {
         try {
-            const mod = inspectedExport(11536, "default");
+            const mod = inspectedExport(12897, "default");
             if (!mod || typeof mod.requestLock !== "function" || typeof mod.releaseLock !== "function") return;
             const sel = inspectedExport(5209, "default");
             const inVoice = !!(sel && typeof sel.getVoiceChannelId === "function" && sel.getVoiceChannelId());
@@ -26060,9 +26066,8 @@
                 if (!Object.keys(payload).length) return;
                 later(() => {
                     try {
-                        // 355.10 has no updateGuildNotificationSettings export (notification settings go through the
-                        // user-settings proto store), so auto-mute reports the guild and stops here instead of pretending.
-                        const mgr = null;
+                        // 7883 is actions/NotificationSettingsModalActionCreators.tsx (default.updateGuildNotificationSettings(gid, overrides)).
+                        const mgr = inspectedExport(7883, "default");
                         if (mgr && typeof mgr.updateGuildNotificationSettings === "function") {
                             mgr.updateGuildNotificationSettings(gid, payload);
                             autoMuteGuildState.mutedCount++;
@@ -26252,7 +26257,7 @@
     function noteIndicatorsGet(userId) {
         if (!userId) return "";
         try {
-            const nStore = inspectedExport(14371, "default");
+            const nStore = inspectedExport(15776, "default");
             const rec = nStore && typeof nStore.getNote === "function" ? nStore.getNote(String(userId)) : null;
             const txt = rec && typeof rec.note === "string" ? rec.note.trim() : typeof rec === "string" ? rec.trim() : "";
             return txt;
@@ -27739,7 +27744,7 @@
                 const ui = reviewUI();
                 try {
                     const es = inspectedExport(6970, "default");
-                    const ss = inspectedExport(7011, "default");
+                    const ss = inspectedExport(7010, "default");
                     const emojis = es && typeof es.getGuildEmojis === "function" ? (es.getGuildEmojis(guild.id) || []) : [];
                     const stickers = ss && typeof ss.getStickersByGuildId === "function" ? (ss.getStickersByGuildId(guild.id) || []) : [];
                     const opts = [];
@@ -27899,12 +27904,12 @@
     const PATCH_CONTRACTS = {
         // Core & Messages
         // noDelete: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
-        bulkDelete:[[504, "default"], [9159, "default"], [12633, "default"], [12461, "MessagesHandlers"]],
+        bulkDelete:[[572, "default"], [9159, "default"], [12633, "default"], [12461, "MessagesHandlers"]],
         // hideBlocked: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // messageHighlight: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // translate: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         gestures:[[9196, "handleAddDefaultDoubleTapReaction"], [12461, "MessagesHandlers"]],
-        fullImages:[[1417, "default"], [1495, "getMobileOptimizedSrc"], [8633, "downloadMediaAsset"]],
+        fullImages:[[1414, "default"], [1495, "getMobileOptimizedSrc"], [8633, "downloadMediaAsset"]],
         // quickDelete: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // noConfirmPin: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // voiceDownload: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
@@ -28050,7 +28055,7 @@
         // charCounter: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // persistentDrafts: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         privacyQuickPanel:[[5131, "ShowCurrentGame"], [5131, "StatusSetting"], [14603, "default"]],
-        amoledPreset:[[575, "default"], [579, "_private"], [1192, "default"]],
+        amoledPreset:[[575, "default"], [577, "_private"], [579, "_private"], [1192, "default"]],
         quietHours:[[11018, "shouldNotify"], [11031, "playInAppMessageSound"]],
         // shareAsQuote: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // voiceVolumeBoost: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
@@ -29500,7 +29505,7 @@
         if (!channelId || !ids || !ids.length) return;
         let d = dispatcher;
         if (!d) {
-            const mod = inspectedExport(584, "default");
+            const mod = inspectedExport(572, "default");
             if (mod && typeof mod.dispatch === "function") d = dispatcher = mod.dispatch.bind(mod);
         }
         if (typeof d !== "function") return;
@@ -30310,7 +30315,7 @@
                 return exports;
             }
             case 17891: return features.nitroThemes ? hookComponent(exports, nitroThemePicker) : exports;
-            case 575: return features.customThemes || features.amoledPreset || features.materialYou ? hookSemanticColorsModule(exports) : exports;
+            case 577: return features.customThemes || features.amoledPreset || features.materialYou ? hookSemanticColorsModule(exports) : exports;
             case 579: return features.customThemes || features.amoledPreset || features.materialYou ? hookRawColorsModule(exports) : exports;
             case 578: return features.customThemes || features.amoledPreset || features.materialYou ? hookExperimentColorsModule(exports) : exports;
             case 13114: return (features.customThemes || features.amoledPreset || features.materialYou || features.iconPacks) ? hookComponent(exports, rootThemeContextProvider, "RootThemeContextProvider") : exports;
@@ -30342,7 +30347,7 @@
                 if (features.serverEdit && exports && exports.default) exports = serverEditHookStore(exports);
                 if (features.userNotif && exports && exports.default) { userNotif.guilds = exports.default; userNotifSubscribeGuilds(); }
                 return exports;
-            case 1417:
+            case 1414:
                 if (features.serverEdit) exports = serverEditHookAvatars(exports);
                 if (features.fullImages) exports = hookFullAvatars(exports);
                 return exports;
@@ -30457,7 +30462,7 @@
                 return features.openSpotifyInApp ? hookExport(exports, "handleClick", openSpotifyHandleClick) : exports;
             case 12688:
                 return features.openSpotifyInApp ? hookExport(exports, "openUrl", openSpotifyHandleClick) : exports;
-            case 14665:
+            case 16106:
                 return features.callTimer ? hookComponent(exports, callTimerOngoingHook) : exports;
             case 19201:
                 if (!features.voiceChannelStatus) return exports;
@@ -30532,7 +30537,7 @@
             case 12983:
                 exports = hookExport(exports, "startStream", screenshareStartStreamHook);
                 return hookExport(exports, "tryStartScreenShare", screenshareTryStartHook);
-            case 14042:
+            case 15636:
                 if (!features.unlockStreamQuality || !exports || !exports.VideoGuardExperiment) return exports;
                 return replaceValue(exports, "VideoGuardExperiment", hookExport(hookExport(exports.VideoGuardExperiment, "useConfig", (orig, self, args) => {
                     const cfg = orig.apply(self, args);
@@ -30749,7 +30754,7 @@
                 if (features.listenAlong) exports = hookComponent(exports, listenAlongButton, "PlayOnSpotifyButton");
                 return features.unlockSpotifyFree ? hookComponent(exports, unlockSpotifyButtonFallback, "PlayOnSpotifyButton") : exports;
             case 12643: return features.quietReplies ? hookExport(hookExport(exports, "createPendingReply", quietReplyCreate), "createShallowPendingReply", quietReplyCreate) : exports;
-            case 5542: return features.quickDelete || features.noConfirmPin || features.fastDeleteChannels ? replaceValue(exports, "default", hookExport(exports.default, "show", quickConfirm)) : exports;
+            case 6259: return features.quickDelete || features.noConfirmPin || features.fastDeleteChannels ? replaceValue(exports, "default", hookExport(exports.default, "show", quickConfirm)) : exports;
             case 6364: if (features.noDelete) { messageRecords = exports; restoreDeleted(); } return exports;
             case 16161: return features.fakeDeafen && exports && exports.default ? fakeDeafAttach(exports) : exports;
             case 20117: return features.fakeDeafen ? hookComponent(exports, fakeDeafSwitch, "DeafenSwitch") : exports;
@@ -30758,18 +30763,12 @@
                 if (features.noDelete || features.reviewDB || features.platformIndicators || features.hiddenChannels) restoreDeleted();
                 return exports;
             case 504: {
-                // Flux itself. Everything that needs to hear about events hangs off this object.
-                fluxModule = (exports && (exports.default || exports)) || fluxModule;
-                if (fluxModule) {
-                    if (features.noDelete && typeof fluxModule.dispatch === "function") {
-                        const original = fluxModule.dispatch;
-                        const wrapped = function () { return dispatchEvent(original, fluxModule, arguments); };
-                        try { Object.keys(original).forEach(function (key) { wrapped[key] = original[key]; }); } catch (_) { void _; }
-                        wrapped.__fifixDispatch = true;
-                        try { fluxModule.dispatch = wrapped; } catch (_) { void _; }
-                    }
-                    if (typeof fluxModule.dispatch === "function") dispatcher = fluxModule.dispatch.bind(fluxModule);
-                    rearmFeatureInits(fluxModule);
+                // packages/flux/index.tsx exports Store/Dispatcher (classes), NOT the live dispatcher singleton (572).
+                // Only bind here if an older build or harness places a real dispatcher (with .dispatch) on 504.
+                const cand = exports && (exports.default || exports);
+                if (cand && typeof cand.dispatch === "function") {
+                    fluxModule = cand;
+                    rearmDispatcher();
                 }
                 return exports;
             }
@@ -30801,10 +30800,10 @@
                 if (features.expandBar) exports = hookComponent(exports, expandBarPill);
                 if (features.charCounter) exports = hookComponent(exports, charCounterPill);
                 return exports;
-            case 7446: return features.removedAlerts ? hookRemovedMine(exports, ["removeFriend", "removeRelationship"]) : exports;
-            case 6862: return features.removedAlerts ? hookRemovedMine(exports, ["deleteGuild"]) : exports;
-            case 9037: return features.removedAlerts ? hookRemovedMine(exports, ["leaveGuild", "deleteGuild"]) : exports;
-            case 584:
+            case 8137: return features.removedAlerts ? hookRemovedMine(exports, ["removeFriend", "removeRelationship"]) : exports;
+            case 6907: return features.removedAlerts ? hookRemovedMine(exports, ["deleteGuild"]) : exports;
+            case 8404: return features.removedAlerts ? hookRemovedMine(exports, ["leaveGuild", "deleteGuild"]) : exports;
+            case 572:
                 if (features.userNotif && exports && exports.default) userNotifInit(exports.default);
                 if (features.removedAlerts && exports && exports.default) removedInit(exports.default);
                 if (features.hideBlocked && exports && exports.default) hideBlockedInit(exports.default);
@@ -30833,16 +30832,14 @@
                 if ((features.callSummary || features.callReminder || features.leaveWhenDeafened || features.mutedJoinReminder || features.callJoinCount || features.aloneAlert || features.voiceSessionTotal || features.lateCallNotice) && exports && exports.default) callWatchInit(exports.default);
                 if ((features.messageHighlight || features.bulkDelete || features.localEdit) && exports && exports.default && !dispatcher)
                     dispatcher = exports.default.dispatch.bind(exports.default);
-                if ((features.noDelete || features.reviewDB || features.hiddenChannels) && (id === 584 || id === 504)) {
-                    // 584 is an empty require shim in 355.10; 504 (packages/flux/index) is the object Discord dispatches
-                    // through. rearmDispatcher wraps it and keeps `dispatcher` pointing at the live module.
-                    fluxModule = exports && (exports.default || exports) || fluxModule;
+                if ((features.noDelete || features.reviewDB || features.hiddenChannels) && exports && exports.default && typeof exports.default.dispatch === "function") {
+                    fluxModule = exports.default;
                     rearmDispatcher();
                     return exports;
                 }
                 return exports;
-            case 1087: case 1083:
-                if (id === 1087 && features.customIdle) exports = customIdleApply(exports);
+            case 1072: case 1083:
+                if (id === 1072 && features.customIdle) exports = customIdleApply(exports);
                 if (features.hiddenChannels && exports.Permissions) viewPermission = exports.Permissions.VIEW_CHANNEL;
                 if (features.bulkDelete && exports.Permissions && bulkDelete.managePermission === undefined)
                     bulkDelete.managePermission = exports.Permissions.MANAGE_MESSAGES;
@@ -31089,10 +31086,10 @@
         return proxy;
     }
     const MODULE_TELEMETRY = {
-        584:["validUser"], 1087:["customIdle"], 2029:["noConfirmPin", "quickDelete"], 1285:["tenorGifs"],
-        1417:["fullImages"], 5177:["serverEdit"], 5485:["landscapeFull"], 5944:["cleanChannels"],
+        572:["validUser"], 1072:["customIdle"], 2029:["noConfirmPin", "quickDelete"], 1285:["tenorGifs"],
+        1414:["fullImages"], 5177:["serverEdit"], 5485:["landscapeFull"], 5944:["cleanChannels"],
         6058:["platformIndicators"], 7316:["dndBanners"], 6925:["voiceOptions"], 7894:["systemEmoji"],
-        7320:["cleanLinks"], 8134:["silentLeave"], 8660:["fixEmbeds", "silentDelete", "silentEdit", "mentionGuard", "duplicateGuard", "secretGuard", "inviteGuard", "tidyOutgoing", "autoCapitalize", "limitRepeats", "emoticonEmoji", "suppressLinkEmbeds", "randomTools", "timestampShortcuts", "spoilerShortcut", "capsGuard", "wallGuard"],
+        7946:["cleanLinks"], 8134:["silentLeave"], 8660:["fixEmbeds", "silentDelete", "silentEdit", "mentionGuard", "duplicateGuard", "secretGuard", "inviteGuard", "tidyOutgoing", "autoCapitalize", "limitRepeats", "emoticonEmoji", "suppressLinkEmbeds", "randomTools", "timestampShortcuts", "spoilerShortcut", "capsGuard", "wallGuard"],
         9159:["messageHighlight", "voice", "voiceDownload"], 8889:["compressUploads"], 8899:["anonFiles"],
         9196:["gestures"], 7655:["alwaysTrust"], 11157:["splitMessages"], 11865:["jumpToTop"],
         11299:["cloneExpressions"], 12633:["localBookmarks", "localEdit", "noDelete", "partialCopy", "viewRaw", "searchMessageWeb", "copyWithContext", "messageLinks"],
@@ -31106,7 +31103,7 @@
     // 17 (React Native) and 19 (React) are how `RN` and `React` get bound, and 1149 is NativeFileModule: without it
     // `files` stays null, and storage, the crash screen, Export logs and browsing history all fail quietly.
     // 1164 was NativeFileModule on 352.17 and is something else on 355.10, so it stays only for older builds.
-    const INSTRUMENTED_MODULES = new Set([17, 19, 414, 1149, 1164, 1297, 8175, 8178]);
+    const INSTRUMENTED_MODULES = new Set([17, 19, 414, 1149, 1164, 1297, 8175, 8846]);
     const activatedObjects = new WeakMap(), activatedValues = new Map();
     function isModuleActivated(id, exp) {
         if (exp !== null && (typeof exp === "object" || typeof exp === "function")) {
@@ -31205,14 +31202,14 @@
                 // 7517 (the channel list) and the modules that must keep Discord's real answers get their own imports.
                 // Discord's own server settings (8910 GuildSettingsActionCreators, 8911 GuildSettingsStore, 18678 its landing page)
                 // read GuildStore without Edit servers locally, so a local name or icon can never be saved to the real server.
-                if (features.hiddenChannels && (id === 7669 || id === 6803 || id === 6846 || id === 15243 || id === 15055 || id === 17524 || id === 8855) ||
-                    features.serverEdit && (id === 9037 || id === 9038 || id === 19019)) {
+                if (features.hiddenChannels && (id === 8731 || id === 7015 || id === 7060 || id === 16402 || id === 16215 || id === 18786 || id === 10205) ||
+                    features.serverEdit && (id === 8404 || id === 8405 || id === 20438)) {
                     const factoryArgs = Array.from(arguments);
                     factoryArgs[1] = listImport(factoryArgs[1], id);
                     factoryArgs[2] = listImport(factoryArgs[2], id);
                     factoryArgs[3] = listImport(factoryArgs[3], id);
                     result = factory.apply(this, factoryArgs);
-                } else if (features.splitMessages && (id === 10124 || id === 14072)) {
+                } else if (features.splitMessages && (id === 11156 || id === 15662)) {
                     const factoryArgs = Array.from(arguments);
                     factoryArgs[1] = splitRealImport(factoryArgs[1]);
                     factoryArgs[2] = splitRealImport(factoryArgs[2]);
@@ -31227,8 +31224,8 @@
                 const module = arguments[4];
                 if (module && module.exports) {
                     // Before anything reads them: DraftStore keeps its length cap from the moment it loads.
-                    if (features.splitMessages && id === 1087) { try { lengthConstants(module.exports); } catch (_) { void _; } }
-                    if (features.accountSwitcher && id === 13347) { try { multiAccountConstants(module.exports); } catch (_) { void _; } }
+                    if (features.splitMessages && id === 1072) { try { lengthConstants(module.exports); } catch (_) { void _; } }
+                    if (features.accountSwitcher && id === 14832) { try { multiAccountConstants(module.exports); } catch (_) { void _; } }
                     if (id === 120) {
                         const initialize = module.exports.default;
                         let initializing = false;

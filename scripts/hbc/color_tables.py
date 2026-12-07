@@ -3,9 +3,9 @@
 
     python3 scripts/hbc/color_tables.py [work/new/assets/index.android.bundle] [out.json]
 
-Writes {"raw": RawColors (591), "sem": SemanticColors (589), "exp": SemanticColorExperiments (590)} as JSON
+Writes {"raw": RawColors (579), "sem": SemanticColors (577), "exp": SemanticColorExperiments (578)} as JSON
 (default work/discord_colors.json). These modules are straight-line object literals, so a tiny register machine
-over their factory bytecode rebuilds them exactly. Theme slot keys come from Themes (588)."""
+over their factory bytecode rebuilds them exactly. Theme slot keys come from Themes (576)."""
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hbc import Bundle
@@ -32,22 +32,22 @@ def decode(bundle, module, themes):
     return out
 
 def themes_of(bundle):
-    # Themes (588): {ASH:'dark', LIGHT:'light', ONYX:'midnight', DARK:'darker'}.
+    # Themes (576): {ASH:'dark', LIGHT:'light', ONYX:'midnight', DARK:'darker'}.
     h = bundle.h
-    for ins in h.dis(h.func(bundle.modules[588])):
+    for ins in h.dis(h.func(bundle.modules[576])):
         if 'NewObjectWithBufferLong' in ins:
             a = [int(x) for x in ins.split('[')[1].split(']')[0].split(',')]
             keys = h.keys(a[1])
             if 'ASH' in keys: return dict(zip(keys, h._literal(h.litOff + a[2], len(keys), h.string)))
-    raise SystemExit('Themes (588) not found')
+    raise SystemExit('Themes (576) not found')
 
 if __name__ == '__main__':
     path = sys.argv[1] if len(sys.argv) > 1 else 'work/new/assets/index.android.bundle'
     dest = sys.argv[2] if len(sys.argv) > 2 else 'work/discord_colors.json'
     B = Bundle(path)
     themes = themes_of(B)
-    tables = {'raw': decode(B, 591, themes)['RawColors'], 'sem': decode(B, 589, themes)['SemanticColors'],
-              'exp': decode(B, 590, themes)['SemanticColorExperiments'], 'themes': themes}
+    tables = {'raw': decode(B, 579, themes)['RawColors'], 'sem': decode(B, 577, themes)['SemanticColors'],
+              'exp': decode(B, 578, themes)['SemanticColorExperiments'], 'themes': themes}
     slots = list(themes.values())
     broken = [k for k, v in tables['sem'].items() if not isinstance(v, dict) or not all(isinstance(v.get(s), dict) for s in slots)]
     if broken: raise SystemExit(f'{len(broken)} tokens decoded incompletely, e.g. {broken[:5]}')

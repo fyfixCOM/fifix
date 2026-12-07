@@ -112,4 +112,5 @@ if (problems.length) {
 }
 console.log('typing indicator unlock OK: the editor and the bar both see canSet/canView, the chosen emoji and animation are '
   + 'untouched, and nothing changes while the switch is off');
+process.exit(0);
 });

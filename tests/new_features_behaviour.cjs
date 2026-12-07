@@ -70,8 +70,9 @@ function fakeDiscord() {
   const subscriptions = new Map();
   const flux = { dispatch(action) { (subscriptions.get(action.type) || []).forEach(fn => fn(action)); return Promise.resolve(); },
     subscribe(type, fn) { const l = subscriptions.get(type) || []; l.push(fn); subscriptions.set(type, l); }, unsubscribe() {} };
-  define(504, { default: flux, Dispatcher: flux, Store: class {} });
-  define(584, {});
+  define(504, { default: { Store: class {} }, Dispatcher: class {}, Store: class {} });
+  define(572, { default: flux, DispatchBand: { Default: 2 } });
+  define(584, () => {});
 
   const messages = new Map();
   const store = { getMessage: (c, i) => messages.get(c + ':' + i),

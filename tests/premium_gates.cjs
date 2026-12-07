@@ -102,4 +102,5 @@ async function boot(features) {
   }
   console.log('premium gates OK: opened for the signed-in user (with and without an argument), never for anyone else, '
     + 'and untouched while the switches are off');
+  process.exit(0);
 });
