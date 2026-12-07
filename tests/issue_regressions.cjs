@@ -77,7 +77,7 @@ function createHarness(opts = {}) {
     ctx.global = ctx;
 
     const marker = 'global.__fifixPatches = Object.freeze(';
-    const probe = 'global.__fifixTest = { settings, defaultSettings, backupContents, backupIsDefault, backupText, backupParse, backupApply, rearmFeatureInits, sanitizeThemeSpec, sanitizeCustomIconPack, customThemes, BUILTIN_THEMES, platformChanged, platformSubscribe, currentId, rawDeleted, debugLogStart, diagnosticsText, fifixFlux, quest, questsScan, questsSettingChanged, badges, badgeStartGame, badgeProblem, bgKeepAlive, backgroundSync, bgKeepAliveDetach, persistDeleted, staffTagKind, staffTag, autoMuteGuildState, keepScreenAwakeSync };\n    ';
+    const probe = 'global.__fifixTest = { settings, defaultSettings, backupContents, backupIsDefault, backupText, backupParse, backupApply, rearmFeatureInits, sanitizeThemeSpec, sanitizeCustomIconPack, customThemes, BUILTIN_THEMES, platformChanged, platformSubscribe, currentId, rawDeleted, debugLogStart, diagnosticsText, fifixFlux, quest, questsScan, questsSettingChanged, badges, badgeStartGame, badgeProblem, bgKeepAlive, backgroundSync, bgKeepAliveDetach, persistDeleted, staffTagKind, staffTag, autoMuteGuildState, keepScreenAwakeSync, deleted, noDeleteDismiss, messagePlainText, sendGuardSecrets, sendGuardReasons, textExtrasStyle, textExtrasCommand, messageLinkList, translateOutgoingParse, translateOutgoingMask, translateOutgoingFetch, textMacrosExpand, extractCodeBlocks, quoteForwardPayload, keywordAlertsMatch, callTimerState, persistDraftState, typingAvatarIds, typingAvatarsBar, expandBarHeights, nativeRegistry, wakeLockState };\n    ';
     const instrumented = SRC
         .replace('const features = /*__FEATURES__*/{};', 'const features = new Proxy({}, { get: (t, k) => k === "toJSON" ? undefined : true });')
         .replace(marker, probe + marker);
@@ -844,6 +844,403 @@ async function run() {
         assert.equal(h.internal.staffTagKind('g1', 'u2'), null);
         assert.equal(roleReads, 1, 'hydrated non-staff member uses 30s cache');
         ok('staffTagKind avoids 30s negative cache until guild/member/roles hydrate');
+    }
+
+    // 27. #9: noDeleteDismiss uses unhooked dispatch so dismissed messages are never re-captured
+    {
+        const h = createHarness();
+        const backing = new Map([['c1:m1', { id: 'm1', channel_id: 'c1', content: 'bye', state: 'SENT', flags: 0 }]]);
+        let emitCount = 0;
+        const rawDisp = {
+            dispatch(ev) {
+                if (ev && ev.type === 'MESSAGE_DELETE') backing.delete(ev.channelId + ':' + ev.id);
+                return Promise.resolve();
+            },
+            subscribe() {},
+            unsubscribe() {},
+            addInterceptor() {},
+        };
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: rawDisp }; }, 572, []);
+        h.ctx.__d((g, r, id, ia, m) => {
+            m.exports = { default: { getMessage: (c, id2) => backing.get(c + ':' + id2), getMessages: () => ({ _array: Array.from(backing.values()) }), emitChange() { emitCount++; } } };
+        }, 6362, []);
+        h.__r(572);
+        h.__r(6362);
+        h.api.settings.noDelete = true;
+
+        // Incoming delete is kept
+        await rawDisp.dispatch({ type: 'MESSAGE_DELETE', channelId: 'c1', id: 'm1' });
+        assert.equal(h.internal.deleted.has('c1:m1'), true, 'deleted message was kept');
+        assert.equal(backing.has('c1:m1'), true, 'backing message still present while kept');
+
+        // Dismiss removes it from BOTH deleted map AND backing store (never re-captured!)
+        emitCount = 0;
+        h.internal.noDeleteDismiss('c1:m1');
+        assert.equal(h.internal.deleted.has('c1:m1'), false, 'dismissed message stayed dropped (not re-kept)');
+        assert.equal(backing.has('c1:m1'), false, 'backing store deleted message via unhooked dispatch');
+        assert.ok(emitCount >= 1, 'emitChange called to refresh archive-restored rows');
+        ok('#9: noDeleteDismiss permanently removes deleted message without re-capturing it');
+    }
+
+    // 28. #10: searchMessageWeb / messagePlainText never splits surrogate pairs
+    {
+        const h = createHarness();
+        const input = 'a' + '\uD83D\uDE02'.repeat(120);
+        const plain = h.internal.messagePlainText({ content: input });
+        assert.ok(plain.length <= 200);
+        assert.doesNotThrow(() => encodeURIComponent(plain), 'encodeURIComponent must not throw URIError');
+        assert.equal(plain.length, 199, 'drops lone trailing high surrogate at index 199');
+        ok('#10: messagePlainText slices cleanly across emoji surrogate boundaries');
+    }
+
+    // 29. #10: sendGuardRail skips Discord false positives, catches 26-char tokens + sk-proj/sk-ant, restores draft on cancel
+    {
+        const h = createHarness();
+        h.api.settings.sendGuardRail = true;
+        h.api.settings.sendGuardRailTokens = true;
+        h.api.settings.sendGuardRailCards = true;
+        h.api.settings.sendGuardRailSecrets = true;
+        h.api.settings.sendGuardRailWarn = true;
+
+        for (const safe of [
+            'hi <@123456789012345678> and <@!9876543210987654321>',
+            'emoji <:pepe:123456789012345678> <a:spin:2345678901234567890>',
+            'see https://discord.com/channels/123456789012345678/234567890123456789/345678901234567890',
+            'time <t:1765100000:R> on 2026-12-07 or 07/12/2026 at 18:30',
+            'local ip 192.168.1.1 and 192.168.100.254:8080 v1.2.3.4',
+            'not a card 1234 5678 1234 5678',
+        ]) {
+            assert.equal(h.internal.sendGuardSecrets(safe), null, `false positive on: ${safe}`);
+        }
+        const fakeDiscordTok = ['MTIzNDU2Nzg5MDEyMzQ1Njc4OQ', 'AbCdEf', '1234567890abcdefghijklmnopqrs'].join('.');
+        const fakeProjKey = ['sk', 'proj', 'AbCdEf1234567890_xyz', '987654'].join('-');
+        const fakeAntKey = ['sk', 'ant', 'api03', 'AbCdEf1234567890_xyz'].join('-');
+        assert.ok(h.internal.sendGuardSecrets('tok ' + fakeDiscordTok), '26-char Discord token');
+        assert.ok(h.internal.sendGuardSecrets('key ' + fakeProjKey), 'sk-proj- key');
+        assert.ok(h.internal.sendGuardSecrets('key ' + fakeAntKey), 'sk-ant- key');
+        assert.ok(h.internal.sendGuardSecrets('card 4111 1111 1111 1111'), 'valid Luhn card');
+        assert.ok(h.internal.sendGuardSecrets('call +1 (555) 123-4567'), 'real phone');
+
+        // Draft restoration on "Don't send"
+        const drafts = [];
+        let lastAlert = null;
+        h.ctx.__d((g, r, id, ia, m) => {
+            m.exports = { Alert: { alert(t, b, btns) { lastAlert = btns; } }, Clipboard: { setString() {} }, View: {}, Text: {}, Modal: {} };
+        }, 17, []);
+        h.ctx.__d((g, r, id, ia, m) => {
+            m.exports = { default: { changeDraft(c, txt, dt) { drafts.push([c, txt, dt]); }, saveDraft() {} } };
+        }, 9004, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { sendMessage: () => 'SENT' } }; }, 8660, []);
+        h.__r(17);
+        const actions = h.__r(8660).default;
+        const p = actions.sendMessage('ch9', { content: 'key ' + fakeProjKey });
+        assert.ok(lastAlert, 'alert opened');
+        lastAlert[0].onPress(); // Don't send
+        assert.equal(await p, undefined);
+        assert.deepEqual(drafts[0], ['ch9', 'key ' + fakeProjKey, 0], 'draft restored on cancel');
+        ok('#10: sendGuardRail eliminates false positives, catches 26-char/sk-proj/sk-ant, restores draft on cancel');
+    }
+
+    // 30. #10: suppressLinkEmbeds & messageLinkList handle balanced parens, spoilers, bold, and >8 links
+    {
+        const h = createHarness();
+        h.api.settings.suppressLinkEmbeds = true;
+        assert.equal(
+            h.internal.textExtrasStyle('see https://en.wikipedia.org/wiki/Java_(island)'),
+            'see <https://en.wikipedia.org/wiki/Java_(island)>'
+        );
+        assert.equal(
+            h.internal.textExtrasStyle('(see https://en.wikipedia.org/wiki/Java_(island))'),
+            '(see <https://en.wikipedia.org/wiki/Java_(island)>)'
+        );
+        assert.equal(
+            h.internal.textExtrasStyle('||https://example.com/a||'),
+            '||<https://example.com/a>||'
+        );
+        assert.equal(
+            h.internal.textExtrasStyle('**https://example.com/b**'),
+            '**<https://example.com/b>**'
+        );
+
+        const many = Array.from({ length: 12 }, (_, i) => `https://example.com/${i}`).join(' ');
+        const list = h.internal.messageLinkList({ content: `||https://en.wikipedia.org/wiki/Java_(island)|| ${many}` });
+        assert.equal(list[0], 'https://en.wikipedia.org/wiki/Java_(island)');
+        assert.equal(list.length, 13, 'all links returned (not truncated at 8)');
+        ok('#10: suppressLinkEmbeds and messageLinkList preserve balanced parens, spoilers, bold, and all links');
+    }
+
+    // 31. #10: translateOutgoing /tr ambiguous words, <t:...:R> timestamp masking, and timeout
+    {
+        const h = createHarness();
+        const plain = v => JSON.parse(JSON.stringify(v));
+        assert.deepEqual(plain(h.internal.translateOutgoingParse('/tr hi how are you', 'es', 'prefix')), { triggered: true, lang: 'es', body: 'hi how are you' });
+        assert.deepEqual(plain(h.internal.translateOutgoingParse('/tr no thanks', 'es', 'prefix')), { triggered: true, lang: 'es', body: 'no thanks' });
+        assert.deepEqual(plain(h.internal.translateOutgoingParse('/tr it works', 'es', 'prefix')), { triggered: true, lang: 'es', body: 'it works' });
+        assert.deepEqual(plain(h.internal.translateOutgoingParse('/tr:hi how are you', 'es', 'prefix')), { triggered: true, lang: 'hi', body: 'how are you' });
+        assert.deepEqual(plain(h.internal.translateOutgoingParse('/tr it: ciao', 'es', 'prefix')), { triggered: true, lang: 'it', body: 'ciao' });
+        assert.deepEqual(plain(h.internal.translateOutgoingParse('/tr ja hello', 'es', 'prefix')), { triggered: true, lang: 'ja', body: 'hello' });
+
+        const m = plain(h.internal.translateOutgoingMask('meet at <t:1765100000:R> please'));
+        assert.deepEqual(m.masks, ['<t:1765100000:R>']);
+        assert.equal(m.masked, 'meet at [[BC0]] please');
+
+        // Timeout rejects when fetch hangs
+        h.ctx.fetch = () => new Promise(() => {});
+        let timedOut = false;
+        const fp = h.internal.translateOutgoingFetch('hello world', 'es').catch(e => { timedOut = /timeout/i.test(e.message); });
+        h.advance(8500);
+        await fp;
+        assert.equal(timedOut, true, 'hung translateOutgoingFetch rejected after timeout');
+        ok('#10: translateOutgoing preserves hi/no/it words, masks <t:...:R>, and times out cleanly');
+    }
+
+    // 32. #10: mentionGuard, limitRepeats, emoticonEmoji, autoCapitalize
+    {
+        const h = createHarness();
+        h.api.settings.mentionGuard = true;
+        for (const s of ['(@everyone)', '**@everyone**', 'hey,@here', '||@everyone||']) {
+            assert.ok(h.internal.sendGuardReasons('c1', s).length > 0, `mentionGuard must catch ${s}`);
+        }
+        assert.equal(h.internal.sendGuardReasons('c1', '\\@everyone').length, 0, 'escaped ignored');
+        assert.equal(h.internal.sendGuardReasons('c1', 'bob@here.com').length, 0, 'email ignored');
+
+        h.api.settings.limitRepeats = true;
+        assert.equal(h.internal.textExtrasStyle('⭐⭐⭐⭐⭐'), '⭐⭐⭐⭐⭐', '5-star rating preserved');
+        assert.equal(h.internal.textExtrasStyle('★★★★★'), '★★★★★', '5-star symbol preserved');
+        assert.equal(h.internal.textExtrasStyle('code XXXXXX'), 'code XXXXXX', 'uppercase placeholder preserved');
+        assert.equal(h.internal.textExtrasStyle('soooooo good!!!!!!'), 'sooo good!!!', 'expressive repeats shortened');
+        assert.equal(h.internal.textExtrasStyle('NOOOOOO'), 'NOOO', 'mixed-letter shout shortened');
+
+        h.api.settings.limitRepeats = false;
+        h.api.settings.emoticonEmoji = true;
+        assert.equal(h.internal.textExtrasStyle('haha :-p xD'), 'haha \uD83D\uDE1B \uD83D\uDE06');
+
+        h.api.settings.emoticonEmoji = false;
+        h.api.settings.autoCapitalize = true;
+        assert.equal(h.internal.textExtrasStyle('t!daily'), 't!daily', 'bot command preserved');
+        assert.equal(h.internal.textExtrasStyle('s?rank'), 's?rank', 'bot command preserved');
+        assert.equal(h.internal.textExtrasStyle('hi! how are you'), 'Hi! how are you', 'normal sentence capitalized');
+        ok('#10: mentionGuard, limitRepeats, emoticonEmoji, and autoCapitalize handle all edge cases');
+    }
+
+    // 33. #10: textMacros /shrug arms, /flip conflict, and /ts HH:MM roll-forward
+    {
+        const h = createHarness();
+        h.api.settings.textMacros = true;
+        h.api.settings.textMacrosBuiltin = true;
+        h.api.settings.textMacrosTimestamps = true;
+        assert.equal(h.internal.textMacrosExpand('/shrug'), '\u00af\\\\\\_(\u30c4)\\_/\u00af', '3 backslashes preserve left arm + shoulders');
+
+        h.api.settings.randomTools = true;
+        assert.equal(h.internal.textMacrosExpand('/flip'), '/flip', 'textMacros yields /flip when randomTools is ON');
+        assert.match(h.internal.textExtrasCommand('/flip'), /^🪙 (Heads|Tails)$/);
+        assert.match(h.internal.textExtrasCommand('/coin'), /^🪙 (Heads|Tails)$/);
+        assert.equal(h.internal.textMacrosExpand('/tableflip'), '(\u256f\u00b0\u25a1\u00b0)\u256f\ufe35 \u253b\u2501\u253b');
+        assert.equal(h.internal.textMacrosExpand('/tflip'), '(\u256f\u00b0\u25a1\u00b0)\u256f\ufe35 \u253b\u2501\u253b');
+        h.api.settings.randomTools = false;
+        assert.equal(h.internal.textMacrosExpand('/flip'), '(\u256f\u00b0\u25a1\u00b0)\u256f\ufe35 \u253b\u2501\u253b', '/flip table-flips when randomTools OFF');
+
+        // /ts HH:MM matches /at HH:MM when time already passed today
+        h.api.settings.timestampShortcuts = true;
+        const dPast = new h.ctx.Date();
+        const pastH = (dPast.getHours() + 23) % 24;
+        const spec = String(pastH).padStart(2, '0') + ':00';
+        const tsOut = h.internal.textMacrosExpand('/ts ' + spec);
+        const atOut = h.internal.textExtrasCommand('/at ' + spec);
+        assert.equal(tsOut, atOut, '/ts HH:MM rolls forward to tomorrow matching /at HH:MM');
+        ok('#10: /shrug escaping, /flip vs randomTools, and /ts vs /at roll-forward all work');
+    }
+
+    // 34. #10: extractCodeBlocks handles one-line & one-word blocks without eating first word
+    {
+        const h = createHarness();
+        const plain = v => JSON.parse(JSON.stringify(v));
+        assert.deepEqual(plain(h.internal.extractCodeBlocks('```npm install```')), [{ lang: 'text', code: 'npm install' }]);
+        assert.deepEqual(plain(h.internal.extractCodeBlocks('```hello```')), [{ lang: 'text', code: 'hello' }]);
+        assert.deepEqual(plain(h.internal.extractCodeBlocks('```js\nconst x = 1;\n```')), [{ lang: 'js', code: 'const x = 1;' }]);
+        ok('#10: extractCodeBlocks preserves one-line and one-word fenced code blocks');
+    }
+
+    // 35. #10: bypassSlowmode queue sends sequentially instead of all at once
+    {
+        const h = createHarness();
+        let cooldown = 2000;
+        const sentAt = [];
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { getChannel: () => ({ rateLimitPerUser: 5 }) } }; }, 5155, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { getSlowmodeCooldownGuess: () => cooldown, isChannelOnCooldown: () => cooldown > 0 } }; }, 8792, []);
+        h.ctx.__d((g, r, id, ia, m) => {
+            m.exports = { default: { sendMessage(cid, msg) { sentAt.push([msg.content, h.ctx.Date.now()]); cooldown = 0; return Promise.resolve('ok'); } } };
+        }, 8660, []);
+        h.__r(5155); h.__r(8792);
+        const acts = h.__r(8660).default;
+        h.api.settings.bypassSlowmode = true;
+        h.api.settings.bypassSlowmodeQueue = true;
+
+        const p1 = acts.sendMessage('c1', { content: 'first' });
+        const p2 = acts.sendMessage('c1', { content: 'second' });
+        await h.flush();
+        cooldown = 0; // initial cooldown elapsed
+        h.advance(2500);
+        await h.flush();
+        assert.equal(sentAt.length, 1, 'only first message sent after initial cooldown');
+        assert.equal(sentAt[0][0], 'first');
+        h.advance(6000);
+        await h.flush();
+        await Promise.all([p1, p2]);
+        assert.equal(sentAt.length, 2, 'second message sent sequentially after slowmode gap');
+        assert.equal(sentAt[1][0], 'second');
+        assert.ok(sentAt[1][1] - sentAt[0][1] >= 5000, `expected >=5000ms gap, got ${sentAt[1][1] - sentAt[0][1]}`);
+        ok('#10: bypassSlowmode queue dispatches queued messages sequentially');
+    }
+
+    // 36. #10: quoteForward dedupes embed URLs, keywordAlerts uses word boundaries, autoMute ignores outages
+    {
+        const h = createHarness();
+        const payload = h.internal.quoteForwardPayload({
+            author: { username: 'alice' },
+            content: 'check https://example.com/post',
+            embeds: [{ url: 'https://example.com/post' }, { url: 'https://other.example/img' }],
+            attachments: [],
+        }, 'Unknown');
+        assert.equal((payload.match(/https:\/\/example\.com\/post/g) || []).length, 1, 'preview link not duplicated');
+        assert.equal((payload.match(/https:\/\/other\.example\/img/g) || []).length, 1, 'distinct embed kept');
+
+        h.api.settings.keywordAlertsWords = 'art, drop';
+        assert.equal(h.internal.keywordAlertsMatch({ content: 'welcome to the party!' }), '', 'art must not match party');
+        assert.equal(h.internal.keywordAlertsMatch({ content: 'nice art!' }), 'art', 'exact word matches');
+
+        // autoMuteNewGuilds ignores outage recovery (GUILD_DELETE unavailable: true) & historical joined_at
+        const muted = [];
+        const subs = new Map();
+        const disp = {
+            dispatch(ev) { for (const fn of (subs.get(ev.type) || [])) fn(ev); return Promise.resolve(); },
+            subscribe(t, fn) { if (!subs.has(t)) subs.set(t, []); subs.get(t).push(fn); },
+            unsubscribe() {}, addInterceptor() {},
+        };
+        const gmap = { '10': { id: '10', name: 'Existing' } };
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: disp }; }, 572, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { getGuilds: () => gmap } }; }, 5177, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { updateGuildNotificationSettings(gid) { muted.push(gid); } } }; }, 7883, []);
+        h.__r(572); h.__r(5177);
+        h.api.setSetting('autoMuteNewGuilds', true);
+        h.advance(10);
+        disp.dispatch({ type: 'CONNECTION_OPEN', guilds: [{ id: '10' }], unavailableGuilds: ['20'] });
+        disp.dispatch({ type: 'GUILD_DELETE', guild: { id: '10', unavailable: true } });
+        disp.dispatch({ type: 'GUILD_CREATE', guild: { id: '10', name: 'Existing Back' } });
+        disp.dispatch({ type: 'GUILD_CREATE', guild: { id: '20', name: 'Was Unavailable' } });
+        disp.dispatch({ type: 'GUILD_CREATE', guild: { id: '30', name: 'Old Joined', joined_at: '2025-01-01T00:00:00Z' } });
+        disp.dispatch({ type: 'GUILD_CREATE', guild: { id: '40', name: 'Actually New' } });
+        h.advance(1000);
+        assert.deepEqual(muted, ['40'], 'only genuinely new server muted');
+        ok('#10: quoteForward dedupe, keywordAlerts word boundary, and autoMute outage protection work');
+    }
+
+    // 37. #10: keepScreenAwake video-only mode ignores audio-only calls
+    {
+        const h = createHarness();
+        let locked = 0, unlocked = 0, hasVideo = false;
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { requestLock() { locked++; }, releaseLock() { unlocked++; } } }; }, 12897, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { getVoiceChannelId: () => 'vc1' } }; }, 5209, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { isVideoEnabled: () => hasVideo } }; }, 2133, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { getCurrentUserActiveStream: () => null, getAllActiveStreams: () => [] } }; }, 6810, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { getVoiceStatesForChannel: () => ({}) } }; }, 5971, []);
+        h.api.settings.keepScreenAwake = true;
+        h.api.settings.keepScreenAwakeVoice = false;
+        h.api.settings.keepScreenAwakeVideo = true;
+        h.internal.keepScreenAwakeSync();
+        assert.equal(locked, 0, 'audio-only call does not trigger video-only wake lock');
+        hasVideo = true;
+        h.internal.keepScreenAwakeSync();
+        assert.equal(locked, 1, 'video active triggers wake lock');
+        hasVideo = false;
+        h.internal.keepScreenAwakeSync();
+        assert.equal(unlocked, 1, 'releasing video releases wake lock');
+        ok('#10: keepScreenAwake video-only skips audio-only voice calls and locks when video starts');
+    }
+
+    // 38. #10: RTC stream context filter, persistentDrafts LOGOUT clear, typingAvatars single insert, Avatar #16619 memo(forwardRef), expandBar fallback
+    {
+        const h = createHarness();
+        const subs = new Map();
+        const disp = {
+            dispatch(ev) { for (const fn of (subs.get(ev.type) || [])) fn(ev); return Promise.resolve(); },
+            subscribe(t, fn) { if (!subs.has(t)) subs.set(t, []); subs.get(t).push(fn); },
+            unsubscribe() {}, addInterceptor() {},
+        };
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: disp }; }, 572, []);
+        h.__r(572);
+
+        // callTimer ignores stream context events
+        disp.dispatch({ type: 'RTC_CONNECTION_STATE', state: 'RTC_CONNECTED', channelId: 'vc1', context: 'default' });
+        const started = h.internal.callTimerState.startedAt;
+        assert.ok(started > 0);
+        disp.dispatch({ type: 'RTC_CONNECTION_STATE', state: 'DISCONNECTED', channelId: 'vc1', context: 'stream' });
+        assert.equal(h.internal.callTimerState.startedAt, started, 'closing stream must not reset voice call timer');
+
+        // persistentDrafts clears on LOGOUT
+        h.api.settings.persistentDrafts = true;
+        disp.dispatch({ type: 'DRAFT_CHANGE', channelId: 'c1', draft: 'secret draft', draftType: 0 });
+        assert.equal(h.internal.persistDraftState.map['c1'], 'secret draft');
+        disp.dispatch({ type: 'LOGOUT' });
+        assert.deepEqual(JSON.parse(JSON.stringify(h.internal.persistDraftState.map)), {}, 'drafts cleared on LOGOUT');
+
+        // Avatar #16619 memo(forwardRef) component object hook
+        const MEMO = Symbol.for('react.memo'), FWD = Symbol.for('react.forward_ref');
+        let seenMobile = null;
+        const avatarComp = { $$typeof: MEMO, type: { $$typeof: FWD, render: (props) => { seenMobile = props.isMobileOnline; return props; } } };
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: avatarComp, AvatarSizes: {} }; }, 16619, []);
+        h.api.settings.platformIndicators = true;
+        h.api.settings.piHideMobile = true;
+        const hookedAvatar = h.__r(16619).default;
+        hookedAvatar.type.render({ isMobileOnline: true });
+        assert.equal(seenMobile, false, 'memo(forwardRef) Avatar strips isMobileOnline');
+
+        // typingAvatarsBar inserts strip exactly once across nested arrays
+        h.ctx.__d((g, r, id, ia, m) => {
+            m.exports = {
+                createElement: (type, props, ...children) => ({ type, key: props && props.key, props: Object.assign({}, props, { children }) }),
+                cloneElement: (el, props) => ({ type: el.type, key: el.key, props: Object.assign({}, el.props, props) }),
+                useState: v => [v, () => {}],
+            };
+        }, 19, []);
+        h.__r(19);
+        h.api.settings.typingAvatars = true;
+        const nestedTree = {
+            type: 'View', $$typeof: Symbol.for('react.element'),
+            props: { children: [{ type: 'View', $$typeof: Symbol.for('react.element'), props: { children: ['a', 'b'] } }, 'c'] }
+        };
+        const outTree = h.internal.typingAvatarsBar(() => nestedTree, null, [{ userIds: ['1', '2'] }]);
+        let stripCount = 0;
+        const countStrips = n => {
+            if (!n || typeof n !== 'object') return;
+            if (n.key === 'fifix-typing-avatars') stripCount++;
+            const ch = n.props && n.props.children;
+            if (Array.isArray(ch)) ch.forEach(countStrips);
+        };
+        countStrips(outTree);
+        assert.equal(stripCount, 1, 'typingAvatars strip inserted once (not duplicated)');
+        assert.deepEqual(
+            JSON.parse(JSON.stringify(h.internal.typingAvatarIds({ userIds: ['1', 1, '2', '1', '3'] }))),
+            ['1', '2', '3'],
+            'typingAvatarIds deduplicates user IDs across string/number'
+        );
+
+        // expandBarHeights recovers via initialized 355.10 modules when closure names changed
+        const kbW = Object.assign(() => ({ keyboardType: 0, keyboardHeight: 0, customKeyboardHeight: 0 }), { __workletHash: 1 });
+        const winW = Object.assign(() => ({ height: 800 }), { __workletHash: 2 });
+        const wtW = Object.assign((v, cfg) => ({ v, cfg }), { __workletHash: 3 });
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { makeMutable: v => ({ _v: v, get() { return this._v; }, set(x) { this._v = x; } }), withTiming: wtW, Easing: { linear: x => x } }; }, 1655, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { getKeyboardStateWorklet: kbW }; }, 13810, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { getWindowDimensionsWorklet: winW }; }, 13811, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { KeyboardTypes: { SYSTEM: 0 } }; }, 1628, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { timingFastDuration: 150 }; }, 5541, []);
+        h.__r(1655); h.__r(13810); h.__r(13811); h.__r(1628); h.__r(5541);
+        const origMax = Object.assign(() => 120, { __workletHash: 10, __closure: {} });
+        const origTiming = Object.assign(() => ({ v: 120 }), { __workletHash: 11, __closure: {} });
+        const patched13809 = h.internal.expandBarHeights({ getChatInputMaxHeightWorklet: origMax, getChatInputHeightAnimationTimingWorklet: origTiming, getChatInputMinHeight: () => 44 });
+        assert.notEqual(patched13809.getChatInputMaxHeightWorklet, origMax, 'expandBarHeights hooked via module fallback');
+        assert.equal(patched13809.getChatInputMaxHeightWorklet(), 120, 'collapsed delegates to origMax');
+        ok('#10: RTC stream filter, draft logout clear, Avatar memo hook, single typingAvatars, and expandBar fallback');
     }
 
     console.log(`\nissue regressions OK: ${passed}/${passed} passed`);

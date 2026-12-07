@@ -937,7 +937,8 @@
         if (features.removedAlerts && featureFor(key) === "removedAlerts") removedSync();
         if (features.accountSwitcher && featureFor(key) === "accountSwitcher") accountSwitcherSync();
         if (features.customRPC && featureFor(key) === "customRPC") {
-            if (key === "customRPC" && value) customRPCState.startedAt = Date.now();
+            if (key === "customRPC" && value) { customRPCState.startedAt = Date.now(); customRPCState.countdownEnd = 0; }
+            if (key === "customRPCTimerMode" || key === "customRPCCountdownMins") customRPCState.countdownEnd = 0;
             customRPCQueue(0);
         }
         if (features.keepScreenAwake && featureFor(key) === "keepScreenAwake") keepScreenAwakeSync();
@@ -2378,6 +2379,7 @@
     let probeState = {writes:0, seen:new Set()};
     function probeReport(registry) {
         try {
+            if (activatingDepth > 0) { deferAfterInit(() => probeReport(registry)); return; }
             // Two writes at most: the early one proves the runtime ran, the late one carries the self-test rows.
             if (probeState.writes >= 2) return;
             probeState.writes++;
@@ -2419,7 +2421,8 @@
     function nativeRegistry(registry) {
         // A self-report for builds that never reach the settings menu: written to Android/data/<pkg>/files/fifix-probe.txt,
         // so it can be read from a computer with adb pull (Copy diagnostics needs the menu that is missing).
-        probeReport(registry);
+        // Defer outside activateModule() so runPatchSelfTest(true) never triggers synchronous __r() during module init (#10).
+        deferAfterInit(() => probeReport(registry));
         if (!registry || !registry.ACCOUNT || registry.FIFIX_GENERAL) return registry;
         const next = Object.assign({}, registry);
         const icon = registry.ACCOUNT.IconComponent;
@@ -4279,9 +4282,11 @@
                 // so the wrapper must carry the original's own properties or those callers take a different path.
                 try { Object.keys(original).forEach(function (key) { wrapped[key] = original[key]; }); } catch (_) { void _; }
                 wrapped.__fifixDispatch = true;
+                wrapped.__fifixOrig = original;
                 try { mod.dispatch = wrapped; } catch (_) { void _; }
             }
-            if (typeof mod.dispatch === "function") dispatcher = mod.dispatch.bind(mod);
+            // Bind the unhooked dispatch so local dismissals (noDeleteDismiss, trimDeleted, clearDeleted) aren't re-captured (#9).
+            if (typeof mod.dispatch === "function") dispatcher = (mod.dispatch.__fifixOrig || mod.dispatch).bind(mod);
             rearmFeatureInits(mod);
         } catch (_) { void _; }
     }
@@ -4862,11 +4867,38 @@
         });
     }
     // One Flux removal per channel instead of one dispatch (and store emit) per message.
+    const dismissingDeleted = new Set();
+    function dispatchLocalDelete(channelId, id) {
+        const key = deletedKey(channelId, id);
+        dismissingDeleted.add(key);
+        try {
+            if (dispatcher) {
+                const res = dispatcher({type:"MESSAGE_DELETE", channelId, id});
+                if (res && typeof res.catch === "function") res.catch(() => {});
+            }
+        } catch (_) { void _; }
+        finally { dismissingDeleted.delete(key); }
+    }
     function dispatchRemovals(entries) {
         if (!dispatcher || !entries.length) return;
         const byChannel = new Map();
-        entries.forEach(entry => { const ids = byChannel.get(entry.channelId); if (ids) ids.push(entry.id); else byChannel.set(entry.channelId, [entry.id]); });
-        byChannel.forEach((ids, channelId) => dispatcher(ids.length === 1 ? {type:"MESSAGE_DELETE",channelId,id:ids[0]} : {type:"MESSAGE_DELETE_BULK",channelId,ids}));
+        const keys = [];
+        entries.forEach(entry => {
+            keys.push(deletedKey(entry.channelId, entry.id));
+            const ids = byChannel.get(entry.channelId);
+            if (ids) ids.push(entry.id); else byChannel.set(entry.channelId, [entry.id]);
+        });
+        keys.forEach(k => dismissingDeleted.add(k));
+        try {
+            byChannel.forEach((ids, channelId) => {
+                const res = dispatcher(ids.length === 1 ? {type:"MESSAGE_DELETE",channelId,id:ids[0]} : {type:"MESSAGE_DELETE_BULK",channelId,ids});
+                if (res && typeof res.catch === "function") res.catch(() => {});
+            });
+            // Archive-restored rows may not exist inside MessageStore's internal map, so nudge listeners to redraw.
+            if (msgStore && typeof msgStore.emitChange === "function") try { msgStore.emitChange(); } catch (_) { void _; }
+        } finally {
+            keys.forEach(k => dismissingDeleted.delete(k));
+        }
     }
     function trimDeleted() {
         // Lowering the maximum from 5000 to 1 used to send up to 4999 separate deletes.
@@ -4955,6 +4987,7 @@
         // A bulk delete is meant to clear messages for real: keeping each one first flashed it red, saved the archive and
         // took a second removal right after.
         if (features.bulkDelete && bulkDelete.removing.size && bulkDelete.removing.has(key)) return false;
+        if (dismissingDeleted.size && dismissingDeleted.has(key)) return false;
         if (silentRemoving.size && silentRemoving.has(key)) return false;
         let message;
         try {
@@ -5299,8 +5332,10 @@
         const entry = dropDeleted(key);
         if (!entry) return;
         invalidateDeleted(); persistDeleted();
-        // Discord's own dispatch, bound before Fifix hooked it, so the removal isn't kept again.
-        if (dispatcher) try { dispatcher({type:"MESSAGE_DELETE", channelId:entry.channelId, id:entry.id}); } catch (_) { void _; }
+        // Discord's own unhooked dispatch + dismissingDeleted guard so the removal is never re-captured (#9).
+        dispatchLocalDelete(entry.channelId, entry.id);
+        // Archive-restored messages only live in deletedByChannel (not MessageStore's backing map); emitChange forces row removal.
+        if (msgStore && typeof msgStore.emitChange === "function") try { msgStore.emitChange(); } catch (_) { void _; }
         notify("noDelete");
         reviewToast(reviewUI(), "Deleted message dismissed", bcIcon(7633, "EyeSlashIcon"));
     }
@@ -5320,7 +5355,8 @@
     function deleteMessage(orig, self, args) {
         const key = deletedKey(args[0], args[1]), event = deleted.get(key);
         if (event && dispatcher) {
-            dropDeleted(key); invalidateDeleted(); persistDeleted(); dispatcher({type:"MESSAGE_DELETE",channelId:event.channelId,id:event.id});
+            dropDeleted(key); invalidateDeleted(); persistDeleted(); dispatchLocalDelete(event.channelId, event.id);
+            if (msgStore && typeof msgStore.emitChange === "function") try { msgStore.emitChange(); } catch (_) { void _; }
             return Promise.resolve(); // Dismiss locally; never DELETE an already-deleted message on the server.
         }
         // Your own deletions are kept like anyone else's, so there is nothing to track here.
@@ -13562,9 +13598,11 @@
         key = key || "default";
         const component = exports && exports[key];
         if (component && typeof component === "object" && component.$$typeof) {
-            const inner = typeof component.type === "function" ? "type" : typeof component.render === "function" ? "render" : null;
+            const nestedForward = component.type && typeof component.type === "object" && component.type.$$typeof && typeof component.type.render === "function";
+            const target = nestedForward ? component.type : component;
+            const inner = nestedForward ? "render" : typeof component.type === "function" ? "type" : typeof component.render === "function" ? "render" : null;
             if (!inner) return exports;
-            const orig = component[inner], call2 = operation.call2, call1 = operation.call1;
+            const orig = target[inner], call2 = operation.call2, call1 = operation.call1;
             const seenOps = hookedOps.get(orig);
             if (seenOps && seenOps.has(operation)) return exports;
             const tag = "comp:" + String(key) + ":" + (operation && operation.name ? operation.name : "hook");
@@ -13583,7 +13621,8 @@
                 function () { return runGuardedHook(tag, operation, orig, this, arguments, true); };
             copyStatics(patched, orig);
             rememberHook(patched, orig, operation);
-            return replaceValue(exports, key, cloneWith(component, inner, patched));
+            const wrapped = nestedForward ? cloneWith(component, "type", cloneWith(component.type, inner, patched)) : cloneWith(component, inner, patched);
+            return replaceValue(exports, key, wrapped);
         }
         return hookExport(exports, key, operation);
     }
@@ -21155,7 +21194,7 @@
     // High-res profile pictures (based on HighResProfileImages by Kawtious): AvatarUtils (1417) asks the CDN for an avatar or
     // banner only as big as it's drawn (size=64, 128...), which blurs in profiles and full screen. Fifix asks for at least 512
     // (avatars) or 1024 (banners) instead: still powers of two the CDN accepts, and small enough for long member lists.
-    const FULL_AVATAR_CALLS = ["getUserAvatarURL", "getGuildMemberAvatarURL", "getGuildMemberAvatarURLSimple", "getUserAvatarSource",
+    const FULL_AVATAR_CALLS = ["getUserAvatarURL", "getGuildMemberAvatarURL", "getGuildMemberAvatarURLSimple",
         "getGuildMemberAvatarSource", "getUserBannerURL", "getGuildMemberBannerURL"];
     const FULL_AVATAR_URL = /^https:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/(?:avatars|banners|guilds)\//;
     const FULL_AVATAR_SIZE = /([?&])size=(\d+)/;
@@ -21183,7 +21222,13 @@
         return operation;
     }
     function hookFullAvatars(exports) {
-        const hookAll = target => { FULL_AVATAR_CALLS.forEach(name => { target = hookExport(target, name, fullAvatarHook(name.indexOf("Banner") >= 0)); }); return target; };
+        const hookAll = target => {
+            if (!target || (typeof target !== "object" && typeof target !== "function")) return target;
+            FULL_AVATAR_CALLS.forEach(name => {
+                if (typeof target[name] === "function") target = hookExport(target, name, fullAvatarHook(name.indexOf("Banner") >= 0));
+            });
+            return target;
+        };
         exports = hookAll(exports);
         if (exports && exports.default && typeof exports.default === "object") {
             const inner = hookAll(exports.default);
@@ -23003,10 +23048,15 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("hideMessage"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const count = hiddenMessages.size;
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(13991, "ChatShieldIcon"), "hideMessage"),
             el(Group, {key:"opts", title:tr("Behaviour")},
-                switchRow(Switch, "hideMessageShowUndo", "Show a confirmation", "A short toast says the message was hidden, so you know the tap worked.", rowIcon(7930, "CircleCheckIcon"))),
+                switchRow(Switch, "hideMessageShowUndo", "Show a confirmation", "A short toast says the message was hidden, so you know the tap worked.", rowIcon(7930, "CircleCheckIcon")),
+                count > 0 ? actionRow(ui, "unhide-all", tr("Show this message again") + " (" + count + ")", "", () => {
+                    hideMessageUnhide(Array.from(hiddenMessages));
+                    haptic("IMPACT_LIGHT");
+                }, false) : null),
             footnote("note", "Hidden messages come back the next time Discord starts. Nothing is deleted on Discord's side and nobody else sees a difference.")
         ].filter(Boolean));
     }
@@ -23834,30 +23884,72 @@
         if (enabled("bypassSlowmode")) { patchHit("bypassSlowmode"); return false; }
         return res;
     }
+    let sendGuardCancelSeq = 0;
+    const slowmodeQueues = new Map();
+    function slowmodeChannelRateMs(channelId) {
+        try {
+            const cs = channelStore || inspectedExport(5155, "default");
+            const ch = cs && typeof cs.getChannel === "function" ? cs.getChannel(channelId) : null;
+            const sec = Number(ch && (ch.rateLimitPerUser || ch.rate_limit_per_user)) || 0;
+            return sec > 0 ? sec * 1000 : 0;
+        } catch (_) { return 0; }
+    }
     function bypassSlowmodeSend(orig, self, args) {
         if (!enabled("bypassSlowmode") || !settings.bypassSlowmodeQueue || typeof slowmodeCooldownOrig !== "function") return orig.apply(self, args);
         const channelId = args[0];
         let waitMs = 0;
         try { waitMs = Number(slowmodeCooldownOrig(channelId, 0)) || 0; } catch (_) { waitMs = 0; }
-        if (waitMs > 300) {
+        const now = Date.now();
+        const prev = slowmodeQueues.get(channelId);
+        const hasPending = !!(prev && prev.pending > 0);
+        if (waitMs > 300 || hasPending) {
             patchHit("bypassSlowmode");
-            const secs = (waitMs / 1000).toFixed(1);
+            const rateMs = slowmodeChannelRateMs(channelId);
+            const gapMs = Math.max(rateMs, waitMs > 300 ? waitMs : 1000) + 200;
+            const targetAt = hasPending ? Math.max(prev.nextAt + gapMs, now + waitMs + 200) : now + waitMs + 200;
+            const totalWait = Math.max(200, targetAt - now);
+            const secs = (totalWait / 1000).toFixed(1);
             reviewToast(reviewUI(), tr("Queued · sending in {s}s", {s:secs}), bcIcon(12557, "TimerIcon"));
             const savedArgs = Array.from(args);
-            return new Promise((resolve, reject) => {
-                later(() => {
-                    try { Promise.resolve(orig.apply(self, savedArgs)).then(resolve, reject); }
-                    catch (e) { reject(e); }
-                }, waitMs + 150, false);
+            const slot = prev || {tail:Promise.resolve(), nextAt:now, pending:0};
+            slot.pending++;
+            slot.nextAt = targetAt;
+            slowmodeQueues.set(channelId, slot);
+            const sleep = ms => new Promise(r => later(r, ms, false));
+            const run = slot.tail.catch(() => {}).then(async () => {
+                const rem = targetAt - Date.now();
+                if (rem > 20) await sleep(rem);
+                // Re-check live cooldown right before dispatching in case slowmode changed or the previous send took longer.
+                let extra = 0;
+                try { extra = Number(slowmodeCooldownOrig(channelId, 0)) || 0; } catch (_) { extra = 0; }
+                if (extra > 100) await sleep(extra + 150);
+                return orig.apply(self, savedArgs);
             });
+            slot.tail = run.then(() => {}, () => {}).then(() => {
+                slot.pending--;
+                if (slot.pending <= 0 && slowmodeQueues.get(channelId) === slot) slowmodeQueues.delete(channelId);
+            });
+            return run;
         }
         return orig.apply(self, args);
     }
+    function restoreComposerDraft(channelId, text) {
+        if (!channelId || typeof text !== "string" || !text) return false;
+        try {
+            const da = cleanLinksState.draftActions || inspectedExport(9004, "default");
+            if (da && typeof da.changeDraft === "function") {
+                da.changeDraft(String(channelId), text, 0);
+                if (typeof da.saveDraft === "function") da.saveDraft(String(channelId), text, 0);
+                return true;
+            }
+        } catch (_) { void _; }
+        return false;
+    }
     // 72. Send guards: mentionGuard, duplicateGuard, secretGuard, inviteGuard, tidyOutgoing. One outermost #7598 sendMessage hook:
-    // tidy the text first, then ask once (Send anyway / Cancel) if any guard matches. Cancel copies the text so nothing is lost.
+    // tidy the text first, then ask once (Send anyway / Cancel) if any guard matches. Cancel restores the draft & copies text so nothing is lost.
     const SEND_SECRET_PATTERNS = [
-        /[\w-]{24,26}\.[\w-]{6}\.[\w-]{27,38}/, /\bAKIA[0-9A-Z]{16}\b/, /\bgh[pousr]_[A-Za-z0-9]{36,}\b/, /\bAIza[0-9A-Za-z_-]{35}\b/,
-        /\bsk-[A-Za-z0-9_-]{20,}/, /\bxox[baprs]-[A-Za-z0-9-]{10,}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/
+        /[\w-]{24,28}\.[\w-]{6}\.[\w-]{25,40}/, /\bAKIA[0-9A-Z]{16}\b/, /\bgh[pousr]_[A-Za-z0-9]{36,}\b/, /\bAIza[0-9A-Za-z_-]{35}\b/,
+        /\bsk-(?:proj-|ant-|live-|test-|svcacct-)?[A-Za-z0-9_-]{20,}/, /\bxox[baprs]-[A-Za-z0-9-]{10,}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/
     ];
     const sendGuardLast = new Map();
     function sendGuardNoCode(text) { return text.replace(/```[\s\S]*?```/g, " ").replace(/`[^`\n]*`/g, " "); }
@@ -23867,7 +23959,7 @@
     }
     function sendGuardReasons(channelId, text) {
         const reasons = [], plain = sendGuardNoCode(text);
-        if (enabled("mentionGuard") && /(^|\s)@(everyone|here)\b/.test(plain)) reasons.push(tr("It pings everyone in this channel."));
+        if (enabled("mentionGuard") && /(^|[^A-Za-z0-9_\\])@(everyone|here)\b/.test(plain)) reasons.push(tr("It pings everyone in this channel."));
         if (enabled("duplicateGuard")) {
             const last = sendGuardLast.get(channelId);
             if (last && last.text === text && Date.now() - last.at < 60000) reasons.push(tr("You sent this exact message a moment ago."));
@@ -23898,11 +23990,15 @@
         if (!reasons.length || !RN || !RN.Alert) return go();
         for (const key of ["mentionGuard", "duplicateGuard", "secretGuard", "inviteGuard", "capsGuard", "wallGuard"]) if (enabled(key)) patchHit(key);
         return new Promise((resolve, reject) => {
+            let settled = false;
             const cancel = () => {
+                if (settled) return; settled = true;
+                sendGuardCancelSeq++;
+                restoreComposerDraft(channelId, content);
                 try { (reviewUI().clipboard || RN.Clipboard).setString(content); reviewToast(reviewUI(), tr("Message copied. Nothing was sent."), bcIcon(6023, "CopyIcon")); } catch (_) { void _; }
                 resolve(undefined);
             };
-            const send = () => { try { Promise.resolve(go()).then(resolve, reject); } catch (e) { reject(e); } };
+            const send = () => { if (settled) return; settled = true; try { Promise.resolve(go()).then(resolve, reject); } catch (e) { reject(e); } };
             try {
                 RN.Alert.alert(tr("Send this message?"), reasons.join("\n"),
                     [{text:tr("Cancel"), style:"cancel", onPress:cancel}, {text:tr("Send anyway"), onPress:send}], {cancelable:true, onDismiss:cancel});
@@ -23913,8 +24009,30 @@
     // spoilerShortcut. One #7598 sendMessage hook placed outside the send guards, so the guards see the final text.
     const TEXT_EXTRA_SKIP = /```[\s\S]*?```|`[^`\n]*`|<(?:@!?&?|#|a?:\w+:|t:)[^>\n]*>|https?:\/\/[^\s<>]+/g;
     const TEXT_EMOTICONS = {":)":"\uD83D\uDE42", ":-)":"\uD83D\uDE42", ":D":"\uD83D\uDE04", ":-D":"\uD83D\uDE04", ":(":"\uD83D\uDE41", ":-(":"\uD83D\uDE41", ";)":"\uD83D\uDE09", ";-)":"\uD83D\uDE09",
-        ":P":"\uD83D\uDE1B", ":p":"\uD83D\uDE1B", ":-P":"\uD83D\uDE1B", "<3":"❤️", ":O":"\uD83D\uDE2E", ":o":"\uD83D\uDE2E", "XD":"\uD83D\uDE06", ":'(":"\uD83D\uDE22"};
+        ":P":"\uD83D\uDE1B", ":p":"\uD83D\uDE1B", ":-P":"\uD83D\uDE1B", ":-p":"\uD83D\uDE1B", "<3":"❤️", ":O":"\uD83D\uDE2E", ":o":"\uD83D\uDE2E", "XD":"\uD83D\uDE06", "xD":"\uD83D\uDE06", ":'(":"\uD83D\uDE22"};
     const TEXT_FACES = {"/shrug":"¯\\\\\\_(ツ)\\_/¯", "/tableflip":"(╯°□°)╯︵ ┻━┻", "/unflip":"┬─┬ ノ( ゜-゜ノ)", "/lenny":"( ͡° ͜ʖ ͡°)"};
+    function splitUrlTrailing(raw) {
+        let url = String(raw || ""), tail = "";
+        while (url.length > 0) {
+            if (url.endsWith("||") || url.endsWith("**") || url.endsWith("__") || url.endsWith("~~")) {
+                tail = url.slice(-2) + tail; url = url.slice(0, -2); continue;
+            }
+            const last = url.charAt(url.length - 1);
+            if (".,!?;:*~`'\"".indexOf(last) >= 0) {
+                tail = last + tail; url = url.slice(0, -1); continue;
+            }
+            if (last === ")") {
+                const opens = (url.match(/\(/g) || []).length, closes = (url.match(/\)/g) || []).length;
+                if (closes > opens) { tail = last + tail; url = url.slice(0, -1); continue; }
+            }
+            if (last === "]") {
+                const opens = (url.match(/\[/g) || []).length, closes = (url.match(/\]/g) || []).length;
+                if (closes > opens) { tail = last + tail; url = url.slice(0, -1); continue; }
+            }
+            break;
+        }
+        return [url, tail];
+    }
     function textExtrasMap(text, fn) {
         const re = new RegExp(TEXT_EXTRA_SKIP.source, "g");
         let out = "", last = 0, m;
@@ -23927,7 +24045,9 @@
         const now = Math.floor(Date.now() / 1000);
         if (enabled("spoilerShortcut") && first === "/spoiler" && rest) { patchHit("spoilerShortcut"); return "||" + rest + "||"; }
         if (enabled("randomTools")) {
-            if (first === "/flip") { patchHit("randomTools"); return "\uD83E\uDE99 " + (Math.random() < 0.5 ? "Heads" : "Tails"); }
+            if (first === "/coin" || first === "/coinflip" || (first === "/flip" && !rest)) {
+                patchHit("randomTools"); return "\uD83E\uDE99 " + (Math.random() < 0.5 ? "Heads" : "Tails");
+            }
             if (first === "/roll") {
                 const m = /^(\d{1,2})?d(\d{1,4})$/i.exec(rest || "d6");
                 const count = m ? Math.max(1, Number(m[1] || 1)) : 0, sides = m ? Number(m[2]) : 0;
@@ -23957,16 +24077,23 @@
     }
     function textExtrasStyle(text) {
         let out = text;
-        if (enabled("limitRepeats")) out = textExtrasMap(out, part => part.replace(/([A-Za-zÀ-￿!?.~])\1{3,}/g, "$1$1$1"));
-        if (enabled("emoticonEmoji")) out = textExtrasMap(out, part => part.replace(/(^|\s)(:'\(|:-?[)D(Pp]|:[Oo]|;-?\)|<3|XD)(?=$|\s|[.,!?])/g, (all, lead, face) => lead + (TEXT_EMOTICONS[face] || face)));
+        if (enabled("limitRepeats")) {
+            out = textExtrasMap(out, part => part
+                .replace(/([!?.~])\1{3,}/g, "$1$1$1")
+                .replace(/[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF]{4,}/g, w =>
+                    /^([A-Z\u00C0-\u00D6\u00D8-\u00DE])\1+$/.test(w) ? w :
+                    w.replace(/([A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF])\1{3,}/g, "$1$1$1")));
+        }
+        if (enabled("emoticonEmoji")) out = textExtrasMap(out, part => part.replace(/(^|\s)(:'\(|:-?[)D(Pp]|:[Oo]|;-?\)|<3|[Xx]D)(?=$|\s|[.,!?])/g, (all, lead, face) => lead + (TEXT_EMOTICONS[face] || face)));
         if (enabled("suppressLinkEmbeds") && !/^https?:\/\/\S+$/.test(out.trim())) {
             out = out.replace(/```[\s\S]*?```|`[^`\n]*`|<https?:\/\/[^>\s]*>|\]\(https?:\/\/[^)\s]*\)|https?:\/\/[^\s<>]+/g, m => {
                 if (m.indexOf("http") !== 0) return m;
-                const tail = (/[.,!?;:)]+$/.exec(m) || [""])[0];
-                return "<" + m.slice(0, m.length - tail.length) + ">" + tail;
+                const pair = splitUrlTrailing(m);
+                const url = pair[0], tail = pair[1];
+                return url.length > 8 ? "<" + url + ">" + tail : m;
             });
         }
-        if (enabled("autoCapitalize") && !/^\s*(?:```|`|<|https?:\/\/)/.test(out)) {
+        if (enabled("autoCapitalize") && !/^\s*(?:```|`|<|https?:\/\/|www\.|[a-z]{1,3}[!?.$;:,>+=-]\S)/i.test(out)) {
             const at = out.search(/\S/), c = at < 0 ? "" : out.charAt(at), up = c.toUpperCase();
             if (c && up !== c && up.length === 1 && c === c.toLowerCase()) out = out.slice(0, at) + up + out.slice(at + 1);
         }
@@ -24043,9 +24170,31 @@
         if (!enabled("socialActions") || !React || !tree || !user || !user.id) return tree;
         return profileMenuAddItem(tree, "bcSocialActions", tr("Friendly actions"), () => socialActionsOpen(user));
     }
+    function stripLoneSurrogates(str) {
+        let out = "";
+        for (let i = 0; i < str.length; i++) {
+            const c = str.charCodeAt(i);
+            if (c >= 0xD800 && c <= 0xDBFF) {
+                const next = i + 1 < str.length ? str.charCodeAt(i + 1) : 0;
+                if (next >= 0xDC00 && next <= 0xDFFF) { out += str.slice(i, i + 2); i++; }
+            } else if (c < 0xDC00 || c > 0xDFFF) {
+                out += str.charAt(i);
+            }
+        }
+        return out;
+    }
+    function safeSlice(str, max) {
+        const s = String(str || "");
+        if (s.length <= max) return stripLoneSurrogates(s);
+        let end = max;
+        const last = s.charCodeAt(end - 1);
+        if (last >= 0xD800 && last <= 0xDBFF) end--;
+        return stripLoneSurrogates(s.slice(0, end));
+    }
     function messagePlainText(message) {
-        return String(message && message.content || "").replace(/```[\s\S]*?```/g, " ").replace(/<[^>\n]*>/g, " ").replace(/https?:\/\/\S+/g, " ")
-            .replace(/[*_~|`>]/g, "").replace(/\s+/g, " ").trim().slice(0, 200);
+        const clean = String(message && message.content || "").replace(/```[\s\S]*?```/g, " ").replace(/<[^>\n]*>/g, " ").replace(/https?:\/\/\S+/g, " ")
+            .replace(/[*_~|`>]/g, "").replace(/\s+/g, " ").trim();
+        return safeSlice(clean, 200);
     }
     const WEB_SEARCH_ENGINES = [
         ["Google", q => "https://www.google.com/search?q=" + q], ["DuckDuckGo", q => "https://duckduckgo.com/?q=" + q],
@@ -24058,7 +24207,9 @@
         if (text.length < 2) return tree;
         return sheetAddRow(tree, props, "fifix-web-search", tr("Search the web"), bcIcon(7826, "MagnifyingGlassIcon"), () => {
             patchHit("searchMessageWeb");
-            const q = encodeURIComponent(text);
+            let q = "";
+            try { q = encodeURIComponent(stripLoneSurrogates(text)); } catch (_) { return; }
+            if (!q) return;
             const opened = openSimpleSheet("FifixWebSearch", tr("Search the web"), WEB_SEARCH_ENGINES.map(([engine, build]) => ({
                 label:tr("Search on {engine}", {engine}), IconComponent:bcIcon(7826, "MagnifyingGlassIcon"), onPress:() => openLink(build(q))
             })));
@@ -24086,10 +24237,13 @@
     }
     function messageLinkList(message) {
         const seen = new Set(), out = [];
-        const add = raw => { const u = String(raw || "").replace(/[.,!?;:)\]]+$/, ""); if (/^https?:\/\//i.test(u) && !seen.has(u)) { seen.add(u); out.push(u); } };
+        const add = raw => {
+            const u = splitUrlTrailing(raw)[0];
+            if (/^https?:\/\/\S/i.test(u) && !seen.has(u)) { seen.add(u); out.push(u); }
+        };
         (String(message.content || "").match(/https?:\/\/[^\s<>]+/g) || []).forEach(add);
         if (Array.isArray(message.embeds)) message.embeds.forEach(e => e && add(e.url));
-        return out.slice(0, 8);
+        return out;
     }
     function messageLinksSheet(orig, self, args) {
         const tree = orig.apply(self, args), props = args[0], message = props && props.message;
@@ -24099,7 +24253,7 @@
         return sheetAddRow(tree, props, "fifix-message-links", tr("Links in this message"), bcIcon(6019, "LinkIcon"), () => {
             patchHit("messageLinks");
             const short = u => u.replace(/^https?:\/\/(?:www\.)?/i, "").slice(0, 40);
-            const options = links.map(u => ({label:short(u), IconComponent:bcIcon(8393, "LinkExternalSmallIcon"), onPress:() => openLink(u)}));
+            const options = links.slice(0, 20).map(u => ({label:short(u), IconComponent:bcIcon(8393, "LinkExternalSmallIcon"), onPress:() => openLink(u)}));
             if (links.length > 1) options.unshift({label:tr("Copy all links"), IconComponent:bcIcon(6023, "CopyIcon"), onPress:() => menuCopy(links.join("\n"), tr("Copied to clipboard"))});
             openSimpleSheet("FifixMessageLinks", tr("Links in this message"), options);
         });
@@ -24690,12 +24844,44 @@
         }
         return keywordCache.list;
     }
+    function keywordAlertsEscape(w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
     function keywordAlertsMatch(msg) {
         const words = keywordAlertsList();
         if (!words.length || !msg || typeof msg.content !== "string" || !msg.content) return "";
         const lower = msg.content.toLowerCase();
-        for (let i = 0; i < words.length; i++) if (lower.indexOf(words[i]) >= 0) return words[i];
+        for (let i = 0; i < words.length; i++) {
+            const w = words[i];
+            if (lower.indexOf(w) < 0) continue;
+            const startsWord = /[a-z0-9_]/i.test(w.charAt(0)), endsWord = /[a-z0-9_]/i.test(w.charAt(w.length - 1));
+            if (!startsWord && !endsWord) return w;
+            const re = new RegExp((startsWord ? "(?:^|[^a-z0-9_])" : "") + keywordAlertsEscape(w) + (endsWord ? "(?=$|[^a-z0-9_])" : ""), "i");
+            if (re.test(lower)) return w;
+        }
         return "";
+    }
+    function keywordAlertsMutedOrBlocked(event) {
+        const msg = event && event.message;
+        if (!msg) return false;
+        try {
+            const authorId = msg.author && msg.author.id ? String(msg.author.id) : "";
+            if (authorId) {
+                const rs = inspectedExport(5248, "default");
+                if (rs && typeof rs.isBlocked === "function" && rs.isBlocked(authorId)) return true;
+                if (rs && typeof rs.isIgnored === "function" && rs.isIgnored(authorId)) return true;
+            }
+        } catch (_) { void _; }
+        try {
+            const ugs = inspectedExport(6948, "default");
+            if (ugs) {
+                const cid = String(msg.channel_id || event.channelId || "");
+                const ch = cid ? receivedChannel(cid) : null;
+                const gid = String(event.guildId || msg.guild_id || (ch && ch.guild_id) || "");
+                if (gid && typeof ugs.isMuted === "function" && ugs.isMuted(gid)) return true;
+                if (cid && typeof ugs.isChannelMuted === "function" && ugs.isChannelMuted(gid || null, cid)) return true;
+                if (ch && ch.parent_id && typeof ugs.isChannelMuted === "function" && ugs.isChannelMuted(gid || null, ch.parent_id)) return true;
+            }
+        } catch (_) { void _; }
+        return false;
     }
     let keywordAlertsSub = false;
     function keywordAlertsInit(flux) {
@@ -24706,6 +24892,13 @@
                 if (!enabled("keywordAlerts") || !settings.keywordAlertsToast || !event || !event.message) return;
                 const me = currentUser();
                 if (me && event.message.author && String(event.message.author.id) === String(me.id)) return;
+                try {
+                    const sel = inspectedExport(5209, "default");
+                    const activeCid = sel && typeof sel.getChannelId === "function" ? sel.getChannelId() : null;
+                    const msgCid = event.message.channel_id || event.channelId;
+                    if (activeCid && msgCid && String(activeCid) === String(msgCid)) return;
+                } catch (_) { void _; }
+                if (keywordAlertsMutedOrBlocked(event)) return;
                 const hit = keywordAlertsMatch(event.message);
                 if (!hit) return;
                 patchHit("keywordAlerts");
@@ -24854,34 +25047,88 @@
             } catch (e) { dlog("W", "quoteForward", e); }
         });
     }
+    function quoteForwardPayload(msg, unknownLabel) {
+        const author = msg && msg.author && (msg.author.globalName || msg.author.username) || unknownLabel || "Unknown";
+        const content = msg && msg.content ? String(msg.content) : "";
+        const seenUrls = new Set();
+        (content.match(/https?:\/\/[^\s<>]+/g) || []).forEach(u => {
+            const clean = splitUrlTrailing(u)[0];
+            if (clean) seenUrls.add(clean);
+        });
+        const parts = [];
+        if (content) parts.push("> " + content.replace(/\n/g, "\n> "));
+        if (msg && Array.isArray(msg.attachments)) msg.attachments.forEach(a => {
+            const u = a && a.url ? String(a.url) : "";
+            if (u && !seenUrls.has(u)) { seenUrls.add(u); parts.push(u); }
+        });
+        if (msg && Array.isArray(msg.embeds)) msg.embeds.forEach(e => {
+            const u = e && e.url ? String(e.url) : "";
+            const norm = u ? splitUrlTrailing(u)[0] : "";
+            if (norm && !seenUrls.has(norm) && content.indexOf(norm) < 0) { seenUrls.add(norm); parts.push(u); }
+        });
+        return "**" + author + ":**\n" + parts.join("\n");
+    }
     function QuoteForwardSheet(props) {
+        const [query, setQuery] = React.useState("");
         const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
         const close = () => hideReviewSheet(ui, QUOTE_FORWARD_SHEET);
         const msg = props.message || {};
-        const author = msg.author && (msg.author.globalName || msg.author.username) || tr("Unknown");
-        const parts = [];
-        if (msg.content) parts.push("> " + String(msg.content).replace(/\n/g, "\n> "));
-        if (Array.isArray(msg.attachments)) msg.attachments.forEach(a => { if (a && a.url) parts.push(a.url); });
-        if (Array.isArray(msg.embeds)) msg.embeds.forEach(e => { if (e && e.url) parts.push(e.url); });
-        const payloadText = "**" + author + ":**\n" + parts.join("\n");
+        const payloadText = quoteForwardPayload(msg, tr("Unknown"));
         const sortStore = privateSortStore || inspectedExport(7240, "default");
-        const dmIds = sortStore && typeof sortStore.getPrivateChannelIds === "function" ? sortStore.getPrivateChannelIds().slice(0, 15) : [];
+        const dmIds = sortStore && typeof sortStore.getPrivateChannelIds === "function" ? sortStore.getPrivateChannelIds().slice(0, 40) : [];
+        const q = query.trim().toLowerCase();
+        const dmItems = dmIds.map(id => ({id, name:bulkDeletePlace(id).name, sub:tr("Tap to send quote")}))
+            .filter(it => !q || it.name.toLowerCase().indexOf(q) >= 0);
+        const serverItems = [];
+        try {
+            const gs = inspectedExport(5177, "default");
+            const gcs = inspectedExport(5236, "default");
+            const guildsObj = gs && typeof gs.getGuilds === "function" ? gs.getGuilds() : null;
+            if (guildsObj && gcs && typeof gcs.getChannels === "function") {
+                const gList = Object.values(guildsObj);
+                for (let i = 0; i < gList.length && serverItems.length < 60; i++) {
+                    const g = gList[i];
+                    if (!g || !g.id) continue;
+                    const gName = String(g.name || g.id);
+                    const chData = gcs.getChannels(g.id);
+                    const sel = chData && Array.isArray(chData.SELECTABLE) ? chData.SELECTABLE : [];
+                    for (let j = 0; j < sel.length && serverItems.length < 60; j++) {
+                        const ch = sel[j] && (sel[j].channel || sel[j]);
+                        if (!ch || !ch.id || (ch.type !== 0 && ch.type !== 5)) continue;
+                        const label = "#" + (ch.name || ch.id);
+                        if (!q || label.toLowerCase().indexOf(q) >= 0 || gName.toLowerCase().indexOf(q) >= 0) {
+                            serverItems.push({id:String(ch.id), name:label, sub:gName});
+                        }
+                    }
+                }
+            }
+        } catch (_) { void _; }
         const sendTo = chId => () => {
             close();
             const actions = msgActions || inspectedExport(8660, "default");
             if (!actions || typeof actions.sendMessage !== "function") return;
+            const cancelsBefore = sendGuardCancelSeq;
             Promise.resolve(actions.sendMessage(chId, {content:payloadText, tts:false, invalidEmojis:[], validNonShortcutEmojis:[]})).then(
-                () => { haptic("IMPACT_LIGHT"); reviewToast(ui, "Message forwarded", bcIcon(7930, "CircleCheckIcon")); },
+                () => {
+                    if (sendGuardCancelSeq !== cancelsBefore) return;
+                    haptic("IMPACT_LIGHT");
+                    reviewToast(ui, "Message forwarded", bcIcon(7930, "CircleCheckIcon"));
+                },
                 () => reviewToast(ui, "Couldn't send to that chat", bcIcon(8160, "WarningIcon"))
             );
         };
         const header = ui.Header ? el(ui.Header, {title:tr("Forward to chat"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
-        const rows = dmIds.map(id => {
-            const place = bulkDeletePlace(id);
-            return Row ? el(Row, {key:id, label:place.name, subLabel:tr("Tap to send quote"), icon:rowIcon(6021, "SendMessageIcon"), onPress:sendTo(id)}) : null;
-        });
+        const searchBox = ui.TextInput ?
+            el(ui.TextInput, {value:query, onChange:t => setQuery(String(t || "")), placeholder:tr("Filter recent channels & DMs...")}) :
+            RN.TextInput ? el(RN.TextInput, {value:query, onChangeText:setQuery, placeholder:tr("Filter recent channels & DMs..."), placeholderTextColor:"#80848e", style:{color:"#f2f3f5", backgroundColor:"#1e1f22", borderRadius:10, padding:10, fontSize:14}}) : null;
+        const dmRows = (q ? dmItems : dmItems.slice(0, 20)).map(it =>
+            Row ? el(Row, {key:"dm:" + it.id, label:it.name, subLabel:it.sub, icon:rowIcon(6021, "SendMessageIcon"), onPress:sendTo(it.id)}) : null);
+        const srvRows = (q ? serverItems : serverItems.slice(0, 25)).map(it =>
+            Row ? el(Row, {key:"ch:" + it.id, label:it.name, subLabel:it.sub, icon:rowIcon(6021, "SendMessageIcon"), onPress:sendTo(it.id)}) : null);
         return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:14}},
-            el(Group, {key:"dms", title:tr("Recent DMs & Group Chats")}, rows.length ? rows : statusCard("empty", "No recent DMs loaded yet.", {IconComponent:bcIcon(8069, "ChatIcon")}))));
+            searchBox ? el(RN.View, {key:"q", style:{paddingHorizontal:2}}, searchBox) : null,
+            el(Group, {key:"dms", title:tr("Recent DMs & Group Chats")}, dmRows.length ? dmRows : statusCard("empty", "No recent DMs loaded yet.", {IconComponent:bcIcon(8069, "ChatIcon")})),
+            srvRows.length ? el(Group, {key:"srv", title:tr("Servers")}, srvRows) : null));
     }
 
     // 33. Copy Profile Info & Connections (copyProfileDetails): 1-tap sheet copying username, bio, server bio, pronouns, banner, status, ID, created date & linked accounts.
@@ -25190,14 +25437,19 @@
         try {
             d.subscribe("RTC_CONNECTION_STATE", ev => {
                 if (!ev) return;
+                // Ignore Go Live / screen-share stream RTC connections; only track the main voice call ("default").
+                if (ev.context && ev.context !== "default") return;
+                if (ev.streamKey) return;
                 if (ev.state === "RTC_CONNECTED" && ev.channelId) {
                     if (callTimerState.channelId !== ev.channelId) {
                         callTimerState.channelId = ev.channelId;
                         callTimerState.startedAt = Date.now();
                     }
                 } else if (ev.state === "DISCONNECTED") {
-                    callTimerState.channelId = null;
-                    callTimerState.startedAt = 0;
+                    if (!ev.channelId || ev.channelId === callTimerState.channelId) {
+                        callTimerState.channelId = null;
+                        callTimerState.startedAt = 0;
+                    }
                 }
             });
         } catch (e) { dlog("W", "callTimer", e); }
@@ -25279,8 +25531,19 @@
         if (enabled("voiceChannelStatus")) { patchHit("voiceChannelStatus"); return true; }
         return res;
     }
+    function voiceStatusCurrent(channel) {
+        if (!channel || !channel.id) return "";
+        try {
+            const st = inspectedExport(8732, "default");
+            if (st && typeof st.getChannelStatus === "function") {
+                const v = st.getChannelStatus(channel.id);
+                if (typeof v === "string") return v;
+            }
+        } catch (_) { void _; }
+        return typeof channel.voiceStatus === "string" ? channel.voiceStatus : (typeof channel.status === "string" ? channel.status : "");
+    }
     function VoiceChannelStatusSheet(props) {
-        const [draft, setDraft] = React.useState("");
+        const [draft, setDraft] = React.useState(() => voiceStatusCurrent(props.channel));
         const [busy, setBusy] = React.useState(false);
         const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, TextInput = RN && RN.TextInput;
         const close = () => hideReviewSheet(ui, VC_STATUS_SHEET);
@@ -25291,9 +25554,14 @@
             httpCall("put", {url:"/channels/" + props.channel.id + "/voice-status", body:{status:statusText}}).then(() => {
                 setBusy(false); haptic("IMPACT_LIGHT"); close();
                 reviewToast(ui, statusText ? "Voice channel status updated" : "Voice channel status cleared", bcIcon(7930, "CircleCheckIcon"));
-            }, () => {
+            }, err => {
                 setBusy(false);
-                reviewToast(ui, "Server refused: missing Set Voice Status permission", bcIcon(8160, "WarningIcon"));
+                const code = Number(err && (err.status || err.httpStatus)) || 0;
+                const apiMsg = err && err.body && typeof err.body.message === "string" ? err.body.message.trim() : "";
+                const msg = code === 403 ? tr("Server refused: missing Set Voice Status permission") :
+                    apiMsg ? (code ? "HTTP " + code + ": " + apiMsg : apiMsg) :
+                    code ? "HTTP " + code : String(err && err.message || tr("Server refused: missing Set Voice Status permission"));
+                showToast(ui, "fifix-toast:" + (++reviewToastSeq), msg.slice(0, 140), bcIcon(8160, "WarningIcon"));
             });
         };
         const header = ui.Header ? el(ui.Header, {title:tr("Voice channel status"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
@@ -25393,7 +25661,7 @@
     // profile buttons (#14350), party size, elapsed/countdown timers, custom Stream URL & App ID, saved profiles,
     // and live Activity Sharing visibility checks (#4831 ShowCurrentGame & StatusSetting).
     const CUSTOM_RPC_APP_ID = "1054951789318909972";
-    const customRPCState = {disp:null, subscribed:false, startedAt:Date.now(), active:false, timer:null, assets:new Map(), inflight:new Set()};
+    const customRPCState = {disp:null, subscribed:false, startedAt:Date.now(), active:false, timer:null, refreshTimer:null, countdownKey:"", countdownEnd:0, assets:new Map(), inflight:new Set()};
     const CUSTOM_RPC_PRESETS = [
         ["gaming", "Gaming", 0, "Fifix Mobile", "Exploring custom patches", "In Discord"],
         ["listening", "Listening", 2, "Lo-Fi Beats", "Chill study mix", "On Android"],
@@ -25503,6 +25771,10 @@
         if (!d || typeof d.dispatch !== "function") return;
         try {
             if (!enabled("customRPC") || customRPCHasRealActivity()) {
+                if (customRPCState.refreshTimer && typeof global.clearInterval === "function") {
+                    global.clearInterval(customRPCState.refreshTimer);
+                    customRPCState.refreshTimer = null;
+                }
                 if (customRPCState.active) {
                     customRPCState.active = false;
                     d.dispatch({type:"LOCAL_ACTIVITY_UPDATE", socketId:"fifix-rpc", pid:99123, activity:null});
@@ -25513,16 +25785,40 @@
             const name = (settings.customRPCName || "").trim() || "Fifix";
             const type = [0, 1, 2, 3, 5].includes(Number(settings.customRPCType)) ? Number(settings.customRPCType) : 0;
             const activity = {application_id:appId, name, type, flags:0};
-            const details = customRPCExpandVars((settings.customRPCDetails || "").trim());
-            const state = customRPCExpandVars((settings.customRPCState || "").trim());
+            const rawDetails = (settings.customRPCDetails || "").trim(), rawState = (settings.customRPCState || "").trim();
+            const details = customRPCExpandVars(rawDetails);
+            const state = customRPCExpandVars(rawState);
             if (details) activity.details = details;
             if (state) activity.state = state;
             const tMode = settings.customRPCTimerMode || (settings.customRPCTimer ? "elapsed" : "off");
             if (tMode === "elapsed") {
+                customRPCState.countdownKey = "";
+                customRPCState.countdownEnd = 0;
                 activity.timestamps = {start:customRPCState.startedAt || (customRPCState.startedAt = Date.now())};
             } else if (tMode === "countdown") {
                 const mins = Math.max(1, Math.min(1440, Number(settings.customRPCCountdownMins) || 30));
-                activity.timestamps = {end:(customRPCState.startedAt || (customRPCState.startedAt = Date.now())) + mins * 60000};
+                const cKey = String(mins);
+                if (!customRPCState.countdownEnd || customRPCState.countdownKey !== cKey) {
+                    customRPCState.countdownKey = cKey;
+                    customRPCState.countdownEnd = Date.now() + mins * 60000;
+                }
+                activity.timestamps = {end:customRPCState.countdownEnd};
+            } else {
+                customRPCState.countdownKey = "";
+                customRPCState.countdownEnd = 0;
+            }
+            const hasDynVars = /\{(?:time|date|guilds|friends)\}/i.test(rawDetails + " " + rawState);
+            if (hasDynVars && !customRPCState.refreshTimer && typeof global.setInterval === "function") {
+                customRPCState.refreshTimer = global.setInterval(() => {
+                    if (enabled("customRPC")) customRPCApply();
+                    else if (customRPCState.refreshTimer && typeof global.clearInterval === "function") {
+                        global.clearInterval(customRPCState.refreshTimer);
+                        customRPCState.refreshTimer = null;
+                    }
+                }, 60000);
+            } else if (!hasDynVars && customRPCState.refreshTimer && typeof global.clearInterval === "function") {
+                global.clearInterval(customRPCState.refreshTimer);
+                customRPCState.refreshTimer = null;
             }
             if (type === 1) {
                 const streamUrl = (settings.customRPCStreamUrl || "").trim();
@@ -25567,6 +25863,15 @@
             d.subscribe("CONNECTION_OPEN", reapply);
             d.subscribe("CONNECTION_RESUMED", reapply);
             d.subscribe("PRESENCE_UPDATES", () => { if (enabled("customRPC") && settings.customRPCYieldReal) customRPCQueue(250); });
+            d.subscribe("LOGOUT", () => {
+                customRPCState.countdownEnd = 0;
+                customRPCState.countdownKey = "";
+                customRPCState.active = false;
+                if (customRPCState.refreshTimer && typeof global.clearInterval === "function") {
+                    global.clearInterval(customRPCState.refreshTimer);
+                    customRPCState.refreshTimer = null;
+                }
+            });
             if (enabled("customRPC")) customRPCQueue(1500);
         } catch (e) { dlog("W", "customRPC", e); }
     }
@@ -25671,6 +25976,7 @@
             setSetting("customRPCTimerMode", p.timerMode || "elapsed");
             setSetting("customRPCCountdownMins", p.countdownMins || 30);
             customRPCState.startedAt = Date.now();
+            customRPCState.countdownEnd = 0;
             if (!settings.customRPC) setSetting("customRPC", true);
             else customRPCQueue(0);
             haptic("IMPACT_LIGHT");
@@ -25689,6 +25995,7 @@
             setSetting("customRPCDetails", p[4]);
             setSetting("customRPCState", p[5]);
             customRPCState.startedAt = Date.now();
+            customRPCState.countdownEnd = 0;
             if (!settings.customRPC) setSetting("customRPC", true);
             else customRPCQueue(0);
             haptic("IMPACT_LIGHT");
@@ -25769,6 +26076,7 @@
                 actionRow(ui, "save-prof", "Save current setup as profile", "Stores these fields under Saved profiles for 1-tap switching.", saveProfile, false),
                 actionRow(ui, "reset-timer", "Restart timer", "Resets elapsed/countdown timer from now and re-sends presence.", () => {
                     customRPCState.startedAt = Date.now();
+                    customRPCState.countdownEnd = 0;
                     customRPCApply();
                     haptic("IMPACT_LIGHT");
                     reviewToast(reviewUI(), "Rich Presence timer reset", bcIcon(7930, "CircleCheckIcon"));
@@ -25780,8 +26088,9 @@
     // 46. Quick Text Macros & Discord Timestamps (textMacros): expands built-in emoticons, /ts timestamps & custom macros via #7598.
     // Protects fenced code blocks, inline code spans, and URLs so code snippets are never corrupted.
     const TEXT_MACROS_BUILTIN = {
-        "/shrug":"\u00af\\_(\u30c4)_/\u00af",
+        "/shrug":"\u00af\\\\\\_(\u30c4)\\_/\u00af",
         "/tableflip":"(\u256f\u00b0\u25a1\u00b0)\u256f\ufe35 \u253b\u2501\u253b",
+        "/tflip":"(\u256f\u00b0\u25a1\u00b0)\u256f\ufe35 \u253b\u2501\u253b",
         "/flip":"(\u256f\u00b0\u25a1\u00b0)\u256f\ufe35 \u253b\u2501\u253b",
         "/unflip":"\u252c\u2500\u252c\u30ce( \u00ba _ \u00ba\u30ce)",
         "/lenny":"( \u0361\u00b0 \u035c\u0296 \u0361\u00b0)",
@@ -25831,15 +26140,21 @@
                     if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
                         const d = new Date(nowMs);
                         d.setHours(hh, mm, 0, 0);
-                        return lead + "<t:" + Math.floor(d.getTime() / 1000) + ":" + (fmt || "t") + ">";
+                        // Match /at HH:MM: if that time already passed today, roll forward to tomorrow (#10).
+                        let sec = Math.floor(d.getTime() / 1000);
+                        if (sec <= Math.floor(nowMs / 1000)) sec += 86400;
+                        return lead + "<t:" + sec + ":" + (fmt || "t") + ">";
                     }
                 }
                 return full;
             });
         }
         if (settings.textMacrosBuiltin && out.indexOf("/") >= 0) {
-            out = out.replace(/(^|\s)(\/(?:shrug|tableflip|flip|unflip|lenny|disapprove|sparkle|heart))(?=$|\s|[.,!?])/gi, (full, lead, cmd) => {
-                const rep = TEXT_MACROS_BUILTIN[cmd.toLowerCase()];
+            out = out.replace(/(^|\s)(\/(?:shrug|tableflip|tflip|flip|unflip|lenny|disapprove|sparkle|heart))(?=$|\s|[.,!?])/gi, (full, lead, cmd) => {
+                const low = cmd.toLowerCase();
+                // Avoid hijacking /flip when randomTools (coin flip) is enabled; /tableflip and /tflip always work (#10).
+                if (low === "/flip" && enabled("randomTools")) return full;
+                const rep = TEXT_MACROS_BUILTIN[low];
                 return rep ? lead + rep : full;
             });
         }
@@ -26222,6 +26537,35 @@
     // 52. Keep Screen Awake in Calls & Streams (keepScreenAwake): #11536 NativeScreenWakeLockModule + #584 + #4906 + #2001.
     const wakeLockState = {subscribed:false, held:false, appActive:true, appSub:null};
     const WAKE_LOCK_KEY = "fifix-voice-wakelock";
+    function keepScreenAwakeHasVideo(voiceChannelId) {
+        if (!voiceChannelId) return false;
+        try {
+            const media = inspectedExport(2133, "default");
+            if (media && typeof media.isVideoEnabled === "function" && media.isVideoEnabled()) return true;
+        } catch (_) { void _; }
+        try {
+            const streamStore = inspectedExport(6810, "default");
+            if (streamStore) {
+                if (typeof streamStore.getCurrentUserActiveStream === "function" && streamStore.getCurrentUserActiveStream()) return true;
+                if (typeof streamStore.getAllActiveStreams === "function") {
+                    const list = streamStore.getAllActiveStreams();
+                    if (Array.isArray(list) && list.some(s => s && String(s.channelId) === String(voiceChannelId))) return true;
+                }
+            }
+        } catch (_) { void _; }
+        try {
+            const vs = inspectedExport(5971, "default");
+            const map = vs && typeof vs.getVoiceStatesForChannel === "function" ? vs.getVoiceStatesForChannel(voiceChannelId) : null;
+            if (map && typeof map === "object") {
+                const vals = Object.values(map);
+                for (let i = 0; i < vals.length; i++) {
+                    const st = vals[i];
+                    if (st && (st.selfVideo || st.selfStream)) return true;
+                }
+            }
+        } catch (_) { void _; }
+        return false;
+    }
     function keepScreenAwakeSync() {
         try {
             const active = enabled("keepScreenAwake") && wakeLockState.appActive && (settings.keepScreenAwakeVoice || settings.keepScreenAwakeVideo);
@@ -26231,8 +26575,8 @@
             const mod = inspectedExport(12897, "default");
             if (!mod || typeof mod.requestLock !== "function" || typeof mod.releaseLock !== "function") return;
             const sel = inspectedExport(5209, "default");
-            const inVoice = !!(sel && typeof sel.getVoiceChannelId === "function" && sel.getVoiceChannelId());
-            const want = active && inVoice;
+            const voiceId = sel && typeof sel.getVoiceChannelId === "function" ? sel.getVoiceChannelId() : null;
+            const want = !!(active && voiceId && (settings.keepScreenAwakeVoice || (settings.keepScreenAwakeVideo && keepScreenAwakeHasVideo(voiceId))));
             if (want && !wakeLockState.held) {
                 mod.requestLock(WAKE_LOCK_KEY);
                 wakeLockState.held = true;
@@ -26249,9 +26593,12 @@
         const onChange = () => later(keepScreenAwakeSync, 150, false);
         try {
             d.subscribe("VOICE_CHANNEL_SELECT", onChange);
+            d.subscribe("VOICE_STATE_UPDATES", onChange);
             d.subscribe("RTC_CONNECTION_STATE", onChange);
             d.subscribe("STREAM_CREATE", onChange);
             d.subscribe("STREAM_DELETE", onChange);
+            d.subscribe("STREAM_WATCH", onChange);
+            d.subscribe("MEDIA_ENGINE_SET_VIDEO_ENABLED", onChange);
             d.subscribe("LOGOUT", () => { wakeLockState.appActive = true; keepScreenAwakeSync(); });
             if (RN && RN.AppState && typeof RN.AppState.addEventListener === "function") {
                 wakeLockState.appSub = RN.AppState.addEventListener("change", next => {
@@ -26312,16 +26659,39 @@
                 const g = ev.guilds[i];
                 if (g && g.id) autoMuteGuildState.known.add(String(g.id));
             }
+            if (ev && Array.isArray(ev.unavailableGuilds)) for (let i = 0; i < ev.unavailableGuilds.length; i++) {
+                const g = ev.unavailableGuilds[i];
+                const id = g && typeof g === "object" ? g.id : g;
+                if (id) autoMuteGuildState.known.add(String(id));
+            }
             autoMuteNewGuildsSeed();
+        };
+        const onGuildDelete = ev => {
+            const g = ev && ev.guild;
+            const gid = g && g.id ? String(g.id) : "";
+            if (!gid) return;
+            // During a Discord server outage (unavailable: true), keep the guild ID in `known` so recovery GUILD_CREATE isn't auto-muted (#10).
+            if (g.unavailable) { autoMuteGuildState.known.add(gid); return; }
+            autoMuteGuildState.known.delete(gid);
         };
         const onGuildCreate = ev => {
             try {
                 const guild = ev && ev.guild;
                 const gid = guild && guild.id ? String(guild.id) : "";
                 if (!gid) return;
+                if (guild.unavailable) { autoMuteGuildState.known.add(gid); return; }
                 if (!enabled("autoMuteNewGuilds")) { autoMuteGuildState.known.add(gid); return; }
                 if (!autoMuteGuildState.ready) { autoMuteGuildState.known.add(gid); return; }
                 if (autoMuteGuildState.known.has(gid)) return;
+                // Ignore outage recovery or re-sync where Discord sets joined_at well in the past (> 10 minutes ago).
+                const joinedRaw = guild.joined_at || guild.joinedAt;
+                if (joinedRaw) {
+                    const joinedMs = Date.parse(String(joinedRaw));
+                    if (Number.isFinite(joinedMs) && Date.now() - joinedMs > 10 * 60 * 1000) {
+                        autoMuteGuildState.known.add(gid);
+                        return;
+                    }
+                }
                 autoMuteGuildState.known.add(gid);
                 const payload = {};
                 if (settings.autoMuteNewGuildsMute) { payload.muted = true; payload.mute_config = {selected_time_window:-1, end_time:null}; }
@@ -26347,6 +26717,7 @@
         try {
             d.subscribe("CONNECTION_OPEN", onOpen);
             d.subscribe("GUILD_CREATE", onGuildCreate);
+            d.subscribe("GUILD_DELETE", onGuildDelete);
             d.subscribe("LOGOUT", () => { autoMuteGuildState.known.clear(); autoMuteGuildState.ready = false; });
         } catch (e) { dlog("W", "autoMuteNewGuilds", e); }
     }
@@ -26369,41 +26740,85 @@
     }
 
     // 54. Translate Outgoing Messages (translateOutgoing): #7598 sendMessage pre-send translation via Google Translate.
-    // Supports safe /tr <lang> <message> prefix mode (default) or auto-translate mode; preserves code, mentions, emojis, URLs.
-    function translateOutgoingFetch(text, targetLang) {
+    // Supports safe /tr <lang> <message> or /tr:<lang> <message> prefix mode (default) or auto-translate mode; preserves code, mentions, emojis, timestamps, URLs.
+    const TR_AMBIGUOUS_WORDS = new Set([
+        "hi", "no", "it", "is", "id", "he", "be", "as", "am", "an", "my", "so", "to", "or",
+        "do", "go", "if", "in", "me", "of", "ok", "on", "up", "us", "we", "by", "at", "ha",
+        "yo", "la", "lo", "pa", "ta", "te", "ne", "ms", "el", "da", "fi", "ga", "et", "st"
+    ]);
+    const TR_OUTGOING_TIMEOUT_MS = 8000;
+    function translateOutgoingNormLang(cand) {
+        const low = String(cand || "").trim().toLowerCase();
+        return low === "zh-cn" ? "zh-CN" : low === "zh-tw" ? "zh-TW" : low;
+    }
+    function translateOutgoingParse(raw, defaultLang, autoMode) {
+        let lang = defaultLang || "es", body = raw, triggered = false;
+        // Explicit syntax (/tr:hi text, /tr -hi text, /tr hi: text) always sets the target language, even for common words (#10).
+        const explicit = raw.match(/^\/tr(?::|\s+-)([a-z]{2,3}(?:-[a-z]{2})?)\s+([\s\S]+)$/i) ||
+            raw.match(/^\/tr\s+([a-z]{2,3}(?:-[a-z]{2})?):\s*([\s\S]+)$/i);
+        if (explicit) {
+            const norm = translateOutgoingNormLang(explicit[1]);
+            if (TRANSLATE_LANGUAGES.includes(norm)) return {triggered:true, lang:norm, body:explicit[2]};
+        }
+        const prefix = raw.match(/^\/tr(?:\s+([a-z]{2,3}(?:-[a-z]{2})?))?\s+([\s\S]+)$/i);
+        if (prefix) {
+            const cand = prefix[1] ? prefix[1].trim() : "";
+            const norm = translateOutgoingNormLang(cand);
+            const isExplicitCase = cand.indexOf("-") >= 0;
+            if (cand && TRANSLATE_LANGUAGES.includes(norm) && (isExplicitCase || !TR_AMBIGUOUS_WORDS.has(cand.toLowerCase()))) {
+                lang = norm; body = prefix[2];
+            } else if (cand) {
+                body = cand + " " + prefix[2];
+            } else {
+                body = prefix[2];
+            }
+            triggered = true;
+        } else if (autoMode === "auto") {
+            triggered = true;
+        }
+        return {triggered, lang, body};
+    }
+    function translateOutgoingMask(text) {
         const masks = [];
-        const masked = text.replace(/```[\s\S]*?```|`[^`\n]+`|<a?:[A-Za-z0-9_]+:\d{17,20}>|<[@#&!]*\d{17,20}>|<t:\d+(?:[tTdDfFR])?>|https?:\/\/\S+/g, m => {
+        const masked = text.replace(/```[\s\S]*?```|`[^`\n]+`|<a?:[A-Za-z0-9_]+:\d{17,20}>|<[@#&!]*\d{17,20}>|<t:\d+(?::[tTdDfFR])?>|https?:\/\/\S+/g, m => {
             const idx = masks.push(m) - 1;
             return "[[BC" + idx + "]]";
         });
+        return {masked, masks};
+    }
+    function translateOutgoingFetch(text, targetLang) {
+        const {masked, masks} = translateOutgoingMask(text);
         if (!masked.replace(/\[\[BC\d+\]\]/g, "").trim()) return Promise.resolve(text);
         const url = TRANSLATE_HOSTS[0] + TRANSLATE_PATH + encodeURIComponent(targetLang) + "&q=" + encodeURIComponent(masked);
-        return fetch(url).then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))).then(data => {
+        const ctrl = typeof global.AbortController === "function" ? new global.AbortController() : null;
+        let timer;
+        const timeoutPromise = new Promise((_, reject) => {
+            timer = later(() => {
+                try { if (ctrl) ctrl.abort(); } catch (_) { void _; }
+                reject(new Error("timeout"));
+            }, TR_OUTGOING_TIMEOUT_MS, false);
+        });
+        const reqPromise = Promise.resolve().then(() => fetch(url, ctrl ? {signal:ctrl.signal} : undefined))
+            .then(r => r && r.ok ? r.json() : Promise.reject(new Error("HTTP " + (r && r.status))));
+        return Promise.race([reqPromise, timeoutPromise]).then(data => {
+            if (timer !== undefined && typeof global.clearTimeout === "function") global.clearTimeout(timer);
             let translated = "";
             if (Array.isArray(data) && typeof data[0] === "string") translated = data[0];
             else if (Array.isArray(data) && Array.isArray(data[0]) && typeof data[0][0] === "string") translated = data[0][0];
             if (!translated) return text;
             if (masks.length) translated = translated.replace(/\[\[\s*BC\s*(\d+)\s*\]\]/gi, (_, idx) => masks[Number(idx)] || "");
             return translated;
+        }, err => {
+            if (timer !== undefined && typeof global.clearTimeout === "function") global.clearTimeout(timer);
+            return Promise.reject(err);
         });
     }
     function translateOutgoingSend(orig, self, args) {
         const message = args[1];
         if (!enabled("translateOutgoing") || !message || typeof message.content !== "string" || !message.content.trim()) return orig.apply(self, args);
-        const raw = message.content;
-        let lang = settings.translateOutgoingLang || "es", body = raw, triggered = false;
-        const prefix = raw.match(/^\/tr(?:\s+([a-z]{2}(?:-[A-Z]{2})?))?\s+([\s\S]+)$/i);
-        if (prefix) {
-            const cand = prefix[1] ? prefix[1].trim() : "";
-            const norm = cand.toLowerCase() === "zh-cn" ? "zh-CN" : cand.toLowerCase() === "zh-tw" ? "zh-TW" : cand.toLowerCase();
-            if (cand && TRANSLATE_LANGUAGES.includes(norm)) { lang = norm; body = prefix[2]; }
-            else if (cand) { body = cand + " " + prefix[2]; }
-            else { body = prefix[2]; }
-            triggered = true;
-        } else if (settings.translateOutgoingMode === "auto") {
-            triggered = true;
-        }
-        if (!triggered || !body.trim()) return orig.apply(self, args);
+        const parsed = translateOutgoingParse(message.content, settings.translateOutgoingLang || "es", settings.translateOutgoingMode);
+        if (!parsed.triggered || !parsed.body.trim()) return orig.apply(self, args);
+        const lang = parsed.lang, body = parsed.body;
         patchHit("translateOutgoing");
         return translateOutgoingFetch(body, lang).then(translated => {
             const next = Array.from(args);
@@ -26627,9 +27042,11 @@
     }
     const recentChannelsChannelSheet = sheetInnerHook((tree, props) => {
         if (!enabled("recentChannels") || !React || !tree || recentChannelsState.list.length < 2) return tree;
+        const ch = (props && (props.channel || props.thread)) || null;
+        const cid = ch && ch.id ? String(ch.id) : (props && props.channelId ? String(props.channelId) : "");
         const prev = recentChannelsState.list[1];
         return sheetAddRow(tree, props, "fifix-prev-chat", tr("Jump to previous: {name}", {name:prev.name}),
-            bcIcon(6032, "ClockIcon"), () => recentChannelsJump(prev), "ChannelLongPressActionSheet");
+            bcIcon(6032, "ClockIcon"), () => recentChannelsJump(prev), cid ? "ChannelLongPress-" + cid : "ChannelLongPressActionSheet");
     });
     function RecentChannelsSettings() {
         useSettings("recentChannels");
@@ -26686,6 +27103,9 @@
         };
         const onRtc = ev => {
             if (!ev || !ev.state) return;
+            // Ignore Go Live / screen-share stream RTC events so opening/closing a stream never vibrates like joining/leaving a call (#10).
+            if (ev.context && ev.context !== "default") return;
+            if (ev.streamKey) return;
             const st = String(ev.state);
             if (st === callVibState.lastRtc) return;
             const prev = callVibState.lastRtc;
@@ -26929,6 +27349,12 @@
             d.subscribe("MESSAGE_CREATE", ev => { if (ev && ev.optimistic === true && ev.channelId) onClear(ev); });
             d.subscribe("CHANNEL_SELECT", ev => { if (ev && ev.channelId) later(() => persistentDraftsRestoreChannel(ev.channelId), 80); });
             d.subscribe("CONNECTION_OPEN", () => { persistentDraftsLoad(); });
+            d.subscribe("LOGOUT", () => {
+                persistDraftState.map = {};
+                persistDraftState.restored.clear();
+                persistentDraftsScheduleSave();
+                notify("persistentDrafts");
+            });
         } catch (e) { dlog("W", "persistentDrafts", e); }
     }
     function PersistentDraftsSettings() {
@@ -27541,8 +27967,41 @@
     const REDACT_EMAIL = /\b[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}\b/g;
     const REDACT_PHONE = /(?:\+?\d[\d\s().-]{7,}\d)/g;
     const REDACT_CARD = /\b(?:\d[ -]?){13,19}\b/g;
-    const REDACT_TOKEN = /\b(?:mfa\.[\w-]{20,}|[\w-]{24}\.[\w-]{6}\.[\w-]{25,}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|xox[abprs]-[A-Za-z0-9-]{10,})\b/g;
+    const REDACT_TOKEN = /\b(?:mfa\.[\w-]{20,}|[\w-]{24,28}\.[\w-]{6}\.[\w-]{25,}|gh[pousr]_[A-Za-z0-9]{20,}|sk-(?:proj-|ant-|live-|test-|svcacct-)?[A-Za-z0-9_-]{20,}|xox[abprs]-[A-Za-z0-9-]{10,})\b/g;
     const REDACT_IP = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
+    function isValidLuhn(digits) {
+        if (typeof digits !== "string" || digits.length < 13 || digits.length > 19 || /^(\d)\1+$/.test(digits)) return false;
+        let sum = 0, alt = false;
+        for (let i = digits.length - 1; i >= 0; i--) {
+            let n = digits.charCodeAt(i) - 48;
+            if (n < 0 || n > 9) return false;
+            if (alt) { n *= 2; if (n > 9) n -= 9; }
+            sum += n;
+            alt = !alt;
+        }
+        return sum % 10 === 0;
+    }
+    function stripDiscordSafeTokens(text) {
+        return String(text || "")
+            .replace(/<a?:[A-Za-z0-9_]+:\d{15,22}>/g, " ")
+            .replace(/<(?:@!?&?|#)\d{15,22}>/g, " ")
+            .replace(/<t:\d+(?::[tTdDfFR])?>/g, " ")
+            .replace(/https?:\/\/[^\s<>]+/g, " ")
+            .replace(/\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}(?:[T\s]\d{1,2}:\d{2}(?::\d{2})?)?\b/g, " ")
+            .replace(/\b\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}\b/g, " ")
+            .replace(/\b(?:\d{1,3}\.){3}\d{1,3}(?::\d{1,5})?\b/g, " ")
+            .replace(/\bv?\d+\.\d+\.\d+(?:\.\d+)?\b/gi, " ")
+            .replace(/\b\d{17,22}\b/g, " ");
+    }
+    function isLikelyPhoneNumber(match) {
+        const s = String(match || "").trim();
+        if (!s) return false;
+        // Reject dotted version/IP-like sequences with 2+ dots, or plain dates.
+        if ((s.match(/\./g) || []).length >= 2) return false;
+        const digits = s.replace(/\D/g, "");
+        if (s.charAt(0) === "+") return digits.length >= 8 && digits.length <= 15;
+        return digits.length >= 10 && digits.length <= 15;
+    }
     const redactor = {names:new Map(), next:0};
     function redactorAlias(id, fallback) {
         if (!id || typeof id !== "string") return fallback || "User";
@@ -27607,10 +28066,23 @@
     function sendGuardSecrets(text) {
         if (typeof text !== "string" || !text) return null;
         const found = [];
-        const scan = (re, label) => { const m = text.match(re); if (m && m.length) found.push(label); };
-        if (settings.sendGuardRailTokens) scan(REDACT_TOKEN, tr("an API token"));
-        if (settings.sendGuardRailCards) scan(REDACT_CARD, tr("a card number"));
-        if (settings.sendGuardRailSecrets) { scan(REDACT_EMAIL, tr("an e-mail address")); scan(REDACT_PHONE, tr("a phone number")); }
+        if (settings.sendGuardRailTokens) {
+            const tm = text.match(REDACT_TOKEN);
+            if (tm && tm.length) found.push(tr("an API token"));
+        }
+        // Strip Discord mentions, custom emojis, timestamps, URLs, dates, IPs, and snowflakes before checking cards/phones (#10).
+        const numText = stripDiscordSafeTokens(text.replace(REDACT_TOKEN, " "));
+        if (settings.sendGuardRailCards) {
+            const cm = numText.match(REDACT_CARD);
+            if (cm && cm.some(raw => isValidLuhn(raw.replace(/\D/g, "")))) found.push(tr("a card number"));
+        }
+        if (settings.sendGuardRailSecrets) {
+            const em = text.match(REDACT_EMAIL);
+            if (em && em.length) found.push(tr("an e-mail address"));
+            const noCards = numText.replace(REDACT_CARD, m => (isValidLuhn(m.replace(/\D/g, "")) ? " " : m));
+            const pm = noCards.match(REDACT_PHONE);
+            if (pm && pm.some(isLikelyPhoneNumber)) found.push(tr("a phone number"));
+        }
         return found.length ? found : null;
     }
     function sendGuardRailSend(orig, self, args) {
@@ -27621,15 +28093,29 @@
         try { found = sendGuardSecrets(message.content); } catch (_) { found = null; }
         if (!found || !found.length || !RN || !RN.Alert) return orig.apply(self, args);
         patchHit("sendGuardRail");
+        const channelId = args[0], content = message.content;
         const go = () => orig.apply(self, args);
         return new Promise((resolve, reject) => {
+            let settled = false;
+            const cancel = () => {
+                if (settled) return; settled = true;
+                sendGuardCancelSeq++;
+                // Keep typed text when choosing "Don't send": restore to composer draft and copy as backup (#10).
+                const restored = restoreComposerDraft(channelId, content);
+                try {
+                    const clip = reviewUI().clipboard || RN.Clipboard;
+                    if (!restored && clip && typeof clip.setString === "function") clip.setString(content);
+                } catch (_) { void _; }
+                resolve(undefined);
+            };
+            const send = () => { if (settled) return; settled = true; try { Promise.resolve(go()).then(resolve, reject); } catch (e) { reject(e); } };
             try {
                 RN.Alert.alert(tr("This looks like it contains {what}", {what:found.join(", ")}),
                     tr("It goes to Discord's servers and anyone in this chat can see it. Send it anyway?"),
-                    [{text:tr("Don't send"), style:"cancel", onPress:() => resolve(undefined)},
-                     {text:tr("Send anyway"), style:"destructive", onPress:() => { try { Promise.resolve(go()).then(resolve, reject); } catch (e) { reject(e); } }}],
-                    {cancelable:true, onDismiss:() => resolve(undefined)});
-            } catch (_) { try { Promise.resolve(go()).then(resolve, reject); } catch (e) { reject(e); } }
+                    [{text:tr("Don't send"), style:"cancel", onPress:cancel},
+                     {text:tr("Send anyway"), style:"destructive", onPress:send}],
+                    {cancelable:true, onDismiss:cancel});
+            } catch (_) { send(); }
         });
     }
     // Saved locally in the message log's own file, so a reminder survives a restart: "channelId:messageId".
@@ -27705,7 +28191,16 @@
     // from the same hook Full typing usernames reads (useTypingUserIdsForDisplay, 14576), so no extra store call.
     function typingAvatarIds(props) {
         const raw = props && (props.userIds || props.typingUserIds || props.ids);
-        return Array.isArray(raw) ? raw.filter(id => typeof id === "string" || typeof id === "number") : [];
+        if (!Array.isArray(raw)) return [];
+        const seen = new Set(), out = [];
+        for (const id of raw) {
+            if (typeof id !== "string" && typeof id !== "number") continue;
+            const k = String(id);
+            if (seen.has(k)) continue;
+            seen.add(k);
+            out.push(id);
+        }
+        return out;
     }
     function typingAvatarMax() {
         const n = Math.floor(Number(settings.typingAvatarsMax));
@@ -27738,11 +28233,13 @@
         if (!ids.length) return tree;
         patchHit("typingAvatars");
         const strip = el(TypingAvatars, {key:"fifix-typing-avatars", userIds:ids});
+        let inserted = false;
         return cloneTree(tree, (node, nodeProps) => {
-            if (!Array.isArray(nodeProps.children)) return nodeProps;
-            if (nodeProps.children.some(child => child && child.key === "fifix-typing-avatars")) return nodeProps;
+            if (inserted || !Array.isArray(nodeProps.children)) return nodeProps;
+            if (nodeProps.children.some(child => child && child.key === "fifix-typing-avatars")) { inserted = true; return nodeProps; }
+            inserted = true;
             return Object.assign({}, nodeProps, {children:[strip].concat(nodeProps.children)});
-        }, 0, () => false);
+        }, 0, () => inserted);
     }
     let typingAvatarModule = null;
     function typingAvatarModuleLoad() {
@@ -27755,14 +28252,14 @@
     // through `useConfig`/`getConfig`, so those three answers are what get relaxed. Nothing is sent anywhere: the
     // config is the one this phone already renders with, which is why other people only see it where Discord itself
     // lets a server carry a style.
-    const TYPING_INDICATOR_FALLBACK = {canSet:true, canView:true};
     const typingIndicatorConfig = {current:null};
     function typingIndicatorUnlockConfig(config) {
         if (!enabled("typingIndicatorUnlock") || !config || typeof config !== "object") return config;
         typingIndicatorConfig.current = config;
         patchHit("typingIndicatorUnlock");
+        const canView = settings.typingIndicatorUnlockPreview === false ? !!config.canView : true;
         // Everything else in the config (the picked emoji, the animation, the suggestion) is left exactly as it is.
-        return Object.assign({}, config, TYPING_INDICATOR_FALLBACK);
+        return Object.assign({}, config, {canSet:true, canView});
     }
     // Both the hook form (useConfig) and the plain getter go through here: the editor asks one, the bar the other.
     function typingIndicatorUnlockHook(orig, self, args) {
@@ -27771,7 +28268,9 @@
     }
     function typingIndicatorUnlockSettings(orig, self, args) {
         const result = orig.apply(self, args);
-        return enabled("typingIndicatorUnlock") ? Object.assign({}, result, TYPING_INDICATOR_FALLBACK) : result;
+        if (!enabled("typingIndicatorUnlock")) return result;
+        const canView = settings.typingIndicatorUnlockPreview === false ? !!(result && result.canView) : true;
+        return Object.assign({}, result, {canSet:true, canView});
     }
     // The editor hides its own entry behind a Nitro check: Discord asks whether the signed-in user owns the perk.
     // Answering "yes" to every caller was wrong (another account's perk would have been reported as owned), so only
@@ -27816,32 +28315,85 @@
             const ui = reviewUI(), clip = ui.clipboard || RN.Clipboard;
             const urls = list.map(a => a.url || a.proxy_url);
             // Discord's own download action (images open the viewer's Save, files go through the same path), so the
-            // phone's normal download notification and folder apply.
-            const attachment = list[0] || {};
-            if (urls.length === 1) { saveMediaDownload(tr("Saving attachment"), urls[0], "saveAttachments", attachment.filename); return; }
-            try { if (clip && clip.setString) clip.setString(urls.join("\n")); } catch (_) { void _; }
-            reviewToast(ui, tr("{n} links copied", {n:urls.length}), bcIcon(6023, "CopyIcon"));
+            // phone's normal download notification and folder apply. Download every attachment sequentially (#10).
+            if (list.length === 1) {
+                const attachment = list[0] || {};
+                saveMediaDownload(tr("Saving attachment"), attachment.url || attachment.proxy_url, "saveAttachments", attachment.filename);
+                return;
+            }
+            const utilMod = inspectedExport(8633);
+            const highDl = utilMod && typeof utilMod.downloadMediaAsset === "function" ? utilMod.downloadMediaAsset : null;
+            const mediaMod = inspectedExport(1444, "default");
+            const rawDl = mediaMod && (mediaMod.downloadMediaAsset || mediaMod.saveImageToCameraRoll || mediaMod.saveToCameraRoll);
+            const dlFn = highDl ? (u, fn) => (fn ? highDl(u, fn) : highDl(u, 0)) :
+                typeof rawDl === "function" ? (u, fn) => (fn ? rawDl.call(mediaMod, u, fn) : rawDl.call(mediaMod, u, 0)) : null;
+            if (!dlFn) {
+                try { if (clip && clip.setString) clip.setString(urls.join("\n")); } catch (_) { void _; }
+                reviewToast(ui, tr("{n} links copied", {n:urls.length}), bcIcon(6023, "CopyIcon"));
+                return;
+            }
+            reviewToast(ui, tr("Saving attachment") + " (" + list.length + ")", bcIcon(6025, "DownloadIcon"));
+            list.forEach((att, idx) => {
+                const u = att && (att.url || att.proxy_url);
+                if (!u) return;
+                later(() => {
+                    try {
+                        Promise.resolve().then(() => dlFn(u, att.filename)).then(
+                            () => { if (idx === list.length - 1) haptic("IMPACT_LIGHT"); },
+                            () => { if (rawDl && highDl) try { Promise.resolve(att.filename ? rawDl.call(mediaMod, u, att.filename) : rawDl.call(mediaMod, u, 0)).catch(() => {}); } catch (_) { void _; } }
+                        );
+                    } catch (_) { void _; }
+                }, idx * 250, false);
+            });
         });
     }
 
 
 
-    // ── 104. Local message hiding (hideMessage): hide a single message on this phone, with an Undo toast. Nothing is
-    // deleted on Discord's side and nothing is reported; reloading Discord brings the message back.
+    // ── 104. Local message hiding (hideMessage): hide a single message on this phone, with an unhide action on any
+    // message menu in the same channel and in Hide Message settings. Nothing is deleted on Discord's side.
     const hiddenMessages = new Set();
+    function hideMessageUnhide(keys) {
+        let removed = 0;
+        for (let i = 0; i < keys.length; i++) if (hiddenMessages.delete(keys[i])) removed++;
+        if (!removed) return 0;
+        const store = msgStore || (msgStore = inspectedExport(6362, "default"));
+        try { if (store && typeof store.emitChange === "function") store.emitChange(); } catch (_) { void _; }
+        notify("hideMessage");
+        return removed;
+    }
+    function hideMessageChannelKeys(channelId) {
+        const prefix = String(channelId || "") + ":", out = [];
+        hiddenMessages.forEach(k => { if (k.indexOf(prefix) === 0) out.push(k); });
+        return out;
+    }
     function hideMessageSheet(orig, self, args) {
         const tree = orig.apply(self, args), props = args[0], message = props && props.message;
         if (!enabled("hideMessage") || !React || !tree || !message || typeof message.id !== "string") return tree;
-        const key = (message.channel_id || "") + ":" + message.id;
+        const cid = String(message.channel_id || "");
+        const key = cid + ":" + message.id;
         const hidden = hiddenMessages.has(key);
-        return sheetAddRow(tree, props, "fifix-hide-message", hidden ? tr("Show this message again") : tr("Hide this message here"),
+        let next = sheetAddRow(tree, props, "fifix-hide-message", hidden ? tr("Show this message again") : tr("Hide this message here"),
             bcIcon(hidden ? 7633 : 13991, hidden ? "EyeSlashIcon" : "ChatShieldIcon"), () => {
                 patchHit("hideMessage");
                 if (hidden) hiddenMessages.delete(key); else hiddenMessages.add(key);
                 const store = msgStore || (msgStore = inspectedExport(6362, "default"));
                 try { if (store && typeof store.emitChange === "function") store.emitChange(); } catch (_) { void _; }
+                notify("hideMessage");
                 if (!hidden && settings.hideMessageShowUndo) reviewToast(reviewUI(), tr("Message hidden on this phone"), bcIcon(7633, "EyeSlashIcon"));
             });
+        // Because hidden messages are removed from the list, expose an unhide action on other messages in the same channel (#10).
+        if (!hidden && hiddenMessages.size > 0) {
+            const inChan = hideMessageChannelKeys(cid);
+            if (inChan.length > 0) {
+                next = sheetAddRow(next, props, "fifix-unhide-channel", tr("Show this message again") + " (" + inChan.length + ")",
+                    bcIcon(7633, "EyeSlashIcon"), () => {
+                        hideMessageUnhide(inChan);
+                        haptic("IMPACT_LIGHT");
+                    });
+            }
+        }
+        return next;
     }
 
     // ── 105. Pronouns next to names (pronounTags): Discord's own profile field first, then PronounDB by user id (the
@@ -27879,10 +28431,11 @@
     // 69. Copy Code Blocks (copyCodeBlocks): #10107 message hold menu extracting ```lang\n...\n``` blocks.
     function extractCodeBlocks(content) {
         if (typeof content !== "string" || content.indexOf("```") < 0) return [];
-        const blocks = [], re = /```([A-Za-z0-9_+-]*)\n?([\s\S]*?)```/g;
+        // Only treat the first token as a language tag when followed by a newline; single-line blocks like ```npm install``` keep full code (#10).
+        const blocks = [], re = /```(?:([A-Za-z0-9_+-]+)[ \t]*\r?\n)?([\s\S]*?)```/g;
         let m;
         while ((m = re.exec(content)) !== null) {
-            const body = (m[2] || "").replace(/\n$/, "");
+            const body = (m[2] || "").replace(/^\r?\n/, "").replace(/\r?\n$/, "");
             if (body.trim()) blocks.push({lang:(m[1] || "text").trim() || "text", code:body});
             if (blocks.length >= 10) break;
         }
@@ -27939,9 +28492,10 @@
                 if (cached) { show(cached); return; }
                 httpCall("get", {url:"/channels/" + cid + "/messages?around=" + mid + "&limit=1"}).then(res => {
                     const arr = res && res.body;
-                    const found = Array.isArray(arr) ? arr.find(m => m && m.id === mid) || arr[0] : null;
+                    // Never fall back to arr[0]: if the linked message was deleted, Discord returns an adjacent message (#10).
+                    const found = Array.isArray(arr) ? arr.find(m => m && String(m.id) === String(mid)) : null;
                     if (found) show(found);
-                    else reviewToast(ui, "Could not load linked message", bcIcon(8160, "WarningIcon"));
+                    else reviewToast(ui, "No access or message deleted", bcIcon(8160, "WarningIcon"));
                 }, () => reviewToast(ui, "No access or message deleted", bcIcon(8160, "WarningIcon")));
             } catch (e) { dlog("W", "messageLinkPreview", e); }
         });
@@ -27969,7 +28523,7 @@
         if (!cid) return tree;
         const pinned = favoriteChannelsParse().indexOf(cid) >= 0;
         return sheetAddRow(tree, props, "fifix-fav-ch", tr(pinned ? "Unpin from favorites" : "Pin to favorites"),
-            bcIcon(10183, "StarIcon"), () => favoriteChannelsToggle(cid), "ChannelLongPressActionSheet");
+            bcIcon(10183, "StarIcon"), () => favoriteChannelsToggle(cid), "ChannelLongPress-" + cid);
     });
     function FavoriteChannelsSettings() {
         useSettings("favoriteChannels");
@@ -27997,6 +28551,38 @@
     }
 
     // 72. Browse & Save Server Emojis & Stickers (serverEmojiBrowser): #17772 + #6758 + #6799 + #8789.
+    const SERVER_EMOJI_SHEET = "FifixServerEmojis";
+    function ServerEmojiBrowserSheet(props) {
+        const [query, setQuery] = React.useState("");
+        const ui = reviewUI(), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const close = () => hideReviewSheet(ui, SERVER_EMOJI_SHEET);
+        const emojis = Array.isArray(props.emojis) ? props.emojis : [];
+        const stickers = Array.isArray(props.stickers) ? props.stickers : [];
+        const q = query.trim().toLowerCase();
+        const filteredEmojis = emojis.filter(e => e && e.id && (!q || String(e.name || e.id).toLowerCase().indexOf(q) >= 0)).slice(0, 250);
+        const filteredStickers = stickers.filter(st => st && st.id && (!q || String(st.name || st.id).toLowerCase().indexOf(q) >= 0)).slice(0, 100);
+        const header = ui.Header ? el(ui.Header, {title:(props.guildName || "") + " (" + emojis.length + " / " + stickers.length + ")", trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        const searchBox = ui.TextInput ?
+            el(ui.TextInput, {value:query, onChange:t => setQuery(String(t || "")), placeholder:tr("Search")}) :
+            RN.TextInput ? el(RN.TextInput, {value:query, onChangeText:setQuery, placeholder:tr("Search"), placeholderTextColor:"#80848e", style:{color:"#f2f3f5", backgroundColor:"#1e1f22", borderRadius:10, padding:10, fontSize:14}}) : null;
+        const eRows = filteredEmojis.map(e => {
+            const ext = e.animated ? "gif" : "png";
+            const url = "https://cdn.discordapp.com/emojis/" + e.id + "." + ext + "?size=256";
+            return Row ? el(Row, {key:"e:" + e.id, label:":" + (e.name || e.id) + ":" + (e.animated ? " (GIF)" : ""), icon:rowIcon(15961, "ChatSmileIcon"),
+                onPress:() => saveMediaDownload("Emoji saved", url, "serverEmojiBrowser", (e.name || e.id) + "." + ext)}) : null;
+        });
+        const sRows = filteredStickers.map(st => {
+            const ext = st.format_type === 4 ? "gif" : "png";
+            const url = "https://media.discordapp.net/stickers/" + st.id + "." + ext + "?size=320";
+            return Row ? el(Row, {key:"s:" + st.id, label:tr("Sticker: {name}", {name:st.name || st.id}), icon:rowIcon(10737, "StickerIcon"),
+                onPress:() => saveMediaDownload("Sticker saved", url, "serverEmojiBrowser", (st.name || st.id) + "." + ext)}) : null;
+        });
+        return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:14}},
+            searchBox ? el(RN.View, {key:"q", style:{paddingHorizontal:2}}, searchBox) : null,
+            eRows.length ? el(Group, {key:"em", title:tr("Browse emojis & stickers") + " (" + filteredEmojis.length + "/" + emojis.length + ")"}, eRows) : null,
+            sRows.length ? el(Group, {key:"st", title:"Stickers (" + filteredStickers.length + "/" + stickers.length + ")"}, sRows) : null,
+            !eRows.length && !sRows.length ? statusCard("empty", "No custom emojis or stickers found in this server", {IconComponent:bcIcon(8160, "WarningIcon")}) : null));
+    }
     function serverEmojiBrowserMenu(orig, self, args) {
         const items = orig.apply(self, args);
         if (!enabled("serverEmojiBrowser") || !Array.isArray(items)) return items;
@@ -28013,23 +28599,27 @@
                     const ss = inspectedExport(7010, "default");
                     const emojis = es && typeof es.getGuildEmojis === "function" ? (es.getGuildEmojis(guild.id) || []) : [];
                     const stickers = ss && typeof ss.getStickersByGuildId === "function" ? (ss.getStickersByGuildId(guild.id) || []) : [];
+                    if (!emojis.length && !stickers.length) { reviewToast(ui, "No custom emojis or stickers found in this server", bcIcon(8160, "WarningIcon")); return; }
+                    if (typeof ui.showSheet === "function") {
+                        ui.showSheet({key:SERVER_EMOJI_SHEET, content:el(ServerEmojiBrowserSheet, {guildName:guild.name || "", emojis, stickers}), stackingBehavior:"stack"});
+                        return;
+                    }
                     const opts = [];
-                    emojis.slice(0, 25).forEach(e => {
+                    emojis.slice(0, 250).forEach(e => {
                         if (!e || !e.id) return;
                         const ext = e.animated ? "gif" : "png";
                         const url = "https://cdn.discordapp.com/emojis/" + e.id + "." + ext + "?size=256";
                         opts.push({label:":" + (e.name || e.id) + ":" + (e.animated ? " (GIF)" : ""), IconComponent:bcIcon(15961, "ChatSmileIcon"),
-                            onPress:() => saveMediaDownload("Emoji saved", url, "serverEmojiBrowser")});
+                            onPress:() => saveMediaDownload("Emoji saved", url, "serverEmojiBrowser", (e.name || e.id) + "." + ext)});
                     });
-                    stickers.slice(0, 10).forEach(st => {
+                    stickers.slice(0, 100).forEach(st => {
                         if (!st || !st.id) return;
                         const ext = st.format_type === 4 ? "gif" : "png";
                         const url = "https://media.discordapp.net/stickers/" + st.id + "." + ext + "?size=320";
                         opts.push({label:tr("Sticker: {name}", {name:st.name || st.id}), IconComponent:bcIcon(10737, "StickerIcon"),
-                            onPress:() => saveMediaDownload("Sticker saved", url, "serverEmojiBrowser")});
+                            onPress:() => saveMediaDownload("Sticker saved", url, "serverEmojiBrowser", (st.name || st.id) + "." + ext)});
                     });
-                    if (!opts.length) { reviewToast(ui, "No custom emojis or stickers found in this server", bcIcon(8160, "WarningIcon")); return; }
-                    openSimpleSheet("FifixServerEmojis", guild.name + " (" + emojis.length + " / " + stickers.length + ")", opts);
+                    openSimpleSheet(SERVER_EMOJI_SHEET, guild.name + " (" + emojis.length + " / " + stickers.length + ")", opts);
                 } catch (e) { dlog("W", "serverEmojiBrowser", e); }
             }
         }]);
@@ -29271,15 +29861,73 @@
     // Worklets are plain functions that carry __closure, __workletHash and __initData; on the UI thread Reanimated rebuilds
     // them from __initData.code (release builds carry only the code) and binds this to the closure. The JS body does the
     // same thing for calls from the JS thread, so both runtimes give one answer.
+    function expandBarCachedExport(id, key) {
+        try {
+            const req = global.__r;
+            if (typeof req !== "function") return null;
+            if (typeof req.getModules === "function") {
+                const table = req.getModules();
+                const entry = table && (typeof table.get === "function" ? table.get(id) : table[id]);
+                if (!entry || entry.isInitialized === false) return null;
+                const ex = entry.publicModule && entry.publicModule.exports;
+                return ex ? (key === undefined ? ex : ex[key]) : null;
+            }
+            const ex = req(id);
+            return ex ? (key === undefined ? ex : ex[key]) : null;
+        } catch (_) { return null; }
+    }
     function expandBarHeights(exports) {
         try {
             const origMax = exports && exports.getChatInputMaxHeightWorklet, origTiming = exports && exports.getChatInputHeightAnimationTimingWorklet;
             const makeMutable = inspectedExport(1655, "makeMutable");
             const mc = origMax && origMax.__closure, tc = origTiming && origTiming.__closure;
-            if (typeof origMax !== "function" || typeof origTiming !== "function" || typeof makeMutable !== "function" || !mc || !tc ||
-                typeof mc.getKeyboardStateWorklet !== "function" || typeof mc.getWindowDimensionsWorklet !== "function" || !mc.KeyboardTypes ||
-                typeof mc.MIN_HEIGHT !== "number" || typeof tc.withTiming !== "function" || !tc.Easing || typeof tc.timingFastDuration !== "number") {
-                if (settings.debugLog) dlog("W", "hooks", "expand message bar: the height worklets have changed, so the bar is left as it is");
+            // Search closure directly first, then namespace objects inside closure, then already-initialized 355.10 modules (#10).
+            const fromClosure = (bag, key, pred) => {
+                if (!bag || typeof bag !== "object") return undefined;
+                if (pred(bag[key])) return bag[key];
+                const ks = Object.keys(bag);
+                for (let i = 0; i < ks.length; i++) {
+                    const v = bag[ks[i]];
+                    if (v && typeof v === "object" && pred(v[key])) return v[key];
+                }
+                return undefined;
+            };
+            const isWorkletFn = fn => typeof fn === "function" && (!origMax || !origMax.__workletHash || !!fn.__workletHash);
+            const kbFn = fromClosure(mc, "getKeyboardStateWorklet", fn => typeof fn === "function") ||
+                (isWorkletFn(expandBarCachedExport(13810, "getKeyboardStateWorklet")) ? expandBarCachedExport(13810, "getKeyboardStateWorklet") : null);
+            const winFn = fromClosure(mc, "getWindowDimensionsWorklet", fn => typeof fn === "function") ||
+                (isWorkletFn(expandBarCachedExport(13811, "getWindowDimensionsWorklet")) ? expandBarCachedExport(13811, "getWindowDimensionsWorklet") : null);
+            const kbTypes = fromClosure(mc, "KeyboardTypes", o => !!(o && typeof o === "object" && "SYSTEM" in o)) ||
+                expandBarCachedExport(1628, "KeyboardTypes");
+            let minH = fromClosure(mc, "MIN_HEIGHT", n => typeof n === "number" && Number.isFinite(n));
+            if (typeof minH !== "number" && typeof (exports && exports.getChatInputMinHeight) === "function") {
+                try { const v = Number(exports.getChatInputMinHeight()); if (Number.isFinite(v) && v > 0) minH = v; } catch (_) { void _; }
+            }
+            if (typeof minH !== "number" && origMax && origTiming && kbFn && winFn && kbTypes) minH = 40;
+            const wtFn = fromClosure(tc, "withTiming", fn => typeof fn === "function") ||
+                (isWorkletFn(expandBarCachedExport(1655, "withTiming")) ? expandBarCachedExport(1655, "withTiming") : null);
+            const easingObj = fromClosure(tc, "Easing", o => !!(o && typeof o.linear === "function")) ||
+                expandBarCachedExport(1655, "Easing");
+            let fastDur = fromClosure(tc, "timingFastDuration", n => typeof n === "number" && Number.isFinite(n));
+            if (typeof fastDur !== "number") {
+                const v = expandBarCachedExport(5541, "timingFastDuration");
+                fastDur = typeof v === "number" && Number.isFinite(v) ? v : 150;
+            }
+            if (typeof origMax !== "function" || typeof origTiming !== "function" || typeof makeMutable !== "function" ||
+                typeof kbFn !== "function" || typeof winFn !== "function" || !kbTypes || typeof minH !== "number" ||
+                typeof wtFn !== "function" || !easingObj || typeof easingObj.linear !== "function" || typeof fastDur !== "number") {
+                if (settings.debugLog) {
+                    const miss = [];
+                    if (typeof origMax !== "function") miss.push("origMax");
+                    if (typeof origTiming !== "function") miss.push("origTiming");
+                    if (typeof makeMutable !== "function") miss.push("makeMutable");
+                    if (typeof kbFn !== "function") miss.push("getKeyboardStateWorklet");
+                    if (typeof winFn !== "function") miss.push("getWindowDimensionsWorklet");
+                    if (!kbTypes) miss.push("KeyboardTypes");
+                    if (typeof wtFn !== "function") miss.push("withTiming");
+                    if (!easingObj || typeof easingObj.linear !== "function") miss.push("Easing");
+                    dlog("W", "hooks", "expand message bar: the height worklets have changed (" + miss.join(", ") + "), so the bar is left as it is");
+                }
                 return exports;
             }
             const shared = expandBar.shared || (expandBar.shared = makeMutable(0));
@@ -29287,17 +29935,18 @@
             // that inset is kept free too (without it the open bar ran under the channel header and lost its top corners).
             const insetsOf = inspectedExport(12012, "getSafeAreaInsetsWorklet");
             const insets = typeof insetsOf === "function" && insetsOf.__workletHash ? insetsOf : null;
+            const systemKbType = kbTypes.SYSTEM;
             const max = function () {
                 const reserve = shared.get();
                 if (!(reserve > 0)) return origMax();
-                const keys = mc.getKeyboardStateWorklet();
-                const keyboard = keys.keyboardType !== mc.KeyboardTypes.SYSTEM ? keys.customKeyboardHeight : keys.keyboardHeight;
-                const win = mc.getWindowDimensionsWorklet({ignoreKeyboard:true});
+                const keys = kbFn();
+                const keyboard = keys.keyboardType !== systemKbType ? keys.customKeyboardHeight : keys.keyboardHeight;
+                const win = winFn({ignoreKeyboard:true});
                 const bottom = keyboard > 0 ? 0 : insets ? insets().bottom || 0 : 16;
-                return Math.max(mc.MIN_HEIGHT * 2, win.height - keyboard - bottom - reserve);
+                return Math.max(minH * 2, win.height - keyboard - bottom - reserve);
             };
-            max.__closure = {origMax, shared, getKeyboardStateWorklet:mc.getKeyboardStateWorklet, KeyboardTypes:mc.KeyboardTypes,
-                getWindowDimensionsWorklet:mc.getWindowDimensionsWorklet, MIN_HEIGHT:mc.MIN_HEIGHT, insets};
+            max.__closure = {origMax, shared, getKeyboardStateWorklet:kbFn, KeyboardTypes:{SYSTEM:systemKbType},
+                getWindowDimensionsWorklet:winFn, MIN_HEIGHT:minH, insets};
             max.__workletHash = 7391842650013;
             max.__initData = {code:"function fifixExpandMax(){const{origMax,shared,getKeyboardStateWorklet,KeyboardTypes,getWindowDimensionsWorklet,MIN_HEIGHT,insets}=this.__closure;" +
                 "const reserve=shared.get();if(!(reserve>0)){return origMax();}" +
@@ -29307,9 +29956,9 @@
             const timing = function (contentSize, minHeight) {
                 const cap = max();
                 const value = shared.get() > 0 ? cap : Math.min(Math.max(contentSize, minHeight), cap);
-                return tc.withTiming(value, {duration:tc.timingFastDuration, easing:tc.Easing.linear});
+                return wtFn(value, {duration:fastDur, easing:easingObj.linear});
             };
-            timing.__closure = {max, shared, withTiming:tc.withTiming, timingFastDuration:tc.timingFastDuration, Easing:tc.Easing};
+            timing.__closure = {max, shared, withTiming:wtFn, timingFastDuration:fastDur, Easing:easingObj};
             timing.__workletHash = 7391842650027;
             timing.__initData = {code:"function fifixExpandTiming(contentSize,minHeight){const{max,shared,withTiming,timingFastDuration,Easing}=this.__closure;" +
                 "const cap=max();const value=shared.get()>0?cap:Math.min(Math.max(contentSize,minHeight),cap);" +
@@ -29318,13 +29967,13 @@
             // reached the UI thread yet, so reading it back would give the old answer).
             const cap = function (reserve) {
                 if (!(reserve > 0)) return origMax();
-                const keys = mc.getKeyboardStateWorklet();
-                const keyboard = keys.keyboardType !== mc.KeyboardTypes.SYSTEM ? keys.customKeyboardHeight : keys.keyboardHeight;
-                const win = mc.getWindowDimensionsWorklet({ignoreKeyboard:true});
+                const keys = kbFn();
+                const keyboard = keys.keyboardType !== systemKbType ? keys.customKeyboardHeight : keys.keyboardHeight;
+                const win = winFn({ignoreKeyboard:true});
                 const bottom = keyboard > 0 ? 0 : insets ? insets().bottom || 0 : 16;
-                return Math.max(mc.MIN_HEIGHT * 2, win.height - keyboard - bottom - reserve);
+                return Math.max(minH * 2, win.height - keyboard - bottom - reserve);
             };
-            expandBar.worklets = {max, timing, cap, withTiming:tc.withTiming, duration:tc.timingFastDuration, easing:tc.Easing.linear};
+            expandBar.worklets = {max, timing, cap, withTiming:wtFn, duration:fastDur, easing:easingObj.linear};
             return replaceValue(replaceValue(exports, "getChatInputMaxHeightWorklet", max), "getChatInputHeightAnimationTimingWorklet", timing);
         } catch (error) {
             if (settings.debugLog) try { dlog("W", "hooks", "expand message bar: " + dlogText(error)); } catch (_) { void _; }
@@ -29772,7 +30421,7 @@
         let d = dispatcher;
         if (!d) {
             const mod = inspectedExport(572, "default");
-            if (mod && typeof mod.dispatch === "function") d = dispatcher = mod.dispatch.bind(mod);
+            if (mod && typeof mod.dispatch === "function") d = dispatcher = (mod.dispatch.__fifixOrig || mod.dispatch).bind(mod);
         }
         if (typeof d !== "function") return;
         const store = msgStore || (msgStore = inspectedExport(6362, "default"));
@@ -30713,7 +31362,8 @@
                 };
                 plainAvatar.call1 = (orig, self, props) => !enabled("platformIndicators") || !settings.piHideMobile || !props || !props.isMobileOnline ?
                     orig.call(self, props) : orig.call(self, Object.assign({}, props, {isMobileOnline:false}));
-                return hookExport(exports, "default", plainAvatar);
+                // Avatar.tsx (#16619) exports a memo/forwardRef component object in Discord 355.10, not a bare function (#10).
+                return hookComponent(exports, plainAvatar);
             }
             case 7946:   // the module that exports Clipboard; 7320 is the Conjure presence store in 355.10
                 if (!features.cleanLinks || !exports || !exports.Clipboard) return exports;
@@ -30791,11 +31441,13 @@
                 }
                 if (!features.typingIndicatorUnlock) return exports;
                 exports = hookExport(exports, "useCustomTypingIndicatorConfig", typingIndicatorUnlockHook);
-                // The experiment object itself carries useConfig/getConfig; Discord reads whichever it is handed.
-                if (exports && exports.CustomTypingIndicatorExperiment)
-                    exports = replaceValue(exports, "CustomTypingIndicatorExperiment",
-                        hookExport(hookExport(hookExport(exports.CustomTypingIndicatorExperiment, "useConfig", typingIndicatorUnlockHook),
-                            "getConfig", typingIndicatorUnlockSettings), "canSet", typingIndicatorPerkHook));
+                // The experiment object itself carries useConfig/getConfig (canSet is absent in 355.10, only hook when present).
+                if (exports && exports.CustomTypingIndicatorExperiment) {
+                    let exp = hookExport(hookExport(exports.CustomTypingIndicatorExperiment, "useConfig", typingIndicatorUnlockHook),
+                        "getConfig", typingIndicatorUnlockSettings);
+                    if (typeof exp.canSet === "function") exp = hookExport(exp, "canSet", typingIndicatorPerkHook);
+                    exports = replaceValue(exports, "CustomTypingIndicatorExperiment", exp);
+                }
                 return hookExport(exports, "getCustomTypingIndicatorConfig", typingIndicatorUnlockHook);
             case 6242:
                 if (!features.unlockStreamQuality) return exports;
@@ -30978,7 +31630,8 @@
             case 8786:
                 if (!features.cleanChannels) return exports;
                 exports = hookExport(exports, "createParserState", parserStateChannels);
-                if (exports && exports.default) exports = replaceValue(exports, "default", hookExport(exports.default, "createParserState", parserStateChannels));
+                if (exports && exports.default && typeof exports.default.createParserState === "function")
+                    exports = replaceValue(exports, "default", hookExport(exports.default, "createParserState", parserStateChannels));
                 return exports;
             case 15207: return features.favouriteAnything ? hookComponent(exports, favouriteButton) : exports;
             case 1285: return features.tenorGifs && exports && exports.HTTP ? (hookExport(hookExport(exports.HTTP, "get", tenorGet), "post", tenorPost), exports) : exports;
@@ -31101,7 +31754,7 @@
                 if (features.autoLeaveEmpty && fd) autoLeaveInit(fd);
                 if ((features.callSummary || features.callReminder || features.leaveWhenDeafened || features.mutedJoinReminder || features.callJoinCount || features.aloneAlert || features.voiceSessionTotal || features.lateCallNotice) && fd) callWatchInit(fd);
                 if ((features.messageHighlight || features.bulkDelete || features.localEdit) && rawFlux && !dispatcher)
-                    dispatcher = rawFlux.dispatch.bind(rawFlux);
+                    dispatcher = (rawFlux.dispatch.__fifixOrig || rawFlux.dispatch).bind(rawFlux);
                 if ((features.noDelete || features.reviewDB || features.hiddenChannels) && rawFlux && typeof rawFlux.dispatch === "function") {
                     fluxModule = rawFlux;
                     rearmDispatcher();
