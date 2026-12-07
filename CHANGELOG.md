@@ -1,3 +1,10 @@
+## [0.1.10](https://github.com/fyfixCOM/fifix/compare/v0.1.9...v0.1.10) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **Discord - Duplicate buttons and indicators:** Fixed `rehookNow` re-activating already-hooked or unloaded modules on storage restore, preventing duplicated buttons such as `Add to a server`, `Read all`, and device indicators ([#3](https://github.com/fyfixCOM/fifix/issues/3))
+* **Discord - Jump to first message:** Fixed missing arrow icon at the bottom of chats by using registered arrow asset module `14677` instead of `ArrowLargeDownIcon.tsx` (`20658`) and validating icon sources ([#2](https://github.com/fyfixCOM/fifix/issues/2))
+
 ## [0.1.9](https://github.com/fyfixCOM/fifix/compare/v0.1.8...v0.1.9) (2026-12-04)
 
 ### 🐛 Bug Fixes
