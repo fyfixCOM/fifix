@@ -135,9 +135,10 @@ scripts/release.sh 0.1.3 --dry-run                # everything except tagging an
 ```
 
 Signing is done with the project key ([`morphe-signing.pub`](morphe-signing.pub), Ed25519 / MorpheSig1,
-fingerprint `8abe 23bf 7ef1 7c75`). The private key never enters Git — builds without it are unsigned and
-still installable as a local file. CI (`.github/workflows/build.yml`) builds, verifies and publishes the
-release on a `v*` tag.
+fingerprint `8abe 23bf 7ef1 7c75`). The private key (`MORPHE_SIGNING_KEY`) never enters Git — maintainers should
+keep an encrypted offline backup because losing it causes Morphe Manager to reject future updates until users
+re-add the source. Builds without it are unsigned and still installable as a local file. CI
+(`.github/workflows/build.yml`) builds, verifies and publishes the release on a `v*` tag.
 
 ## Checks on the current bundle
 

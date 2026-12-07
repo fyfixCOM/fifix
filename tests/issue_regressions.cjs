@@ -77,7 +77,7 @@ function createHarness(opts = {}) {
     ctx.global = ctx;
 
     const marker = 'global.__fifixPatches = Object.freeze(';
-    const probe = 'global.__fifixTest = { settings, defaultSettings, backupContents, backupIsDefault, backupText, backupParse, backupApply, rearmFeatureInits, sanitizeThemeSpec, sanitizeCustomIconPack, customThemes, BUILTIN_THEMES, platformChanged, platformSubscribe, currentId, rawDeleted, debugLogStart, diagnosticsText, fifixFlux, quest, questsScan, questsSettingChanged, badges, badgeStartGame, badgeProblem, bgKeepAlive, backgroundSync, bgKeepAliveDetach, persistDeleted, staffTagKind, staffTag, autoMuteGuildState, keepScreenAwakeSync, deleted, noDeleteDismiss, messagePlainText, sendGuardSecrets, sendGuardReasons, textExtrasStyle, textExtrasCommand, messageLinkList, translateOutgoingParse, translateOutgoingMask, translateOutgoingFetch, textMacrosExpand, extractCodeBlocks, quoteForwardPayload, keywordAlertsMatch, callTimerState, persistDraftState, typingAvatarIds, typingAvatarsBar, expandBarHeights, nativeRegistry, wakeLockState };\n    ';
+    const probe = 'global.__fifixTest = { settings, defaultSettings, backupContents, backupIsDefault, backupText, backupParse, backupApply, rearmFeatureInits, sanitizeThemeSpec, sanitizeCustomIconPack, customThemes, BUILTIN_THEMES, platformChanged, platformSubscribe, currentId, rawDeleted, debugLogStart, diagnosticsText, fifixFlux, safeStoreListen, quest, questRetryAfter, questsScan, questsSettingChanged, badges, badgeStartGame, badgeProblem, bgKeepAlive, bgDataSyncRemaining, backgroundSync, bgKeepAliveDetach, persistDeleted, staffTagKind, staffTag, autoMuteGuildState, keepScreenAwakeSync, deleted, noDeleteDismiss, messagePlainText, sendGuardSecrets, sendGuardReasons, textExtrasStyle, textExtrasCommand, messageLinkList, translateOutgoingParse, translateOutgoingMask, translateOutgoingFetch, textMacrosExpand, extractCodeBlocks, quoteForwardPayload, keywordAlertsMatch, callTimerState, persistDraftState, typingAvatarIds, typingAvatarsBar, expandBarHeights, nativeRegistry, wakeLockState };\n    ';
     const instrumented = SRC
         .replace('const features = /*__FEATURES__*/{};', 'const features = new Proxy({}, { get: (t, k) => k === "toJSON" ? undefined : true });')
         .replace(marker, probe + marker);
@@ -1241,6 +1241,160 @@ async function run() {
         assert.notEqual(patched13809.getChatInputMaxHeightWorklet, origMax, 'expandBarHeights hooked via module fallback');
         assert.equal(patched13809.getChatInputMaxHeightWorklet(), 120, 'collapsed delegates to origMax');
         ok('#10: RTC stream filter, draft logout clear, Avatar memo hook, single typingAvatars, and expandBar fallback');
+
+        // 39. #11: Reanimated valueUnpacker evaluates __initData.code directly without wrapping parens
+        const maxW = patched13809.getChatInputMaxHeightWorklet;
+        const timingW = patched13809.getChatInputHeightAnimationTimingWorklet;
+        for (const [label, wk] of [['fifixExpandMax', maxW], ['fifixExpandTiming', timingW]]) {
+            assert.equal(typeof wk.__initData.code, 'string', `${label} has __initData.code`);
+            const unpacked = vm.runInNewContext(wk.__initData.code);
+            assert.equal(typeof unpacked, 'function', `${label} __initData.code must eval to a function without extra parens`);
+            assert.equal(typeof unpacked.bind({ __closure: wk.__closure }), 'function', `${label} .bind() succeeds`);
+        }
+        const runMax = vm.runInNewContext(maxW.__initData.code).bind({ __closure: maxW.__closure });
+        assert.equal(runMax(), 120, 'unpacked max worklet delegates to origMax when collapsed');
+        maxW.__closure.shared.set(200);
+        assert.equal(runMax(), 584, 'unpacked max worklet computes expanded height (800 - 0 - 16 - 200)');
+        const runTiming = vm.runInNewContext(timingW.__initData.code).bind({
+            __closure: Object.assign({}, timingW.__closure, { max: runMax }),
+        });
+        assert.equal(runTiming(44, 44).v, 584, 'unpacked timing worklet animates to expanded cap');
+        assert.deepEqual(Object.keys(timingW.__closure.Easing), ['linear'], 'timing closure narrows Easing to { linear }');
+        // Null-safety when keyboard/window worklets return null on UI thread
+        const runMaxNull = vm.runInNewContext(maxW.__initData.code).bind({
+            __closure: Object.assign({}, maxW.__closure, {
+                getKeyboardStateWorklet: () => null,
+                getWindowDimensionsWorklet: () => null,
+            }),
+        });
+        assert.equal(runMaxNull(), 120, 'unpacked max worklet falls back to origMax when window dimensions are null');
+        // Static guard: no bare "function ..." in any __initData code literal across bootstrap.js
+        assert.equal(/__initData\s*=\s*\{\s*code\s*:\s*["']function\b/.test(SRC), false, 'every worklet __initData.code in bootstrap.js must be parenthesized');
+        ok('#11: expandBar worklet __initData.code unpacks cleanly under bare eval().bind()');
+    }
+
+    // 40. fifixFlux().addInterceptor and safeStoreListen isolate throws and preserve unsubscribe
+    {
+        const h = createHarness();
+        const interceptors = [];
+        const rawFlux = {
+            subscribe() {},
+            unsubscribe() {},
+            addInterceptor(fn) { interceptors.push(fn); },
+            dispatch(action) {
+                for (const fn of interceptors) {
+                    if (fn(action) === true) return 'BLOCKED';
+                }
+                return 'DISPATCHED';
+            },
+        };
+        const fd = h.internal.fifixFlux(rawFlux);
+        fd.addInterceptor(() => { throw new Error('boom-interceptor'); });
+        let secondSaw = null;
+        fd.addInterceptor(a => { secondSaw = a.type; return false; });
+        assert.equal(rawFlux.dispatch({ type: 'TEST_ACTION' }), 'DISPATCHED', 'throwing interceptor must not abort dispatch');
+        assert.equal(secondSaw, 'TEST_ACTION', 'subsequent interceptors still run');
+
+        const listeners = new Set();
+        const fakeStore = {
+            addChangeListener(fn) { listeners.add(fn); },
+            removeChangeListener(fn) { listeners.delete(fn); },
+            emit() { for (const fn of Array.from(listeners)) fn(); },
+        };
+        let healthyCalls = 0;
+        const unsubBad = h.internal.safeStoreListen(fakeStore, () => { throw new Error('boom-store'); }, 'badTest');
+        const unsubGood = h.internal.safeStoreListen(fakeStore, () => { healthyCalls++; }, 'goodTest');
+        assert.equal(listeners.size, 2);
+        fakeStore.emit();
+        assert.equal(healthyCalls, 1, 'throwing store listener must not block healthy listeners');
+        unsubBad();
+        unsubGood();
+        assert.equal(listeners.size, 0, 'safeStoreListen unsubscribe removes exact wrapped listener');
+        ok('fifixFlux().addInterceptor and safeStoreListen isolate throws and unsubscribe cleanly');
+    }
+
+    // 41. DEFAULT_SETTINGS contains only primitives and stays immutable when settings mutate
+    {
+        const h = createHarness();
+        const defs = h.internal.defaultSettings();
+        assert.equal(Object.isFrozen(defs), true, 'DEFAULT_SETTINGS is frozen');
+        for (const [k, v] of Object.entries(defs)) {
+            const t = typeof v;
+            assert.ok(t === 'boolean' || t === 'number' || t === 'string', `DEFAULT_SETTINGS.${k} must be primitive, got ${t}`);
+        }
+        const origLang = defs.language;
+        const origMax = defs.typingAvatarsMax;
+        h.internal.settings.language = 'ja';
+        h.internal.settings.typingAvatarsMax = 99;
+        assert.equal(h.internal.defaultSettings().language, origLang, 'mutating settings.language must not change defaultSettings()');
+        assert.equal(h.internal.defaultSettings().typingAvatarsMax, origMax, 'mutating settings.typingAvatarsMax must not change defaultSettings()');
+        ok('defaultSettings() holds only primitives and resists runtime mutations to settings');
+    }
+
+    // 42. bgKeepAlive resists ±6h wall-clock jumps via monotonic clock & preserves usedMs on backward fallback
+    {
+        const h = createHarness();
+        let mono = 1000;
+        h.ctx.performance = { now: () => mono };
+        const fgCalls = [];
+        h.ctx.__d((g, r, id, ia, m) => {
+            m.exports = {
+                View() {}, Text() {}, Modal() {},
+                AppState: { currentState: 'background', addEventListener() { return { remove() {} }; } },
+                Platform: { OS: 'android', Version: 36 },
+            };
+        }, 17, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { getState: () => 'background' } }; }, 2120, []);
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { default: { getVoiceChannelId: () => null } }; }, 5209, []);
+        h.ctx.__d((g, r, id, ia, m) => {
+            m.exports = {
+                default: {
+                    updateServiceHandler(k, o) { fgCalls.push(['update', k, o.type]); },
+                    removeServiceHandler(k) { fgCalls.push(['remove', k]); },
+                },
+            };
+        }, 8857, []);
+        h.__r(17); h.__r(2120); h.__r(5209); h.__r(8857);
+        h.api.settings.quests = true;
+        h.internal.quest.running = { name: 'Video Quest' };
+        h.internal.backgroundSync();
+        assert.equal(h.internal.bgKeepAlive.active, true);
+
+        // Advance monotonic time by only 10 min while jumping wall clock +6h forward
+        mono += 10 * 60 * 1000;
+        h.setNow(h.getNow() + 6 * 3600 * 1000);
+        const remForward = h.internal.bgDataSyncRemaining(h.getNow());
+        assert.equal(remForward, (4 * 60 - 10) * 60 * 1000, '+6h wall-clock jump must not exhaust 4h monotonic budget');
+
+        // Jump wall clock -12h backward (net -6h from start) while monotonic advances another 5 min
+        mono += 5 * 60 * 1000;
+        h.setNow(h.getNow() - 12 * 3600 * 1000);
+        const remBackward = h.internal.bgDataSyncRemaining(h.getNow());
+        assert.equal(remBackward, (4 * 60 - 15) * 60 * 1000, '-6h wall-clock jump must not reset or lock monotonic budget');
+
+        h.internal.bgKeepAliveDetach();
+        assert.equal(h.internal.bgKeepAlive.usedMs, 15 * 60 * 1000, 'detach accumulates monotonic elapsed (15 min)');
+
+        // Without performance.now(), backward clock jump re-anchors windowStart without wiping usedMs
+        delete h.ctx.performance;
+        h.internal.bgKeepAlive.windowMono = null;
+        h.internal.bgKeepAlive.windowStart = h.getNow();
+        h.setNow(h.getNow() - 6 * 3600 * 1000);
+        const remFallback = h.internal.bgDataSyncRemaining(h.getNow());
+        assert.equal(remFallback, (4 * 60 - 15) * 60 * 1000, 'fallback backward jump preserves usedMs');
+        assert.equal(h.internal.bgKeepAlive.windowStart, h.getNow(), 'fallback backward jump re-anchors windowStart');
+        ok('bgKeepAlive resists +6h/-6h wall-clock jumps and preserves usedMs on fallback');
+    }
+
+    // 43. questRetryAfter honors Retry-After response headers alongside body.retry_after
+    {
+        const h = createHarness();
+        assert.equal(h.internal.questRetryAfter({ headers: { 'retry-after': '12' } }), 12000);
+        assert.equal(h.internal.questRetryAfter({ headers: { 'Retry-After': '30' } }), 30000);
+        assert.equal(h.internal.questRetryAfter({ headers: { get: k => (k === 'retry-after' ? '45' : null) } }), 45000);
+        assert.equal(h.internal.questRetryAfter({ body: { retry_after: 5 }, headers: { 'retry-after': '99' } }), 5000);
+        assert.equal(h.internal.questRetryAfter({ status: 429 }), 60000);
+        ok('questRetryAfter reads Retry-After headers and keeps body.retry_after priority');
     }
 
     console.log(`\nissue regressions OK: ${passed}/${passed} passed`);

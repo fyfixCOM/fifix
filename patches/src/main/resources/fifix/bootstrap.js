@@ -3176,7 +3176,7 @@
         }
         // Discord's Dispatcher (584) has no way to remove an interceptor: once added, it only reads the switch.
         if (!debugLog.flux) {
-            const dispatcher = inspectedExport(572, "default");
+            const dispatcher = fifixFlux(inspectedExport(572, "default"));
             if (dispatcher && typeof dispatcher.addInterceptor === "function") try {
                 dispatcher.addInterceptor(action => {
                     try {
@@ -4327,6 +4327,19 @@
         };
         fluxFacades.set(d, facade);
         return facade;
+    }
+    // Guard Store.addChangeListener callbacks so an uncaught throw inside a UI/feature listener cannot abort
+    // Store.emitChange() during Flux dispatch, while returning an exact unsubscribe function.
+    function safeStoreListen(store, fn, label) {
+        if (!store || typeof store.addChangeListener !== "function" || typeof fn !== "function") return () => {};
+        const wrapped = function () {
+            try { return fn.apply(this, arguments); }
+            catch (error) { try { dlog("W", "store", "listener" + (label ? " " + label : "") + " failed: " + dlogText(error)); } catch (_) { void _; } }
+        };
+        try { store.addChangeListener(wrapped); } catch (_) { return () => {}; }
+        return () => {
+            try { if (typeof store.removeChangeListener === "function") store.removeChangeListener(wrapped); } catch (_) { void _; }
+        };
     }
     // Every init below needs the Flux module, and each one is written to bail out when it is missing. They were called
     // from the dispatcher shim (#584), which 355.10 no longer uses for Flux, so all of them silently did nothing.
@@ -6704,7 +6717,10 @@
     }
     function questRetryAfter(error) {
         const body = error && error.body, value = body && (body.retry_after != null ? body.retry_after : body.retryAfter);
-        const seconds = Number(value != null ? value : error && error.retryAfter);
+        const hdrs = error && error.headers;
+        const hVal = hdrs && (typeof hdrs.get === "function" ? hdrs.get("retry-after") : (hdrs["retry-after"] != null ? hdrs["retry-after"] : hdrs["Retry-After"]));
+        const raw = value != null ? value : (error && error.retryAfter != null ? error.retryAfter : hVal);
+        const seconds = Number(raw);
         return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 86400) * 1000 : error && error.status === 429 ? 60000 : 0;
     }
     function questTime(value) {
@@ -6848,7 +6864,11 @@
             if (questIsAuthFailure(error)) { questPauseOnAuth(error, questName(item)); return; }
             const wait = questRetryAfter(error);
             if (wait) quest.enrollBlockedUntil = Date.now() + wait;
-            if (error && error.status === 403) quest.enrollBlockedUntil = Math.max(quest.enrollBlockedUntil, Date.now() + QUEST_REFUSED_MS);
+            if (error && error.status === 403) {
+                quest.enrollBlockedUntil = Math.max(quest.enrollBlockedUntil, Date.now() + QUEST_REFUSED_MS);
+                const errCode = error.body && error.body.code;
+                dlog("W", "quests", "paused quest auto-enroll for 6h after HTTP 403" + (errCode != null ? " (code " + errCode + ")" : ""));
+            }
             // Only a real answer from Discord (refused, captcha) leaves the Quest alone for hours. No connection
             // means Discord never saw the request, so it's tried again sooner.
             const refused = error && Number.isFinite(error.status) && error.status > 0;
@@ -12765,9 +12785,9 @@
         React.useEffect(() => {
             const stores = [inspectedExport(7030, "default"), inspectedExport(7031, "default")].filter(store => store && typeof store.addChangeListener === "function");
             const update = () => setCount(messageRequestCount());
-            stores.forEach(store => store.addChangeListener(update));
+            const unsubs = stores.map(store => safeStoreListen(store, update, "msgRequests"));
             update();
-            return () => stores.forEach(store => { try { store.removeChangeListener(update); } catch (_) { void _; } });
+            return () => unsubs.forEach(u => u());
         }, []);
         return count;
     }
@@ -13810,7 +13830,47 @@
     const BG_DATASYNC_WINDOW_MS = 24 * 60 * 60 * 1000, BG_DATASYNC_BUDGET_MS = 4 * 60 * 60 * 1000;
     const BG_DATASYNC_FILE = "fifix-bg-budget.json", BG_DATASYNC_SAVE_GAP_MS = 5 * 60 * 1000;
     const bgKeepAlive = {active:false, title:"", content:"", socketHooked:false, pauseHooked:false, fg:null, setIsPaused:null,
-        windowStart:0, usedMs:0, startedAt:0, budgetTimer:undefined, exhaustedLogged:false, budgetLoaded:false, lastSavedAt:0};
+        windowStart:0, windowMono:null, windowBaseAge:0, usedMs:0, startedAt:0, startedMono:null,
+        budgetTimer:undefined, exhaustedLogged:false, budgetLoaded:false, lastSavedAt:0, lastSavedMono:null};
+    function bgMonoNow() {
+        try {
+            const p = global.performance;
+            if (p && typeof p.now === "function") {
+                const v = p.now();
+                if (Number.isFinite(v) && v >= 0) return v;
+            }
+        } catch (_) { void _; }
+        return null;
+    }
+    function bgLiveElapsed(now) {
+        if (!bgKeepAlive.startedAt) return 0;
+        const mono = bgMonoNow();
+        if (bgKeepAlive.startedMono !== null && mono !== null) return Math.max(0, mono - bgKeepAlive.startedMono);
+        return Math.max(0, now - bgKeepAlive.startedAt);
+    }
+    function bgWindowElapsed(now) {
+        if (!bgKeepAlive.windowStart) return Infinity;
+        const mono = bgMonoNow();
+        if (bgKeepAlive.windowMono !== null && mono !== null) return bgKeepAlive.windowBaseAge + Math.max(0, mono - bgKeepAlive.windowMono);
+        if (now < bgKeepAlive.windowStart - 60000) {
+            // Backward wall-clock jump without a monotonic clock: re-anchor without clearing usedMs.
+            bgKeepAlive.windowStart = now;
+            if (bgKeepAlive.startedAt > now) bgKeepAlive.startedAt = now;
+            return 0;
+        }
+        return Math.max(0, now - bgKeepAlive.windowStart);
+    }
+    function bgResetWindow(now) {
+        const mono = bgMonoNow();
+        bgKeepAlive.windowStart = now; bgKeepAlive.windowMono = mono; bgKeepAlive.windowBaseAge = 0;
+        bgKeepAlive.usedMs = 0; bgKeepAlive.exhaustedLogged = false;
+        if (bgKeepAlive.startedAt) { bgKeepAlive.startedAt = now; bgKeepAlive.startedMono = mono; }
+    }
+    function bgSaveDue(now) {
+        const mono = bgMonoNow();
+        if (bgKeepAlive.lastSavedMono !== null && mono !== null) return mono - bgKeepAlive.lastSavedMono >= BG_DATASYNC_SAVE_GAP_MS;
+        return now < bgKeepAlive.lastSavedAt || now - bgKeepAlive.lastSavedAt >= BG_DATASYNC_SAVE_GAP_MS;
+    }
     function bgDataSyncRestricted() {
         return (Number(RN && RN.Platform && RN.Platform.Version) || 0) >= 35;
     }
@@ -13823,9 +13883,12 @@
     function bgDataSyncSave(now) {
         if (!files || typeof files.writeFile !== "function" || !bgKeepAlive.windowStart) return;
         const ts = typeof now === "number" ? now : Date.now();
-        const live = bgKeepAlive.startedAt ? Math.max(0, ts - bgKeepAlive.startedAt) : 0;
-        const payload = JSON.stringify({windowStart:bgKeepAlive.windowStart, usedMs:Math.min(BG_DATASYNC_WINDOW_MS, Math.round(bgKeepAlive.usedMs + live))});
+        const live = bgLiveElapsed(ts);
+        const winElapsed = bgWindowElapsed(ts);
+        const wsOut = Number.isFinite(winElapsed) ? Math.round(ts - Math.min(BG_DATASYNC_WINDOW_MS, winElapsed)) : bgKeepAlive.windowStart;
+        const payload = JSON.stringify({windowStart:wsOut, usedMs:Math.min(BG_DATASYNC_WINDOW_MS, Math.round(bgKeepAlive.usedMs + live))});
         bgKeepAlive.lastSavedAt = ts;
+        bgKeepAlive.lastSavedMono = bgMonoNow();
         try { Promise.resolve().then(() => files.writeFile("documents", BG_DATASYNC_FILE, payload, "utf8")).catch(() => {}); } catch (_) { void _; }
     }
     function bgDataSyncArmTimer(remaining) {
@@ -13853,7 +13916,11 @@
                 const now = Date.now();
                 if (!Number.isFinite(ws) || ws <= 0 || !Number.isFinite(used) || used < 0 || ws > now + 60000) return;
                 if (now - ws >= BG_DATASYNC_WINDOW_MS) return;
-                if (!bgKeepAlive.windowStart || ws < bgKeepAlive.windowStart) bgKeepAlive.windowStart = ws;
+                if (!bgKeepAlive.windowStart || ws < bgKeepAlive.windowStart) {
+                    bgKeepAlive.windowStart = ws;
+                    bgKeepAlive.windowBaseAge = Math.max(0, now - ws);
+                    bgKeepAlive.windowMono = bgMonoNow();
+                }
                 bgKeepAlive.usedMs = Math.min(BG_DATASYNC_WINDOW_MS, bgKeepAlive.usedMs + used);
                 if (bgKeepAlive.active && bgDataSyncRestricted()) {
                     const rem = bgDataSyncRemaining(now);
@@ -13871,11 +13938,8 @@
         } catch (_) { void _; }
     }
     function bgDataSyncRemaining(now) {
-        if (!bgKeepAlive.windowStart || now - bgKeepAlive.windowStart >= BG_DATASYNC_WINDOW_MS) {
-            bgKeepAlive.windowStart = now; bgKeepAlive.usedMs = 0; bgKeepAlive.exhaustedLogged = false;
-            if (bgKeepAlive.startedAt) bgKeepAlive.startedAt = now;
-        }
-        const live = bgKeepAlive.startedAt ? Math.max(0, now - bgKeepAlive.startedAt) : 0;
+        if (!bgKeepAlive.windowStart || bgWindowElapsed(now) >= BG_DATASYNC_WINDOW_MS) bgResetWindow(now);
+        const live = bgLiveElapsed(now);
         return Math.max(0, BG_DATASYNC_BUDGET_MS - (bgKeepAlive.usedMs + live));
     }
     function isAppActive() {
@@ -13930,11 +13994,13 @@
         bgKeepAlive.budgetTimer = undefined;
         if (bgKeepAlive.startedAt) {
             const now = Date.now();
-            if (!bgKeepAlive.windowStart || now - bgKeepAlive.windowStart >= BG_DATASYNC_WINDOW_MS) {
-                bgKeepAlive.windowStart = now; bgKeepAlive.usedMs = 0; bgKeepAlive.exhaustedLogged = false;
+            if (!bgKeepAlive.windowStart || bgWindowElapsed(now) >= BG_DATASYNC_WINDOW_MS) {
+                bgResetWindow(now);
+            } else {
+                bgKeepAlive.usedMs += bgLiveElapsed(now);
             }
-            bgKeepAlive.usedMs += Math.max(0, now - bgKeepAlive.startedAt);
             bgKeepAlive.startedAt = 0;
+            bgKeepAlive.startedMono = null;
             bgDataSyncSave(now);
         }
         const fg = bgKeepAlive.fg || inspectedExport(8857, "default");
@@ -13974,7 +14040,7 @@
             badgeBusy && badges.current ? tr("Playing {name}", {name:badges.current.game.name}) :
             badgeBusy ? tr("Completing badges") : tr("Activity notifications");
         if (bgKeepAlive.active && bgKeepAlive.title === title && bgKeepAlive.content === content && fg) {
-            if (restricted && bgKeepAlive.startedAt && now - bgKeepAlive.lastSavedAt >= BG_DATASYNC_SAVE_GAP_MS) bgDataSyncSave(now);
+            if (restricted && bgKeepAlive.startedAt && bgSaveDue(now)) bgDataSyncSave(now);
             return;
         }
         if (fg && typeof fg.updateServiceHandler === "function") {
@@ -13982,9 +14048,10 @@
             bgKeepAlive.active = true; bgKeepAlive.title = title; bgKeepAlive.content = content;
             if (restricted && !wasActive) {
                 bgKeepAlive.startedAt = now;
+                bgKeepAlive.startedMono = bgMonoNow();
                 bgDataSyncArmTimer(remaining);
                 bgDataSyncSave(now);
-            } else if (restricted && bgKeepAlive.startedAt && now - bgKeepAlive.lastSavedAt >= BG_DATASYNC_SAVE_GAP_MS) {
+            } else if (restricted && bgKeepAlive.startedAt && bgSaveDue(now)) {
                 bgDataSyncSave(now);
             }
             try {
@@ -14514,8 +14581,8 @@
         React.useEffect(() => {
             const stores = [userStore, presenceStore, userNotif.relationships || (userNotif.relationships = inspectedExport(5248, "default"))].filter(Boolean);
             const wake = () => redraw(n => n + 1);
-            stores.forEach(s => { try { if (typeof s.addChangeListener === "function") s.addChangeListener(wake); } catch (_) { void _; } });
-            return () => stores.forEach(s => { try { if (typeof s.removeChangeListener === "function") s.removeChangeListener(wake); } catch (_) { void _; } });
+            const unsubs = stores.map(s => safeStoreListen(s, wake, "userNotif"));
+            return () => unsubs.forEach(u => u());
         }, []);
         if (!React || !RN) return null;
         const theme = useThemed("userNotif", c => ({ring:{backgroundColor:c.CARD_BACKGROUND_DEFAULT}, row:{backgroundColor:c.CARD_BACKGROUND_DEFAULT},
@@ -15357,8 +15424,8 @@
             try { if (enabled("accountSwitcher") && typeof validate === "function") validate(); } catch (_) { void _; }
             const wake = () => forceUpdate(n => n + 1);
             const stores = [userStore, accountSwitcherStore()].filter(Boolean);
-            stores.forEach(s => { try { if (typeof s.addChangeListener === "function") s.addChangeListener(wake); } catch (_) { void _; } });
-            return () => stores.forEach(s => { try { if (typeof s.removeChangeListener === "function") s.removeChangeListener(wake); } catch (_) { void _; } });
+            const unsubs = stores.map(s => safeStoreListen(s, wake, "accountSwitcher"));
+            return () => unsubs.forEach(u => u());
         }, []);
         if (!React || !RN) return null;
         const Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Row = ui.TableRow;
@@ -16226,8 +16293,7 @@
             if (!voiceOptions.asked && typeof fetchSounds === "function") { voiceOptions.asked = true; try { fetchSounds(); } catch (_) { void _; } }
             if (!store || typeof store.addChangeListener !== "function") return undefined;
             const fn = () => refresh(n => n + 1);
-            store.addChangeListener(fn);
-            return () => { try { store.removeChangeListener(fn); } catch (_) { void _; } };
+            return safeStoreListen(store, fn, "voiceSounds");
         }, []);
         return voiceSoundLists();
     }
@@ -17420,8 +17486,7 @@
                 try { if (translate.foreign.get(channelId) !== true && translateScanChannel(channelId)) bump(n => n + 1); } catch (_) { void _; }
             };
             check();
-            msgStore.addChangeListener(check);
-            return () => msgStore.removeChangeListener(check);
+            return safeStoreListen(msgStore, check, "translateBar");
         }, [channelId, settings.translate, settings.translateMode, settings.translateAsk, settings.translateTarget, settings.translateLanguage]);
         const s = useTranslateBarStyles();
         if (!translateBarShown(channelId) || expandBar.expanded) return null;
@@ -23610,7 +23675,7 @@
             // Keep SCREEN_SHARE FGS alive up to 35s for Android 14-17 MediaProjection consent dialogs,
             // clearing immediately as soon as Discord dispatches STREAM_CREATE or a self-stream voice update.
             try {
-                const disp = inspectedExport(572, "default");
+                const disp = fifixFlux(inspectedExport(572, "default"));
                 if (disp && typeof disp.subscribe === "function" && typeof disp.unsubscribe === "function") {
                     const me = currentId();
                     const onStreamLive = evt => {
@@ -29940,40 +30005,48 @@
                 const reserve = shared.get();
                 if (!(reserve > 0)) return origMax();
                 const keys = kbFn();
-                const keyboard = keys.keyboardType !== systemKbType ? keys.customKeyboardHeight : keys.keyboardHeight;
+                const keyboard = keys && keys.keyboardType !== systemKbType ? (keys.customKeyboardHeight || 0) : ((keys && keys.keyboardHeight) || 0);
                 const win = winFn({ignoreKeyboard:true});
-                const bottom = keyboard > 0 ? 0 : insets ? insets().bottom || 0 : 16;
+                if (!win || !(win.height > 0)) return origMax();
+                const ins = keyboard > 0 || !insets ? null : insets();
+                const bottom = keyboard > 0 ? 0 : ins ? (ins.bottom || 0) : 16;
                 return Math.max(minH * 2, win.height - keyboard - bottom - reserve);
             };
             max.__closure = {origMax, shared, getKeyboardStateWorklet:kbFn, KeyboardTypes:{SYSTEM:systemKbType},
                 getWindowDimensionsWorklet:winFn, MIN_HEIGHT:minH, insets};
             max.__workletHash = 7391842650013;
-            max.__initData = {code:"function fifixExpandMax(){const{origMax,shared,getKeyboardStateWorklet,KeyboardTypes,getWindowDimensionsWorklet,MIN_HEIGHT,insets}=this.__closure;" +
+            // Parenthesize worklet source: Reanimated's valueUnpacker evaluates __initData.code directly without
+            // wrapping it, so a bare FunctionDeclaration evaluates to undefined and throws on .bind() (#11).
+            max.__initData = {code:"(function fifixExpandMax(){const{origMax,shared,getKeyboardStateWorklet,KeyboardTypes,getWindowDimensionsWorklet,MIN_HEIGHT,insets}=this.__closure;" +
                 "const reserve=shared.get();if(!(reserve>0)){return origMax();}" +
-                "const keys=getKeyboardStateWorklet();const keyboard=keys.keyboardType!==KeyboardTypes.SYSTEM?keys.customKeyboardHeight:keys.keyboardHeight;" +
-                "const win=getWindowDimensionsWorklet({ignoreKeyboard:true});const bottom=keyboard>0?0:insets?insets().bottom||0:16;" +
-                "return Math.max(MIN_HEIGHT*2,win.height-keyboard-bottom-reserve);}"};
+                "const keys=getKeyboardStateWorklet();const keyboard=keys&&keys.keyboardType!==KeyboardTypes.SYSTEM?(keys.customKeyboardHeight||0):((keys&&keys.keyboardHeight)||0);" +
+                "const win=getWindowDimensionsWorklet({ignoreKeyboard:true});if(!win||!(win.height>0)){return origMax();}" +
+                "const ins=keyboard>0||!insets?null:insets();const bottom=keyboard>0?0:ins?(ins.bottom||0):16;" +
+                "return Math.max(MIN_HEIGHT*2,win.height-keyboard-bottom-reserve);})"};
+            const easingLinear = easingObj.linear;
             const timing = function (contentSize, minHeight) {
                 const cap = max();
                 const value = shared.get() > 0 ? cap : Math.min(Math.max(contentSize, minHeight), cap);
-                return wtFn(value, {duration:fastDur, easing:easingObj.linear});
+                return wtFn(value, {duration:fastDur, easing:easingLinear});
             };
-            timing.__closure = {max, shared, withTiming:wtFn, timingFastDuration:fastDur, Easing:easingObj};
+            timing.__closure = {max, shared, withTiming:wtFn, timingFastDuration:fastDur, Easing:{linear:easingLinear}};
             timing.__workletHash = 7391842650027;
-            timing.__initData = {code:"function fifixExpandTiming(contentSize,minHeight){const{max,shared,withTiming,timingFastDuration,Easing}=this.__closure;" +
+            timing.__initData = {code:"(function fifixExpandTiming(contentSize,minHeight){const{max,shared,withTiming,timingFastDuration,Easing}=this.__closure;" +
                 "const cap=max();const value=shared.get()>0?cap:Math.min(Math.max(contentSize,minHeight),cap);" +
-                "return withTiming(value,{duration:timingFastDuration,easing:Easing.linear});}"};
+                "return withTiming(value,{duration:timingFastDuration,easing:Easing.linear});})"};
             // From the JS thread the answer is worked out here from plain numbers (a shared value just set from JS may not have
             // reached the UI thread yet, so reading it back would give the old answer).
             const cap = function (reserve) {
                 if (!(reserve > 0)) return origMax();
                 const keys = kbFn();
-                const keyboard = keys.keyboardType !== systemKbType ? keys.customKeyboardHeight : keys.keyboardHeight;
+                const keyboard = keys && keys.keyboardType !== systemKbType ? (keys.customKeyboardHeight || 0) : ((keys && keys.keyboardHeight) || 0);
                 const win = winFn({ignoreKeyboard:true});
-                const bottom = keyboard > 0 ? 0 : insets ? insets().bottom || 0 : 16;
+                if (!win || !(win.height > 0)) return origMax();
+                const ins = keyboard > 0 || !insets ? null : insets();
+                const bottom = keyboard > 0 ? 0 : ins ? (ins.bottom || 0) : 16;
                 return Math.max(minH * 2, win.height - keyboard - bottom - reserve);
             };
-            expandBar.worklets = {max, timing, cap, withTiming:wtFn, duration:fastDur, easing:easingObj.linear};
+            expandBar.worklets = {max, timing, cap, withTiming:wtFn, duration:fastDur, easing:easingLinear};
             return replaceValue(replaceValue(exports, "getChatInputMaxHeightWorklet", max), "getChatInputHeightAnimationTimingWorklet", timing);
         } catch (error) {
             if (settings.debugLog) try { dlog("W", "hooks", "expand message bar: " + dlogText(error)); } catch (_) { void _; }

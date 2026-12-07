@@ -1335,28 +1335,55 @@ def check_risk_tiers():
 
 
 def check_languages():
-    """Every language file the index lists exists, is valid JSON and keeps every {placeholder} of the English text."""
+    """Every language file is valid JSON, non-empty, keeps {placeholders}, and meets CLDR plural categories."""
     import re
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from i18n_review import FORMS
     folder = ROOT / "patches/src/main/resources/fifix/i18n"
     codes = [line.strip() for line in (folder / "index.txt").read_text().splitlines() if line.strip()]
+    found = json.loads(subprocess.check_output(["node", ROOT / "scripts/i18n_strings.cjs"], cwd=ROOT, text=True, encoding="utf-8"))
+    plurals = json.loads(subprocess.check_output(["node", ROOT / "scripts/i18n_plurals.cjs"], cwd=ROOT, text=True, encoding="utf-8"))
+    same_counts = {}
     for code in codes:
         pack = json.loads((folder / f"{code}.json").read_text(encoding="utf-8"))
         strings = pack.get("strings")
         if pack.get("code") != code or not isinstance(strings, dict) or not strings:
             raise SystemExit(f"i18n/{code}.json: bad header")
+        req_forms = set(FORMS.get(code, ("other",)))
+        same = 0
         for english, value in strings.items():
             needed = set(re.findall(r"\{\w+\}", english))
-            for text in (value.values() if isinstance(value, dict) else [value]):
-                if not isinstance(text, str) or set(re.findall(r"\{\w+\}", text)) != needed:
+            if isinstance(value, dict):
+                missing_forms = sorted(req_forms - set(value.keys()))
+                if missing_forms:
+                    raise SystemExit(f"i18n/{code}.json: {english!r} missing CLDR plural forms {missing_forms}")
+                texts = list(value.values())
+            elif isinstance(value, str):
+                if value == english:
+                    same += 1
+                    if english in plurals and english not in {"{n} dp", "{n} s", "{n} min", "{n}%"} and not (code == "fr" and english == "{n} minutes"):
+                        raise SystemExit(f"i18n/{code}.json: plural key {english!r} is still untranslated English")
+                texts = [value]
+            else:
+                raise SystemExit(f"i18n/{code}.json: {english!r} must be string or plural object")
+            for text in texts:
+                if not isinstance(text, str) or not text.strip():
+                    raise SystemExit(f"i18n/{code}.json: {english!r} must not be empty")
+                if " || " in text:
+                    raise SystemExit(f"i18n/{code}.json: {english!r} leaked plural separator ' || '")
+                if set(re.findall(r"\{\w+\}", text)) != needed:
                     raise SystemExit(f"i18n/{code}.json: {english!r} must keep {sorted(needed)}")
-    # Every text Fifix passes through tr()/pl() ships translated, so a new row can't appear in English only.
-    found = json.loads(subprocess.check_output(["node", ROOT / "scripts/i18n_strings.cjs"], cwd=ROOT, text=True, encoding="utf-8"))
-    for code in codes:
-        strings = json.loads((folder / f"{code}.json").read_text(encoding="utf-8"))["strings"]
+        # Every text Fifix passes through tr()/pl() ships translated, so a new row can't appear in English only.
         missing = [english for english in found if english not in strings]
         if missing:
             raise SystemExit(f"i18n/{code}.json: {len(missing)} untranslated, first: {missing[:5]}")
-    print(f"Languages: {len(codes)}", flush=True)
+        same_counts[code] = same
+    lo = min(same_counts.values())
+    hi = max(same_counts.values())
+    print(f"Languages: {len(codes)} (English-identical per locale: {lo}–{hi}, total {sum(same_counts.values())})", flush=True)
+    high = [(c, n) for c, n in sorted(same_counts.items()) if n > 120]
+    if high:
+        print("  i18n note (>120 English-identical): " + ", ".join(f"{c}={n}" for c, n in high), flush=True)
 
 
 def release_summary():
