@@ -1072,7 +1072,7 @@ val hiddenChannels = bundledPlugin("hiddenChannels", "Show hidden channels", "Ch
 
 internal const val REPLY_PREVIEW = "Lcom/discord/chat/presentation/message/MessageViewReplyPreview;"
 internal const val REPLY_LAMBDA_CLASS = "Lad/d;"
-internal const val REPLY_BINDING = "Lq8/b0;"
+internal const val REPLY_BINDING = "Lfb/c0;"
 internal const val BRIDGE_MESSAGE = "Lcom/discord/chat/bridge/Message;"
 /** Instructions [pastelReplyText] adds at index 0 of [REPLY_LAMBDA_CLASS]->invoke, counting the nop its label lands on. */
 internal const val PASTEL_REPLY_GUARD_SIZE = 27
@@ -1080,8 +1080,8 @@ internal const val PASTEL_REPLY_GUARD_SIZE = 27
 /**
  * Discord's reply preview paints the quoted text in one theme color, set once when the view is made, and
  * never reads the message's textColor, so Pastelize's "Color message text" never reached replies (#45).
- * In 352.17 R8 merged the reply text lambda into [REPLY_LAMBDA_CLASS]->invoke (case 7): running at index 0
- * when `d == 7` (`v` is [BRIDGE_MESSAGE], `i` is [REPLY_PREVIEW]), this sets `replyText` (`H`) to the replied
+ * In 355.10 R8 merged the reply text lambda into [REPLY_LAMBDA_CLASS]->invoke (case 16): running at index 0
+ * when `d == 16` (`v` is [BRIDGE_MESSAGE], `i` is [REPLY_PREVIEW]), this sets `replyText` (`M` on `U`) to the replied
  * message's `textColor`, or Discord's theme default when null, using only `v0-v2` before Discord overwrites them.
  */
 internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod) {
@@ -1093,7 +1093,7 @@ internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.
     method.addInstructions(0, """
         move-object/from16 v0, p0
         iget v1, v0, $REPLY_LAMBDA_CLASS->d:I
-        const/16 v2, 0x7
+        const/16 v2, 0x10
         if-ne v1, v2, :fifix_reply_text
         iget-object v2, v0, $REPLY_LAMBDA_CLASS->v:Ljava/lang/Object;
         instance-of v1, v2, $BRIDGE_MESSAGE
@@ -1102,9 +1102,9 @@ internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.
         invoke-virtual {v2}, $BRIDGE_MESSAGE->getTextColor()Ljava/lang/Integer;
         move-result-object v1
         if-nez v1, :fifix_reply_color
-        invoke-static {}, Luh/k0;->a()Luh/i;
+        invoke-static {}, Ljk/l0;->a()Ljk/i;
         move-result-object v1
-        invoke-virtual {v1}, Luh/i;->A()I
+        invoke-virtual {v1}, Ljk/i;->F()I
         move-result v1
         goto :fifix_reply_set
         :fifix_reply_color
@@ -1115,8 +1115,8 @@ internal fun pastelReplyText(method: app.morphe.patcher.util.proxy.mutableTypes.
         instance-of v2, v0, $REPLY_PREVIEW
         if-eqz v2, :fifix_reply_text
         check-cast v0, $REPLY_PREVIEW
-        iget-object v0, v0, $REPLY_PREVIEW->P:$REPLY_BINDING
-        iget-object v0, v0, $REPLY_BINDING->H:Ljava/lang/Object;
+        iget-object v0, v0, $REPLY_PREVIEW->U:$REPLY_BINDING
+        iget-object v0, v0, $REPLY_BINDING->M:Ljava/lang/Object;
         check-cast v0, Lcom/discord/chat/presentation/message/view/MessageContentView;
         invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTextColor(I)V
         :fifix_reply_text

@@ -828,6 +828,7 @@ def build():
     check_hook_audit()
     check_features_behaviour()
     check_new_features_behaviour()
+    check_issue_regressions()
     check_early_modules_behaviour()
     check_typing_indicator_unlock()
     check_premium_gates()
@@ -1101,16 +1102,31 @@ def check_branding():
 
 
 def icon_map_json():
-    """352.17 icon module id -> the id this Discord build uses, for every icon the runtime names."""
-    import re
+    """352.17 icon module id -> the id this Discord build uses, for every stale icon the runtime names."""
+    import gzip, re
     table = json.loads((ROOT / "data/modmap.json").read_text(encoding="utf-8"))
     exact = {int(k): int(v["to"]) for k, v in table.items()
-             if v.get("confidence") == "exact" and int(v["to"]) != int(k)}
+             if v.get("confidence") == "exact" and v.get("what", "").endswith("Icon") and int(v["to"]) != int(k)}
+    index_exports = {}
+    indexes = sorted((ROOT / "data").glob("module_index_*.json.gz"))
+    if indexes:
+        with gzip.open(indexes[-1], "rt", encoding="utf-8") as fh:
+            index_exports = json.load(fh).get("exports", {})
     source = (ROOT / "patches/src/main/resources/fifix/bootstrap.js").read_text(encoding="utf-8")
     used = set()
+    stale = set()
+    for mid_s, name in re.findall(r'\b(\d{2,5})\s*,\s*["\']([A-Z][A-Za-z0-9_]*Icon)["\']', source):
+        mid = int(mid_s)
+        used.add(mid)
+        if not index_exports or name not in index_exports.get(mid_s, ()):
+            stale.add(mid)
     for pattern in (r'\[(\d{2,5}), "', r'bcIcon\((\d{2,5}),', r'rowIcon\((\d{2,5}),', r'iconModule\((\d{2,5}),'):
-        used |= {int(m) for m in re.findall(pattern, source)}
-    mapping = {old: new for old, new in sorted(exact.items()) if old in used}
+        for mid_s in re.findall(pattern, source):
+            mid = int(mid_s)
+            if mid not in used:
+                used.add(mid)
+                stale.add(mid)
+    mapping = {old: new for old, new in sorted(exact.items()) if old in stale}
     print(f"Icon map: {len(mapping)} of {len(used)} named icon modules renumbered for this build", flush=True)
     return ",".join(f'"{old}":{new}' for old, new in mapping.items())
 
@@ -1292,6 +1308,16 @@ def check_new_features_behaviour():
     """The round-13 features, checked by behaviour: redaction, hidden message, send guard, Save row, reminder, pronouns."""
     import subprocess
     result = subprocess.run(["node", str(ROOT / "tests/new_features_behaviour.cjs")], cwd=ROOT,
+                            text=True, capture_output=True)
+    if result.returncode != 0:
+        raise SystemExit(result.stdout + result.stderr)
+    print(result.stdout.strip(), flush=True)
+
+
+def check_issue_regressions():
+    """Regression suite for #5/#6/#7 and audit fixes (Flux isolation, Quests/Badges auth stop, defaults/backup, API 35+ FGS cap)."""
+    import subprocess
+    result = subprocess.run(["node", str(ROOT / "tests/issue_regressions.cjs")], cwd=ROOT,
                             text=True, capture_output=True)
     if result.returncode != 0:
         raise SystemExit(result.stdout + result.stderr)
