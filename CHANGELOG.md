@@ -1,3 +1,15 @@
+## [0.1.12](https://github.com/fyfixCOM/fifix/compare/v0.1.11...v0.1.12) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **Discord - Flux cache-reset & missing server list:** Isolated all Fifix Flux subscribers, interceptors, `dispatchEvent`, `debugLog` interceptor, `experimentsEnable`, `rememberDeleted`, `onStreamLive`, and `Store.addChangeListener` callbacks (`platformChanged`, `currentId`/`reviewUserChanged`, `questsChanged`, `badgeStore`, `TranslateBar`, `localeStore`) so uncaught throws cannot reject `Dispatcher._dispatch()` and wipe `GuildStore` via `CLEAR_CACHES` + `RESET_SOCKET` ([#5](https://github.com/fyfixCOM/fifix/issues/5), [#7](https://github.com/fyfixCOM/fifix/issues/7))
+* **Discord - Quest & Badge Completer safety:** Changed default Quest modes to safe native Video Quests only (desktop-spoofed Play and Activity quests are now opt-in off to avoid server-side `4004` logouts on Android OkHttp); added immediate pause without closing heartbeats or retries on HTTP `401` / Discord error codes `40001`, `40002`, and `50014`, 6-hour `403` desktop/enroll cooldown, auto-resume when turning off Play/Activity, and matching `401` stop in Badge Completer ([#6](https://github.com/fyfixCOM/fifix/issues/6))
+* **Discord - 355.10 DEX/R8 & native extensions:** Updated Discord 355.10 R8 reflection references for `BackgroundMedia`, `Diagnostics`, `SystemEmoji`, `SystemColors`, and `pastelReplyText` reply color hook, plus stale icon remappings in `data/modmap.json` and `icon_map_json()`
+* **Discord - Settings defaults & Backup/restore:** Derived `defaultSettings()` directly from `settings` (fixing 115 drifted defaults — 114 boolean sub-options and `typingAvatarsMax` `0` vs `3` — that broke fresh-install backup counts and Reset to defaults), dropped unused `saveAttachmentsAsk`, preserved active built-in themes and `pinnedFeatures` across backup/restore, and wrapped `sanitizeCustomIconPack()` in `try/catch`
+* **Discord - Late Flux hook re-arming:** Added all 16 missing `Init`/`Attach` feature initializers to `rearmFeatureInits()` to match `case 572`
+* **Discord - URL decoding, archive & network logging:** Guarded all 6 `decodeURIComponent()` calls with `safeDecodeUri()` so literal `%` characters in theme/icon pack URLs or filenames no longer throw `URIError`; initialized `status.archive` to `"off"`, made `rawDeleted()` `BigInt`- and circular-reference-safe, added null guards on `exports.default` (`14603`/`6259`), fast-pathed `debugLog` `fetch` hook when disabled, and prevented duplicate `XMLHttpRequest` listeners on reused instances
+* **Discord - Android 15+ background keep-alive:** Capped `dataSync` foreground service usage at 4h/24h (with 2h headroom under Android's 6h hard limit) and persisted the rolling window in `fifix-bg-budget.json` across app restarts
+
 ## [0.1.11](https://github.com/fyfixCOM/fifix/compare/v0.1.10...v0.1.11) (2026-12-07)
 
 ### 🐛 Bug Fixes
