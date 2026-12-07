@@ -1,3 +1,12 @@
+## [0.1.15](https://github.com/fyfixCOM/fifix/compare/v0.1.14...v0.1.15) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **Discord - Expand message bar crash (`valueUnpacker`):** Fixed `com.facebook.jni.CppException: TypeError: Cannot read property 'bind' of undefined` on touch events when Expand message bar is enabled by wrapping `fifixExpandMax` and `fifixExpandTiming` `__initData.code` strings in parentheses so Reanimated's `valueUnpacker` evaluates them as function expressions instead of declarations returning `undefined`, added null guards for keyboard/window/inset reads, and narrowed `timing.__closure.Easing` to `{ linear }` ([#11](https://github.com/fyfixCOM/fifix/issues/11))
+* **Discord - Android 15+ background keep-alive clock jumps:** Fixed `bgKeepAlive` `4h/24h` `dataSync` safety budget miscounting elapsed duration across wall-clock jumps by measuring live session and in-session window elapsed time via monotonic `performance.now()` while preserving UTC `Date.now()` persistence in `fifix-bg-budget.json` across reboots, and re-anchoring without clearing `usedMs` on backward jumps when monotonic time is unavailable
+* **Discord - Flux/Store listener isolation & Quest logging:** Fixed two remaining direct Flux registrations (`debugLog` interceptor and `screenshare` listener) bypassing `fifixFlux()`, wrapped five React `Store.addChangeListener` hooks with a shared `safeStoreListen()` guard, logged response error codes when Quest auto-enroll hits HTTP `403`, and added `Retry-After` header support in `questRetryAfter()`
+* **Discord - Translation build validation:** Fixed `scripts/build.py` `check_languages()` not catching empty strings, leaked ` || ` separators, missing CLDR plural categories, or untranslated plural keys before release, and added per-locale English-identical count reporting
+
 ## [0.1.14](https://github.com/fyfixCOM/fifix/compare/v0.1.13...v0.1.14) (2026-12-07)
 
 ### 🐛 Bug Fixes
