@@ -1,3 +1,14 @@
+## [0.1.11](https://github.com/fyfixCOM/fifix/compare/v0.1.10...v0.1.11) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **Discord - Custom themes, AMOLED & Material You:** Fixed theme color table hook targeting `575`/`589` instead of `SemanticColors` (`577`) ([#4](https://github.com/fyfixCOM/fifix/issues/4))
+* **Discord - Flux Dispatcher & Nitro themes:** Fixed live Flux Dispatcher singleton ID (`584`/`504` → `572`), prevented `504` (`packages/flux`) from poisoning `fluxModule`, and fixed double-wrapping in `rearmDispatcher`, restoring Keep deleted messages, Nitro themes interceptor, notifications, removed alerts, quests, badges, call timer, auto-mute, and other Flux-driven features ([#4](https://github.com/fyfixCOM/fifix/issues/4))
+* **Discord - Confirmation dialogs & quick actions:** Fixed `AlertActionCreators` ID (`5542` → `6259`) for `alerts.show`, restoring `quickDelete`, `noConfirmPin`, `fastDeleteChannels`, and native Fifix confirmation alerts
+* **Discord - Avatars & media:** Fixed `AvatarUtils` ID (`1417` → `1414`) for `fullImages`, `serverEdit`, `saveMediaAssets`, `reverseImageSearch`, `patPat`, and `saveExpressions`
+* **Discord - Remove anything (`hideAnything`):** Fixed all 45 hooked module IDs for Discord 355.10 and separated `quickReactions` (`12670` `EmojiRow`) from `LongPressMessageActionSheet` (`12633`) so hiding quick reactions no longer breaks long-pressing messages
+* **Discord - Stale 355.10 module IDs:** Updated `serverEdit` local-edit safety guard (`8404`/`8405`/`20438` → `5177`), `hiddenChannels` facades (`8731`/`7015`/`7060`/`16402`/`16215`/`18786`/`10205` → `5155`/`5236`/`5238`), `splitMessages` (`11156`/`15662`/`11157`/`1072`), `accountSwitcher` (`14832`), `customIdle` (`1072`), `callTimer` (`16106`), `removedAlerts`/`serverInfo` (`8137`/`6907`/`8404`), `StickersStore` (`7010`), `noteIndicators` (`15776`), `keepScreenAwake` (`12897`), `unlockStreamQuality` (`15636`), `statusPresets` (`9540`), `autoMuteNewGuilds` (`7883`), `appIcons` (`15316`), `readAll` (`19064`), and `reviewUI`/`cleanLinks` (`575`/`8106`/`7946`)
+
 ## [0.1.10](https://github.com/fyfixCOM/fifix/compare/v0.1.9...v0.1.10) (2026-12-07)
 
 ### 🐛 Bug Fixes
