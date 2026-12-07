@@ -1,3 +1,11 @@
+## [0.1.13](https://github.com/fyfixCOM/fifix/compare/v0.1.12...v0.1.13) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* **Discord - Servers, role colors & reconnect loop:** Fixed synchronous circular module initialization in `case 572` (`autoMuteNewGuildsInit` calling `inspectedExport(5177)` while `AuthenticationStore` `#502` was still mid-factory), which left `GuildStore` holding `AuthenticationStore = undefined` and threw `Cannot read property 'getId' of undefined` on every `GUILD_MEMBER_ADD` — stopping repeated `CLEAR_CACHES` + `RESET_SOCKET` loops, missing username role colors, empty server panels, and *"Oops, something went wrong"* connection popups ([#8](https://github.com/fyfixCOM/fifix/issues/8))
+* **Discord - Early module activation & lazy re-hooking:** Fixed synchronous cross-store `require()` calls during `activateModule()` by tracking `activatingDepth` and deferring lookups in `keepScreenAwake` (also skipping `#12897`/`#5209` while disabled), `userNotif` (`#5248`/`#6058`), `customThemes`/`iconPacks` (`#1192`/`#5323` during `#577`/`#578`/`#579`), `backgroundSync` (`#8857`), `rearmDispatcher` (`#6362`), `later()` without timers, and the 120-module self-test probe, and tightened `rehookNow()` to skip missing or uninitialized Metro module entries ([#8](https://github.com/fyfixCOM/fifix/issues/8))
+* **Discord - Owner and mod tags (`staffTag`):** Fixed `staffTagKind()` caching `null` for 30 seconds before `GuildStore`, `GuildMemberStore`, or `GuildRoleStore` hydrated, preventing temporary missing `Owner`/`Admin`/`Manager`/`Mod` tags on startup ([#8](https://github.com/fyfixCOM/fifix/issues/8))
+
 ## [0.1.12](https://github.com/fyfixCOM/fifix/compare/v0.1.11...v0.1.12) (2026-12-07)
 
 ### 🐛 Bug Fixes
