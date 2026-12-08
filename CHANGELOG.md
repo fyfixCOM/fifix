@@ -1,3 +1,25 @@
+## [0.1.16](https://github.com/fyfixCOM/fifix/compare/v0.1.15...v0.1.16) (2026-12-08)
+
+### ✨ New Features
+
+* **Discord - Local user nicknames (`localNicknames`):** Added an offline nickname manager (up to 200 entries) supporting replace, before, and after display formats across chat authors and replies, quick editing from the message long-press sheet, and full standalone module selection
+* **Discord - Auto-close server folders (`betterFolders`):** Added a single-open folder accordion with optional startup collapse, collapse-all action, mid-dispatch Flux deferral, iterable store guard, and automatic `LOGOUT` reset across account switches
+* **Discord - Mute keywords & long messages (`wordMute`):** Added client-side word, ReDoS-guarded regex, and message length/line filtering (up to 80 rules) with native AST row collapse (`#9159`), real Android `ChannelMessages` `forEach` hide filtering (`#14561`), own-message and DM exclusions, and long-press reveal without mutating stored messages
+* **Discord - Local last seen tracker (`lastSeen`):** Added a passive local Flux activity observer with zero API requests covering messages, typing, voice updates, `PRESENCE_UPDATE`, and batched `PRESENCE_UPDATES` (skipping offline and invisible), 15-second deduplication, searchable history, and a 500-entry LRU file cache in `fifix-lastseen.json`
+
+### 🐛 Bug Fixes
+
+* **Discord - Local file persistence (`RTNFileManager`):** Fixed invalid 3-argument `files.readFile("documents", ...)` calls in `remindLoad()` (and `lastSeenLoad()`) to use the 2-argument `files.readFile(DocumentsDirPath + "/" + file, "utf8")` contract with `fileExists()`, and fixed `probeWrite()` to use the 4-argument `files.writeFile("documents", ...)` signature
+* **Discord - Hide message on real `ChannelMessages`:** Fixed `hideMessage` stream filtering in `#14561` to drop hidden rows on non-array `ChannelMessages` objects via `wrapped.forEach` and refresh open chats via `refreshOpenChats()`
+* **Discord - Quest icons, URI decoding & network safety:** Fixed three stale ternary icon IDs in Quest notifications (`14885`/`12557`/`10562`), guarded malformed `%` URI decoding via `safeDecodeUri()` with local file cleanup, added `fetchWithTimeout()` (`10s`/`15s`/`20s`), and caught unhandled promise rejections in `FriendInvitesSettings` and `exportDebugLogs`
+
+### 🔧 Improvements
+
+* **Discord - Keep deleted messages (`noDelete`):** Added configurable age-based auto-pruning (`0`/`7`/`30`/`90` days) with numeric/ISO/Moment timestamp parsing, `BigInt`-safe JSON clipboard export, and a deferred View edit history sheet action
+* **Discord - Fix link embeds (`fixEmbeds`):** Added optional spoiler link exclusion supporting escaped `\|` pipes, validated custom proxy host mappings, realm-safe regex checks, and automatic draft input sync on backup restore or reset
+* **Discord - Local bookmarks & Check before sending:** Added Copy message link and Export bookmarks JSON actions to `localBookmarks`, and custom ReDoS-safe sensitive-pattern rules (`sendGuardRailCustom`) to `sendGuardRail`
+* **Discord - Translations & icon mapping:** Added 140 new UI strings (including 8 plural keys) translated across all 29 locales (`3,066` keys each, 0 missing or unused) and expanded `scripts/build.py` and `scripts/verify_runtime_ids.py` to scan multiline and ternary icon module references (`191` → `195` patches)
+
 ## [0.1.15](https://github.com/fyfixCOM/fifix/compare/v0.1.14...v0.1.15) (2026-12-07)
 
 ### 🐛 Bug Fixes

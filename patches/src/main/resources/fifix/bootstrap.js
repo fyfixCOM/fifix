@@ -184,7 +184,7 @@
     if (features.betterFolders) selectModules([572, 6909]);
     if (features.wordMute) selectModules([1388, 5155, 6362, 9159, 12633, 14561]);
     if (features.lastSeen) selectModules([572, 1388, 12633]);
-    const revision = "0.1.15";
+    const revision = "0.1.16";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
     // The exact Discord build these patches were compiled for (DiscordPatches.kt versionCode). Diagnostics compare it
