@@ -1,3 +1,16 @@
+## [0.1.17](https://github.com/fyfixCOM/fifix/compare/v0.1.16...v0.1.17) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* **Discord - Typing avatars (`typingAvatars`):** Fixed boolean coercion on `typingAvatarsMax` that left all `1`–`6` number switches off after enabling "Show every avatar that fits", healed legacy saved booleans (`true` → `3`, `false` → `0`), enforced `0` as unlimited (`Infinity`), disabled option switches when the patch is off, and subscribed `TypingAvatars` via `useSettings`
+* **Discord - Custom typing indicator (`typingIndicatorUnlock`):** Fixed invisible row descriptions in `TypingIndicatorUnlockSettings` (`description` → `subLabel`), yielded `reduceTypingAnim` when unlocked, and expanded Discord `355.10` perk and scoped Tier-2 gates (`#1401`, `#10082`, `#1394`, `#14579`, `#14581`, `#14596`, `#17982`, `#2110`, `#2174`, `#10081`) across editor screens and picker sheets (`#14584`, `#17136`, `#17981`, `#17985`–`#17988`, `#18033`) for the signed-in viewer without leaking Nitro globally
+* **Discord - Nitro single-feature selection & runtime safety:** Fixed missing `UserStore` (`#1388`) and `Perk` proto (`#1401`) entries in `selectModules` for standalone Nitro unlock features, guarded id-less objects in `viewerTarget()`, checked `fileExists()` before `readFile()` in `persistentDraftsLoad()`, and suppressed unhandled `AbortError` rejections on losing `Promise.race` fetch timeouts (`fetchWithTimeout`, `translateOutgoingFetch`, `customThemes`, `iconPacks`)
+
+### 🔧 Improvements
+
+* **Discord - Scrollable expanded message bar (`expandBar`):** Added vertical scrolling for overflowing drafts in the expanded message bar by measuring wrapper height via `onLayout` (with shrink-wrap guard and worklet/window fallback), clamping `DCDChatInput` height and native `maxHeight` to the visible cap instead of `4000`, keeping short drafts top-aligned, enabling `scrollEnabled` and `nestedScrollEnabled`, and resetting measured height on close or channel switch ([#12](https://github.com/fyfixCOM/fifix/issues/12))
+* **Discord - Typing avatars pluralization:** Added proper singular and CLDR plural forms (`{n} avatar` / `{n} avatars`) across all 29 locales (`3,067` keys each, 0 missing or unused) so `1 avatar` displays grammatically alongside `2`–`6` avatars
+
 ## [0.1.16](https://github.com/fyfixCOM/fifix/compare/v0.1.15...v0.1.16) (2026-12-08)
 
 ### ✨ New Features
