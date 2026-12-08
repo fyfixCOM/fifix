@@ -3244,5 +3244,11 @@
     "one": "Aktyvi {n} taisyklė",
     "few": "Aktyvios {n} taisyklės",
     "other": "Aktyvu {n} taisyklių"
+  },
+  "{n} avatar": "{n} avataras",
+  "{n} avatars": {
+    "one": "{n} avataras",
+    "few": "{n} avatarai",
+    "other": "{n} avatarų"
   }
 }

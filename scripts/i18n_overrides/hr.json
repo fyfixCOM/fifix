@@ -3244,5 +3244,11 @@
     "one": "Aktivno je {n} pravilo",
     "few": "Aktivna su {n} pravila",
     "other": "Aktivno je {n} pravila"
+  },
+  "{n} avatar": "{n} avatar",
+  "{n} avatars": {
+    "one": "{n} avatar",
+    "few": "{n} avatara",
+    "other": "{n} avatara"
   }
 }

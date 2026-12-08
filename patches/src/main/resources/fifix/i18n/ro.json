@@ -2879,7 +2879,12 @@
       "few": "{n} atașamente",
       "other": "{n} de atașamente"
     },
-    "{n} avatars": "{n} avatare",
+    "{n} avatar": "{n} avatar",
+    "{n} avatars": {
+      "one": "{n} avatar",
+      "few": "{n} avatare",
+      "other": "{n} de avatare"
+    },
     "{n} blocked message": "{n} mesaj blocat",
     "{n} blocked messages": {
       "one": "{n} mesaj blocat",

@@ -30,7 +30,7 @@
     if (features.copyBios) targetModules[15481] = 1;
     if (features.cleanChannels) selectModules([5155, 5944, 6344, 8786]);
     if (features.favouriteAnything) selectModules([15207, 11339, 11342]);
-    if (features.freeNitro) selectModules([1388, 5155, 6969, 7010, 10081, 10082, 7225, 8660]);
+    if (features.freeNitro) selectModules([1388, 1401, 5155, 6969, 7010, 10081, 10082, 7225, 8660]);
     if (features.noTyping) targetModules[14603] = 1;
     if (features.fakeDeafen) selectModules([16161, 20117]);
     if (features.quickDelete) selectModules([6259, 1113]);
@@ -51,8 +51,8 @@
     if (features.translate) selectModules([572, 1388, 6362, 9159, 12633, 12004]);
     if (features.userNotif) selectModules([572, 1388, 5155, 5177, 5209, 5218, 5248, 6058, 8857, 16119, 16154]);
     if (features.accountSwitcher) selectModules([572, 1388, 5136, 6841, 7767, 14830, 14831, 14832, 14833, 14835, 18664, 19155, 19174]);
-    if (features.appIcons) selectModules([1388, 10081, 11179, 10082, 15316, 18161, 18162, 19806, 20182]);
-    if (features.nitroThemes) selectModules([572, 1388, 5136, 10081, 5330, 10082, 17634, 17891]);
+    if (features.appIcons) selectModules([1388, 1401, 10081, 11179, 10082, 15316, 18161, 18162, 19806, 20182]);
+    if (features.nitroThemes) selectModules([572, 1388, 1401, 5136, 10081, 5330, 10082, 17634, 17891]);
     if (features.customThemes) selectModules([575, 577, 578, 579, 1192, 5323, 5324, 13114, 12004]);
     if (features.materialYou) selectModules([575, 577, 578, 579, 1192, 5323, 5324, 13114]);
     if (features.iconPacks) selectModules([81, 1119, 328, 1192, 6009, 5323, 5324, 13114]);
@@ -105,14 +105,14 @@
     if (features.roleMembers) selectModules([1388, 5218, 7940]);
     if (features.reduceAnimations) selectModules([5264, 5911, 14576, 14579]);
     if (features.externalBrowser) selectModules([5998, 5999, 6034]);
-    if (features.unlockStreamQuality) selectModules([10081, 10082, 6242, 12983, 12985, 12986, 12988, 15636]);
+    if (features.unlockStreamQuality) selectModules([1388, 1401, 10081, 10082, 6242, 12983, 12985, 12986, 12988, 15636]);
     if (features.unlockSpotifyFree) selectModules([7311, 15751]);
     if (features.noVoiceCancel) selectModules([14572, 14664]);
-    if (features.unlockSoundboard) selectModules([10081, 10082, 13023, 19226]);
+    if (features.unlockSoundboard) selectModules([1388, 1401, 10081, 10082, 13023, 19226]);
     if (features.whoReacted) selectModules([1388, 8863, 12633]);
     if (features.bypassSlowmode) selectModules([8660, 8792, 8793]);
     if (features.typingNames || features.typingAvatars) selectModules([1388, 14576, 14580, 16619]);
-    if (features.typingIndicatorUnlock) selectModules([1388, 14576, 14579, 14581]);
+    if (features.typingIndicatorUnlock) selectModules([1388, 1394, 1401, 2110, 2174, 10081, 10082, 14576, 14579, 14581, 14584, 14596, 17136, 17981, 17982, 17985, 17986, 17987, 17988, 18033]);
     if (features.hideSystemMessages) selectModules([1072, 6362, 14561]);
     if (features.quickBlockIgnore) selectModules([8137, 12055, 12056]);
     if (features.skipOnboarding) selectModules([7865]);
@@ -298,6 +298,7 @@
             timer = later(() => { try { if (ctrl) ctrl.abort(); } catch (_) { void _; } reject(new Error("timeout")); }, limit, false);
         });
         const reqPromise = Promise.resolve().then(() => fn(url, init));
+        reqPromise.catch(() => {});
         return Promise.race([reqPromise, timeoutPromise]).then(res => { clear(); return res; }, err => { clear(); throw err; });
     }
     // Backup and restore (#68): when you last saved a backup, and whether a restore is being applied right now.
@@ -650,6 +651,11 @@
                 raw.cleanChannelsEmoji = false; raw.cleanChannelsSymbols = false; raw.cleanChannelsFonts = false;
             }
         }
+        // Prior builds lacked a numeric branch for typingAvatarsMax in setSetting, coercing 0 -> false and 1..5 -> true.
+        // Heal saved booleans so "Show every avatar that fits" (false -> 0) and numeric picks (true -> default 3) recover.
+        if (raw && typeof raw === "object" && typeof raw.typingAvatarsMax === "boolean") {
+            raw.typingAvatarsMax = raw.typingAvatarsMax ? 3 : 0;
+        }
         return raw;
     }
     // A saved or imported value for one setting, cleaned up, or undefined when it can't be used. Shared by the settings
@@ -721,6 +727,7 @@
         if (key === "wordMuteList") return typeof value === "string" ? value.slice(0, 4000) : undefined;
         if (key === "wordMuteMode") return value === "collapse" || value === "hide" ? value : undefined;
         if (key === "wordMuteMaxChars") return [0, 500, 800, 1200].includes(Number(value)) ? Number(value) : undefined;
+        if (key === "typingAvatarsMax") return [0, 1, 2, 3, 4, 5, 6].includes(value) ? value : undefined;
         return typeof value === "number" && !Number.isFinite(value) ? undefined : value;
     }
     function setSetting(key, value) {
@@ -919,7 +926,8 @@
             key === "gestureOther" || key === "voiceSleepTimerMinutes" || key === "autoLeaveEmptyMinutes" || key === "callReminderMinutes" || key === "leaveWhenDeafenedMinutes" || key === "favoriteChannelsList" ||
             key === "noDeleteMaxDays" || key === "fixEmbedsCustomHosts" || key === "sendGuardRailCustom" ||
             key === "localNicknamesStyle" || key === "localNicknamesData" ||
-            key === "wordMuteList" || key === "wordMuteMode" || key === "wordMuteMaxChars") {
+            key === "wordMuteList" || key === "wordMuteMode" || key === "wordMuteMaxChars" ||
+            key === "typingAvatarsMax") {
             const clean = acceptedSetting(key, value);
             if (clean === undefined) return false;
             if (settings[key] === clean && status.storage !== "loading" && status.storage !== "waiting") return true;
@@ -4177,10 +4185,19 @@
     // canUserUse(feature, user) and the capability checks run on every render that asks about Nitro. The usual
     // calls skip the arguments object, and the current user is only read once there is a target to compare it with.
     // In 355.10 ProductCatalog (#10082) exports only canUserUse(perk, user); the numeric Perk enum lives in #1401.
+    let perkModule = null;
     function catalogPerk(name) {
         if (emojiCatalog && emojiCatalog[name] != null) return emojiCatalog[name];
+        if (perkModule) {
+            if (perkModule.Perk && perkModule.Perk[name] != null) return perkModule.Perk[name];
+            if (perkModule[name] != null) return perkModule[name];
+        }
+        if (activatingDepth > 0) return null;
         const proto = inspectedExport(1401, "Perk");
-        return proto && proto[name] != null ? proto[name] : null;
+        if (proto && proto[name] != null) return proto[name];
+        const mod = inspectedExport(1401);
+        if (mod) perkModule = mod;
+        return mod && mod[name] != null ? mod[name] : null;
     }
     function catalogMatches(feature, name) {
         const expected = catalogPerk(name);
@@ -19053,11 +19070,13 @@
         const timeout = new Promise((_, reject) => {
             timer = later(() => reject(new Error(tr("Theme download timed out."))), THEMES_TIMEOUT_MS, false);
         });
+        const req = Promise.resolve().then(() => global.fetch(url, {method:"GET", headers:{Accept:"application/json, text/plain, */*"}})).then(res => {
+            if (!res || !res.ok) throw new Error(tr("Couldn't download theme (HTTP {status}).", {status:res && res.status || "error"}));
+            return res.text();
+        });
+        req.catch(() => {});
         return Promise.race([
-            Promise.resolve().then(() => global.fetch(url, {method:"GET", headers:{Accept:"application/json, text/plain, */*"}})).then(res => {
-                if (!res || !res.ok) throw new Error(tr("Couldn't download theme (HTTP {status}).", {status:res && res.status || "error"}));
-                return res.text();
-            }),
+            req,
             timeout
         ]).then(text => {
             if (timer !== undefined && typeof global.clearTimeout === "function") global.clearTimeout(timer);
@@ -20247,11 +20266,13 @@
         const timeout = new Promise((_, reject) => {
             timer = later(() => reject(new Error(tr("Icon pack download timed out."))), ICONPACKS_TIMEOUT_MS, false);
         });
+        const req = Promise.resolve().then(() => global.fetch(url, {method:"GET", headers:{Accept:"application/json, text/plain, */*"}})).then(res => {
+            if (!res || !res.ok) throw new Error(tr("Couldn't download icon pack (HTTP {status}).", {status:res && res.status || "error"}));
+            return res.text();
+        });
+        req.catch(() => {});
         return Promise.race([
-            Promise.resolve().then(() => global.fetch(url, {method:"GET", headers:{Accept:"application/json, text/plain, */*"}})).then(res => {
-                if (!res || !res.ok) throw new Error(tr("Couldn't download icon pack (HTTP {status}).", {status:res && res.status || "error"}));
-                return res.text();
-            }),
+            req,
             timeout
         ]).then(text => {
             if (timer !== undefined && typeof global.clearTimeout === "function") global.clearTimeout(timer);
@@ -23385,17 +23406,18 @@
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("typingAvatars"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
-        const pick = n => Switch ? el(Switch, {key:"n" + n, label:tr("{n} avatars", {n}),
-            value:settings.typingAvatarsMax === n,
-            onValueChange:() => { setSetting("typingAvatarsMax", n); }}) : null;
+        const max = typeof settings.typingAvatarsMax === "number" && [0, 1, 2, 3, 4, 5, 6].includes(settings.typingAvatarsMax) ? settings.typingAvatarsMax : 3;
+        const pick = n => Switch ? el(Switch, {key:"n" + n, label:pl(n, "{n} avatar", "{n} avatars"),
+            value:max === n, disabled:!on,
+            onValueChange:v => { haptic("SELECTION"); setSetting("typingAvatarsMax", v ? n : 0); }}) : null;
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(7436, "GroupIcon"), "typingAvatars"),
-            el(Group, {key:"opts", title:tr("How many fit")}, [1, 2, 3, 4, 5].map(pick).filter(Boolean)),
-            // 0 means "no limit" everywhere else in the saved settings, and a page that only offered 1-5 showed every
+            el(Group, {key:"opts", title:tr("How many fit")}, [1, 2, 3, 4, 5, 6].map(pick).filter(Boolean)),
+            // 0 means "no limit" everywhere else in the saved settings, and a page that only offered 1-6 showed every
             // row as off when nothing had been picked yet.
             Switch ? el(Group, {key:"auto", title:tr("Or")}, el(Switch, {key:"auto-max", label:tr("Show every avatar that fits"),
-                value:!(settings.typingAvatarsMax > 0),
-                onValueChange:v => { setSetting("typingAvatarsMax", v ? 0 : 3); }})) : null,
+                value:max === 0, disabled:!on,
+                onValueChange:v => { haptic("SELECTION"); setSetting("typingAvatarsMax", v ? 0 : 3); }})) : null,
             footnote("note", "The rest of the bar says +N, so you can still tell how many people are typing.")
         ].filter(Boolean));
     }
@@ -23764,6 +23786,8 @@
     function reduceTypingAnim(orig, self, args) {
         const res = orig.apply(self, args);
         if (!enabled("reduceAnimations") || !settings.reduceAnimationsTyping) return res;
+        // Let Custom typing indicator unlock win when explicitly turned on (reduceAnimationsTyping defaults to true).
+        if (features.typingIndicatorUnlock && enabled("typingIndicatorUnlock")) return res;
         patchHit("reduceAnimations");
         return res && typeof res === "object" ? Object.assign({}, res, {enabled:false}) : false;
     }
@@ -23812,8 +23836,8 @@
         const user = currentUser();
         if (!user) return false;
         if (target == null) return true;
-        if (typeof target === "object") return target.user === user || String(target.id) === String(user.id);
-        return String(target) === String(user.id);
+        if (typeof target === "object") return target === user || target.user === user || (target.id != null && user.id != null && String(target.id) === String(user.id));
+        return user.id != null && String(target) === String(user.id);
     }
     function unlockStreamTrue(orig, self, args) {
         const res = orig.apply(self, args);
@@ -27105,6 +27129,7 @@
         });
         const reqPromise = Promise.resolve().then(() => fetch(url, ctrl ? {signal:ctrl.signal} : undefined))
             .then(r => r && r.ok ? r.json() : Promise.reject(new Error("HTTP " + (r && r.status))));
+        reqPromise.catch(() => {});
         return Promise.race([reqPromise, timeoutPromise]).then(data => {
             if (timer !== undefined && typeof global.clearTimeout === "function") global.clearTimeout(timer);
             let translated = "";
@@ -27590,7 +27615,8 @@
         const p = persistentDraftsPath();
         if (!p) return;
         persistDraftState.loaded = true;
-        Promise.resolve().then(() => files.readFile(p, "utf8")).then(raw => {
+        const check = typeof files.fileExists === "function" ? Promise.resolve().then(() => files.fileExists(p)) : Promise.resolve(true);
+        check.then(exists => exists ? files.readFile(p, "utf8") : null).then(raw => {
             if (!raw || typeof raw !== "string") return;
             const parsed = JSON.parse(raw);
             if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
@@ -28519,10 +28545,11 @@
     }
     function typingAvatarMax() {
         const n = Math.floor(Number(settings.typingAvatarsMax));
+        if (n === 0) return Infinity;
         return Number.isFinite(n) && n >= 1 ? Math.min(6, n) : 3;
     }
     function TypingAvatars(props) {
-        if (React && React.useState) React.useState(0);
+        useSettings("typingAvatars");
         const Avatar = typingAvatarModuleLoad();
         const ids = typingAvatarIds(props);
         if (!Avatar || !ids.length) return null;
@@ -28563,18 +28590,39 @@
     }
 
     // ── 107. Custom typing indicator (typingIndicatorUnlock): the emoji, animation and suggestion Discord sells as a
-    // Nitro perk, chosen from Discord's own editor. The gate is the experiment's `canSet`; the bar reads its config
-    // through `useConfig`/`getConfig`, so those three answers are what get relaxed. Nothing is sent anywhere: the
-    // config is the one this phone already renders with, which is why other people only see it where Discord itself
-    // lets a server carry a style.
+    // Nitro perk, chosen from Discord's own editor. Relax the experiment config (14579 & new presets 17982), the
+    // CUSTOM_TYPING_INDICATOR perk gates (ProductCatalog 10082 & PerksStateUtils 1394) for the signed-in viewer only,
+    // and scoped Tier-2 Nitro checks while the editor/setting screens (17136/17981/17985/18033) are rendering.
+    // Nothing is bought or forged: Discord's servers still validate Nitro when saving a style for other users.
     const typingIndicatorConfig = {current:null};
+    const TYPING_EXP_FLAGS = ["enabled", "isEnabled", "canUse", "canEdit", "canCustomize", "canSee", "showInSettings", "showEditor", "showEntryPoint", "hasAccess", "tryItOutEnabled"];
+    const TYPING_PRESET_FLAGS = ["enabled", "isEnabled", "canUse", "canSet", "showNewPresets", "hasAccess"];
+    let typingIndicatorScope = 0;
     function typingIndicatorUnlockConfig(config) {
         if (!enabled("typingIndicatorUnlock") || !config || typeof config !== "object") return config;
         typingIndicatorConfig.current = config;
         patchHit("typingIndicatorUnlock");
         const canView = settings.typingIndicatorUnlockPreview === false ? !!config.canView : true;
         // Everything else in the config (the picked emoji, the animation, the suggestion) is left exactly as it is.
-        return Object.assign({}, config, {canSet:true, canView});
+        const out = Object.assign({}, config, {canSet:true, canView});
+        for (let i = 0; i < TYPING_EXP_FLAGS.length; i++) {
+            const flag = TYPING_EXP_FLAGS[i];
+            if (typeof config[flag] === "boolean") out[flag] = true;
+        }
+        return out;
+    }
+    function typingIndicatorNewPresetsHook(orig, self, args) {
+        const result = orig.apply(self, args);
+        if (!enabled("typingIndicatorUnlock")) return result;
+        if (typeof result === "boolean") { patchHit("typingIndicatorUnlock"); return true; }
+        if (!result || typeof result !== "object") return result;
+        patchHit("typingIndicatorUnlock");
+        const out = Object.assign({}, result);
+        for (let i = 0; i < TYPING_PRESET_FLAGS.length; i++) {
+            const flag = TYPING_PRESET_FLAGS[i];
+            if (typeof result[flag] === "boolean") out[flag] = true;
+        }
+        return out;
     }
     // Both the hook form (useConfig) and the plain getter go through here: the editor asks one, the bar the other.
     function typingIndicatorUnlockHook(orig, self, args) {
@@ -28584,8 +28632,99 @@
     function typingIndicatorUnlockSettings(orig, self, args) {
         const result = orig.apply(self, args);
         if (!enabled("typingIndicatorUnlock")) return result;
-        const canView = settings.typingIndicatorUnlockPreview === false ? !!(result && result.canView) : true;
-        return Object.assign({}, result, {canSet:true, canView});
+        return typingIndicatorUnlockConfig(result && typeof result === "object" ? result : {});
+    }
+    function typingIndicatorScopedRender(orig, self, args) {
+        if (!enabled("typingIndicatorUnlock")) return orig.apply(self, args);
+        typingIndicatorScope++;
+        try { return orig.apply(self, args); }
+        finally { typingIndicatorScope--; }
+    }
+    function typingIndicatorSettingVisible(orig, self, args) {
+        const on = enabled("typingIndicatorUnlock");
+        if (on) typingIndicatorScope++;
+        try {
+            const result = orig.apply(self, args);
+            if (on) { patchHit("typingIndicatorUnlock"); return true; }
+            return result;
+        } finally { if (on) typingIndicatorScope--; }
+    }
+    function typingIndicatorViewableHook(orig, self, args) {
+        if (!enabled("typingIndicatorUnlock") || !viewerTarget(args && args[0])) return orig.apply(self, args);
+        typingIndicatorScope++;
+        try { return orig.apply(self, args); }
+        finally { typingIndicatorScope--; }
+    }
+    function typingIndicatorPerkTarget(companion) {
+        const user = currentUser();
+        if (!user) return false;
+        if (companion == null) return true;
+        if (typeof companion === "object") {
+            if (companion === user) return true;
+            if ("id" in companion && companion.id != null) return String(companion.id) === String(user.id);
+            if (user.perks && companion === user.perks) return true;
+            if (user.perksState && companion === user.perksState) return true;
+            if (user.premiumState && user.premiumState.perks && companion === user.premiumState.perks) return true;
+            return typingIndicatorScope > 0;
+        }
+        return String(companion) === String(user.id);
+    }
+    function typingIndicatorHasPerkHook(orig, self, args) {
+        const res = orig.apply(self, args);
+        if (res || nativeCapabilities || !enabled("typingIndicatorUnlock")) return res;
+        const wanted = catalogPerk("CUSTOM_TYPING_INDICATOR");
+        if (wanted == null) return res;
+        let matched = false, companion = null;
+        if (args.length >= 2 && args[1] === wanted) { matched = true; companion = args[0]; }
+        else if (args.length >= 1 && args.length <= 2 && args[0] === wanted) { matched = true; companion = args[1]; }
+        if (matched && typingIndicatorPerkTarget(companion)) {
+            patchHit("typingIndicatorUnlock");
+            return true;
+        }
+        return res;
+    }
+    function typingIndicatorScopedPremiumUser(orig, self, args) {
+        if (typingIndicatorScope > 0 && !nativeCapabilities && enabled("typingIndicatorUnlock") && viewerTarget(args && args[0])) {
+            patchHit("typingIndicatorUnlock");
+            return true;
+        }
+        return orig.apply(self, args);
+    }
+    function typingIndicatorScopedPremiumTier(orig, self, args) {
+        if (typingIndicatorScope > 0 && !nativeCapabilities && enabled("typingIndicatorUnlock")) {
+            patchHit("typingIndicatorUnlock");
+            return true;
+        }
+        return orig.apply(self, args);
+    }
+    function typingIndicatorScopedPremiumExactly(tier2) {
+        const wantedTier2 = typeof tier2 === "number" ? tier2 : 2;
+        return function (orig, self, args) {
+            if (typingIndicatorScope > 0 && !nativeCapabilities && enabled("typingIndicatorUnlock") && args && args.length >= 2) {
+                const target = args[0], tier = args[1];
+                if (typeof target === "number" || target == null || viewerTarget(target)) {
+                    const wanted = typeof tier === "number" ? tier : Number(tier);
+                    if (wanted === wantedTier2) { patchHit("typingIndicatorUnlock"); return true; }
+                    if (wanted === 0 || wanted === 1 || wanted === 2 || wanted === 3) { patchHit("typingIndicatorUnlock"); return false; }
+                }
+            }
+            return orig.apply(self, args);
+        };
+    }
+    function typingIndicatorScopedTier2Hook(orig, self, args) {
+        const res = orig.apply(self, args);
+        if (typingIndicatorScope > 0 && !nativeCapabilities && enabled("typingIndicatorUnlock")) {
+            patchHit("typingIndicatorUnlock");
+            return true;
+        }
+        return res;
+    }
+    function typingIndicatorScopedUnlocked(orig, self, args) {
+        if (typingIndicatorScope > 0 && !nativeCapabilities && enabled("typingIndicatorUnlock")) {
+            patchHit("typingIndicatorUnlock");
+            return false;
+        }
+        return orig.apply(self, args);
     }
     // The editor hides its own entry behind a Nitro check: Discord asks whether the signed-in user owns the perk.
     // Answering "yes" to every caller was wrong (another account's perk would have been reported as owned), so only
@@ -28610,9 +28749,9 @@
             on ? null : offCard("status", bcIcon(11858, "KeyboardIcon"), "typingIndicatorUnlock"),
             Row ? el(Group, {key:"opts", title:tr("What it changes")}, [
                 el(Row, {key:"editor", label:tr("Discord's own editor"), arrow:false, trailing:null,
-                    description:tr("Emoji, animation and suggestion are picked in Discord's profile settings, not here.")}),
+                    subLabel:tr("Emoji, animation and suggestion are picked in Discord's profile settings, not here.")}),
                 el(Row, {key:"who", label:tr("Who sees it"), arrow:false, trailing:null,
-                    description:tr("Your phone draws it. Other people see it only where Discord lets a server set a style.")})
+                    subLabel:tr("Your phone draws it. Other people see it only where Discord lets a server set a style.")})
             ]) : null,
             footnote("note", "The perk's own check is what this switch opens; nothing is bought and no receipt is faked.")
         ].filter(Boolean));
@@ -29787,7 +29926,7 @@
         // platformSpoof: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         typingNames:[[14576, "useTypingUserIdsForDisplay"], [14580, "default"]],
         typingAvatars:[[14576, "useTypingUserIdsForDisplay"], [16619, "default"]],
-        typingIndicatorUnlock:[[14579, "useCustomTypingIndicatorConfig"], [14579, "getCustomTypingIndicatorConfig"], [14581, "useCurrentCustomTypingIndicatorConfig"]],
+        typingIndicatorUnlock:[[14579, "useCustomTypingIndicatorConfig"], [14579, "getCustomTypingIndicatorConfig"], [14581, "useCurrentCustomTypingIndicatorConfig"], [10082, "canUserUse"], [1394, "hasPerk"], [17982, "useCustomTypingIndicatorNewPresetsConfig"]],
         // quickBlockIgnore: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // pinDMs: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // creationDate: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
@@ -30795,7 +30934,7 @@
     // at the top-right of the text area flips the shared value, then re-runs the animation once from JS so the bar moves
     // right away instead of at the next keystroke. Nothing else about the bar is touched: sending, drafts and the native
     // text field work as before, and if a worklet isn't where Fifix expects, the bar is simply left alone.
-    const expandBar = {expanded:false, multiline:false, pill:false, content:0, shared:null, worklets:null, live:null, subscribed:false};
+    const expandBar = {expanded:false, multiline:false, pill:false, content:0, box:0, shared:null, worklets:null, live:null, subscribed:false};
     // Room kept free above the open bar (the status bar and the channel header), plus a little air under the header.
     const EXPAND_BAR_RESERVE = 128;
     // Threads and forum posts draw a second bar under the channel name (the post's title, Follow and the parent channel),
@@ -30967,6 +31106,43 @@
         if (live.textFieldHeight && typeof live.textFieldHeight.set === "function") expandBar.live = live;
         return out;
     }
+    function expandBarMinHeight() {
+        const live = expandBar.live;
+        const v = live && live.textFieldMinHeight && typeof live.textFieldMinHeight.get === "function" ? live.textFieldMinHeight.get() : 0;
+        return v > 0 ? v : 40;
+    }
+    function expandBarCap(forOpen) {
+        const w = expandBar.worklets, min = expandBarMinHeight();
+        let top = 0;
+        if (w && typeof w.cap === "function") {
+            try { top = w.cap(forOpen ? expandBarReserve() : 0); } catch (_) { top = 0; }
+        }
+        if (!(top > 0)) {
+            // The height worklets aren't in place: use the window's height instead.
+            const win = RN && RN.Dimensions ? RN.Dimensions.get("window").height : 800;
+            top = Math.max(min * 2, win * (forOpen ? 0.45 : 0.3));
+        }
+        return Math.max(min, Math.floor(top));
+    }
+    // Visible vertical room inside the expanded message bar so DCDChatInput stops growing at the clip edge and
+    // keeps Android's native EditText scrollable when a draft is taller than the bar (#12).
+    function expandBarVisibleCap() {
+        const est = expandBarCap(true), min = expandBarMinHeight(), box = expandBar.box;
+        if (!(box > 0)) return est;
+        const cappedBox = Math.max(min, Math.floor(box));
+        const minExpandedBox = Math.min(Math.floor(est * 0.75), Math.max(min * 2, 120));
+        if (cappedBox < minExpandedBox) return est;
+        if (expandBar.content > cappedBox + 2) return cappedBox;
+        return expandBar.worklets ? Math.min(est, cappedBox) : cappedBox;
+    }
+    function expandBarLayout(event) {
+        const h = event && event.nativeEvent && event.nativeEvent.layout && event.nativeEvent.layout.height;
+        if (!expandBar.expanded || typeof h !== "number" || !Number.isFinite(h) || !(h > 0)) return;
+        const rounded = Math.floor(h);
+        if (Math.abs(rounded - expandBar.box) < 2) return;
+        expandBar.box = rounded;
+        notify("expandBar");
+    }
     function expandBarApply() {
         const live = expandBar.live, w = expandBar.worklets;
         if (!live || !live.textFieldHeight) { if (settings.debugLog) dlog("W", "hooks", "expand message bar: the bar's height isn't known yet"); return; }
@@ -30976,9 +31152,7 @@
             let top = 0, timing = null, options = {duration:200};
             if (w) { top = w.cap(expandBar.expanded ? expandBarReserve() : 0); timing = w.withTiming; options = {duration:w.duration, easing:w.easing}; }
             if (!(top > 0)) {
-                // The height worklets aren't in place: use the window's height instead.
-                const win = RN && RN.Dimensions ? RN.Dimensions.get("window").height : 800;
-                top = Math.max(min * 2, win * (expandBar.expanded ? 0.45 : 0.3));
+                top = expandBarCap(expandBar.expanded);
                 timing = inspectedExport(1655, "withTiming");
             }
             const target = expandBar.expanded ? top : Math.min(Math.max(content, min), top);
@@ -30990,6 +31164,7 @@
         next = !!next;
         if (expandBar.expanded === next) return;
         expandBar.expanded = next;
+        expandBar.box = 0;
         if (expandBar.shared) try { expandBar.shared.set(next ? expandBarReserve() : 0); } catch (_) { void _; }
         expandBarApply();
         notify("expandBar");
@@ -31002,12 +31177,15 @@
         expandBar.content = height;
         const live = expandBar.live, min = live && live.textFieldMinHeight && typeof live.textFieldMinHeight.get === "function" ? live.textFieldMinHeight.get() : 0;
         const multiline = height > (min > 0 ? min + 14 : 62);
-        if (multiline !== expandBar.multiline || expandBar.expanded && height !== before) { expandBar.multiline = multiline; notify("expandBar"); }
+        const cap = expandBar.expanded ? expandBarVisibleCap() : 0;
+        const styleChanged = expandBar.expanded && height !== before && !(before >= cap && height >= cap);
+        if (multiline !== expandBar.multiline || styleChanged) { expandBar.multiline = multiline; notify("expandBar"); }
     }
     const EXPAND_BAR_GUTTER = 40;
     // The text view stops short of the button (a margin on its own style), so typing never runs underneath it. The component
     // doesn't take a style prop (it builds its own), so this goes on the element it rendered.
-    const EXPAND_BAR_TEXT = {flex:1, justifyContent:"center"}, EXPAND_BAR_TEXT_OPEN = {flex:1, justifyContent:"flex-start"};
+    const EXPAND_BAR_TEXT = {flex:1, justifyContent:"center"};
+    const EXPAND_BAR_TEXT_OPEN = {flex:1, alignSelf:"stretch", justifyContent:"flex-start", minHeight:0, maxHeight:"100%", overflow:"hidden"};
     function expandBarStyle(style, open) {
         const flat = RN && RN.StyleSheet && typeof RN.StyleSheet.flatten === "function" ? RN.StyleSheet.flatten(style) : style;
         const base = Object.assign({}, flat && typeof flat === "object" ? flat : null);
@@ -31015,10 +31193,18 @@
         // width; only the fallback (the button beside the text view) needs the gutter.
         if (!expandBar.pill && (open || expandBar.multiline)) base.marginRight = (typeof base.marginRight === "number" ? base.marginRight : 0) + EXPAND_BAR_GUTTER;
         if (open) {
-            const live = expandBar.live, min = live && live.textFieldMinHeight && typeof live.textFieldMinHeight.get === "function" ? live.textFieldMinHeight.get() : 0;
+            const min = expandBarMinHeight(), cap = expandBarVisibleCap();
+            const desired = Math.max(expandBar.content > 0 ? expandBar.content : 0, min);
             delete base.flex;
-            base.flexGrow = 0; base.flexShrink = 0; base.flexBasis = "auto"; base.alignSelf = "stretch";
-            base.minHeight = Math.max(expandBar.content > 0 ? expandBar.content : 0, min > 0 ? min : 40);
+            base.flexGrow = 0; base.flexShrink = 1; base.flexBasis = "auto"; base.alignSelf = "stretch";
+            base.maxHeight = cap;
+            if (desired >= cap) {
+                base.minHeight = cap;
+                base.height = cap;
+            } else {
+                base.minHeight = desired;
+                delete base.height;
+            }
         }
         return base;
     }
@@ -31039,7 +31225,10 @@
         // The gutter follows the button: it's there while the button is (a second line or more, or open). The size the text is
         // measured at is the narrower one, so a message that needs two lines keeps needing them and the button can't flicker.
         if (handler === orig && !open) return props;
-        return Object.assign({}, props, open ? {maxHeight:4000, onChangeContentSize:handler} : {onChangeContentSize:handler});
+        if (!open) return Object.assign({}, props, {onChangeContentSize:handler});
+        const patch = {maxHeight:expandBarVisibleCap(), scrollEnabled:true, nestedScrollEnabled:true};
+        if (handler !== undefined) patch.onChangeContentSize = handler;
+        return Object.assign({}, props, patch);
     }
     function ExpandBarButton() {
         useSettings("expandBar");
@@ -31053,7 +31242,7 @@
             accessibilityLabel:tr(open ? "Collapse message bar" : "Expand message bar"), hitSlop:{top:8, bottom:8, left:8, right:8},
             style:state => [s.button, expandBar.editing ? {right:42} : null, state && state.pressed ? s.pressed : null]}, expandBarGlyph(open, s.icon.color, 20));
     }
-    // The message bar's native text view, with the button beside it and the height cap lifted while expanded.
+    // The message bar's native text view, with the button beside it and the height cap widened to the open bar (capped so long drafts scroll).
     function expandBarWrap(component) {
         const wrapped = function (props) {
             useSettings("expandBar");
@@ -31065,10 +31254,10 @@
             const open = expandBar.expanded;
             try { out = React.cloneElement(out, {style:expandBarStyle(out.props.style, open)}); } catch (_) { return out; }
             // Always the same shape while the feature is on (a view around the text view, and the button next to it), so
-            // opening and closing never rebuilds the text view and loses the draft or the keyboard. Open, the text view is as
-            // tall as its text and sits at the top of the bar instead of being centered in all of it.
+            // opening and closing never rebuilds the text view and loses the draft or the keyboard. Open, short text hugs
+            // its height at the top of the bar while overflowing text caps at the wrapper height and scrolls natively (#12).
             return el(React.Fragment, null,
-                el(RN.View, {key:"fifix-expand-text", style:open ? EXPAND_BAR_TEXT_OPEN : EXPAND_BAR_TEXT}, out),
+                el(RN.View, {key:"fifix-expand-text", onLayout:expandBarLayout, style:open ? EXPAND_BAR_TEXT_OPEN : EXPAND_BAR_TEXT}, out),
                 expandBar.pill ? null : el(ExpandBarButton, {key:"fifix-expand-button"}));
         };
         if (component.displayName) wrapped.displayName = component.displayName;
@@ -31100,7 +31289,7 @@
                 if (!expandBar.expanded) return;
                 if (settings.expandBarChats) { expandBarSet(false); return; }
                 // Still open in the next chat: its header may be taller or shorter (a thread), so the room above follows.
-                later(() => { if (!expandBar.expanded) return; if (expandBar.shared) try { expandBar.shared.set(expandBarReserve()); } catch (_) { void _; } expandBarApply(); }, 0);
+                later(() => { if (!expandBar.expanded) return; expandBar.box = 0; if (expandBar.shared) try { expandBar.shared.set(expandBarReserve()); } catch (_) { void _; } expandBarApply(); notify("expandBar"); }, 0);
             });
             // Only a message you send from this phone (Discord adds it to the chat before the server confirms it).
             flux.subscribe("MESSAGE_CREATE", event => { if (expandBar.expanded && settings.expandBarSending && event && event.optimistic === true) expandBarSet(false); });
@@ -32489,7 +32678,90 @@
             case 14580: return features.typingNames ? hookExport(exports, "default", typingNamesTextHook) : exports;
             case 14581:
                 if (!features.typingIndicatorUnlock) return exports;
-                return hookExport(exports, "useCurrentCustomTypingIndicatorConfig", typingIndicatorUnlockHook);
+                exports = hookExport(exports, "useCurrentCustomTypingIndicatorConfig", typingIndicatorUnlockHook);
+                if (exports && typeof exports.getViewableCustomTypingIndicatorConfig === "function")
+                    exports = hookExport(exports, "getViewableCustomTypingIndicatorConfig", typingIndicatorViewableHook);
+                return exports;
+            case 1401:
+                if (exports && typeof exports === "object") perkModule = exports;
+                return exports;
+            case 1394:
+                if (!features.typingIndicatorUnlock) return exports;
+                exports = hookExport(exports, "hasPerk", typingIndicatorHasPerkHook);
+                return hookExport(exports, "hasUnrestrictedPerk", typingIndicatorHasPerkHook);
+            case 17982:
+                if (!features.typingIndicatorUnlock) return exports;
+                exports = hookExport(exports, "useCustomTypingIndicatorNewPresetsConfig", typingIndicatorNewPresetsHook);
+                if (exports && exports.CustomTypingIndicatorNewPresetsExperiment) {
+                    let np = exports.CustomTypingIndicatorNewPresetsExperiment;
+                    if (typeof np.useConfig === "function") np = hookExport(np, "useConfig", typingIndicatorNewPresetsHook);
+                    if (typeof np.getConfig === "function") np = hookExport(np, "getConfig", typingIndicatorNewPresetsHook);
+                    exports = replaceValue(exports, "CustomTypingIndicatorNewPresetsExperiment", np);
+                }
+                return exports;
+            case 14584:
+            case 17136:
+            case 17985:
+            case 17986:
+            case 17987:
+            case 17988:
+            case 18033:
+                return features.typingIndicatorUnlock ? hookComponent(exports, typingIndicatorScopedRender) : exports;
+            case 14596:
+                return features.typingIndicatorUnlock ? hookExport(exports, "default", typingIndicatorScopedTier2Hook) : exports;
+            case 17981: {
+                if (!features.typingIndicatorUnlock || !exports || !exports.default) return exports;
+                const def = exports.default;
+                if (typeof def === "function" || (typeof def === "object" && def.$$typeof))
+                    return hookComponent(exports, typingIndicatorScopedRender);
+                if (typeof def === "object") {
+                    let wrapped = def;
+                    for (const k of ["usePredicate", "useIsVisible"])
+                        if (typeof wrapped[k] === "function") wrapped = hookExport(wrapped, k, typingIndicatorSettingVisible);
+                    for (const k of ["useTrailingDecoration", "useSubtext", "useSubtitle", "useValue", "buildLayout"])
+                        if (typeof wrapped[k] === "function") wrapped = hookExport(wrapped, k, typingIndicatorScopedRender);
+                    return replaceValue(exports, "default", wrapped);
+                }
+                return exports;
+            }
+            case 2110: {
+                if (!features.typingIndicatorUnlock || !exports) return exports;
+                const exactHook = typingIndicatorScopedPremiumExactly(2);
+                exports = hookExport(exports, "isPremium", typingIndicatorScopedPremiumUser);
+                exports = hookExport(exports, "isPremiumAtLeast", typingIndicatorScopedPremiumTier);
+                exports = hookExport(exports, "isPremiumExactly", exactHook);
+                if (exports.default && typeof exports.default === "object") {
+                    let d = exports.default;
+                    if (typeof d.isPremium === "function") d = hookExport(d, "isPremium", typingIndicatorScopedPremiumUser);
+                    if (typeof d.isPremiumAtLeast === "function") d = hookExport(d, "isPremiumAtLeast", typingIndicatorScopedPremiumTier);
+                    if (typeof d.isPremiumExactly === "function") d = hookExport(d, "isPremiumExactly", exactHook);
+                    exports = replaceValue(exports, "default", d);
+                }
+                return exports;
+            }
+            case 2174: {
+                if (!features.typingIndicatorUnlock || !exports) return exports;
+                const exactHook = typingIndicatorScopedPremiumExactly(exports.TIER_2);
+                exports = hookExport(exports, "isPremium", typingIndicatorScopedPremiumUser);
+                exports = hookExport(exports, "isPremiumAtLeast", typingIndicatorScopedPremiumTier);
+                exports = hookExport(exports, "isPremiumExactly", exactHook);
+                exports = hookExport(exports, "hasPremiumSubscriptionToDisplay", typingIndicatorScopedPremiumUser);
+                exports = hookExport(exports, "useHasPremiumSubscriptionToDisplay", typingIndicatorScopedTier2Hook);
+                exports = hookExport(exports, "useHasTier2Premium", typingIndicatorScopedTier2Hook);
+                exports = hookExport(exports, "isNitroLockedState", typingIndicatorScopedUnlocked);
+                if (exports.default && typeof exports.default === "object") {
+                    let d = exports.default;
+                    if (typeof d.isPremium === "function") d = hookExport(d, "isPremium", typingIndicatorScopedPremiumUser);
+                    if (typeof d.isPremiumAtLeast === "function") d = hookExport(d, "isPremiumAtLeast", typingIndicatorScopedPremiumTier);
+                    if (typeof d.isPremiumExactly === "function") d = hookExport(d, "isPremiumExactly", exactHook);
+                    if (typeof d.hasPremiumSubscriptionToDisplay === "function") d = hookExport(d, "hasPremiumSubscriptionToDisplay", typingIndicatorScopedPremiumUser);
+                    if (typeof d.useHasPremiumSubscriptionToDisplay === "function") d = hookExport(d, "useHasPremiumSubscriptionToDisplay", typingIndicatorScopedTier2Hook);
+                    if (typeof d.useHasTier2Premium === "function") d = hookExport(d, "useHasTier2Premium", typingIndicatorScopedTier2Hook);
+                    if (typeof d.isNitroLockedState === "function") d = hookExport(d, "isNitroLockedState", typingIndicatorScopedUnlocked);
+                    exports = replaceValue(exports, "default", d);
+                }
+                return exports;
+            }
             case 12055: return features.quickBlockIgnore ? hookComponent(exports, quickBlockSheet("block")) : exports;
             case 12056: return features.quickBlockIgnore ? hookComponent(exports, quickBlockSheet("ignore")) : exports;
             case 7865:
@@ -32847,18 +33119,19 @@
                 return replaceValue(exports, "default", actions);
             }
             case 10082:
-                if (!features.freeNitro && !features.appIcons && !features.nitroThemes && !features.unlockSoundboard && !features.unlockStreamQuality) return exports;
+                if (!features.freeNitro && !features.appIcons && !features.nitroThemes && !features.unlockSoundboard && !features.unlockStreamQuality && !features.typingIndicatorUnlock) return exports;
                 emojiCatalog = exports;
                 return hookExport(exports, "canUserUse", (orig, self, args) => {
                     const perk = args[0], target = args[1];
-                    if (features.unlockSoundboard && enabled("unlockSoundboard") && perk != null && viewerTarget(target) && (catalogMatches(perk, "SOUNDBOARD_EVERYWHERE") || catalogMatches(perk, "CUSTOM_CALL_SOUNDS") || String(perk).indexOf("SOUND") >= 0)) { patchHit("unlockSoundboard"); return true; }
-                    if (features.unlockStreamQuality && enabled("unlockStreamQuality") && perk != null && viewerTarget(target) && (catalogMatches(perk, "STREAM_MID_QUALITY") || catalogMatches(perk, "STREAM_HIGH_QUALITY"))) { patchHit("unlockStreamQuality"); return true; }
+                    if (!nativeCapabilities && features.unlockSoundboard && enabled("unlockSoundboard") && perk != null && viewerTarget(target) && (catalogMatches(perk, "SOUNDBOARD_EVERYWHERE") || catalogMatches(perk, "CUSTOM_CALL_SOUNDS") || String(perk).indexOf("SOUND") >= 0)) { patchHit("unlockSoundboard"); return true; }
+                    if (!nativeCapabilities && features.unlockStreamQuality && enabled("unlockStreamQuality") && perk != null && viewerTarget(target) && (catalogMatches(perk, "STREAM_MID_QUALITY") || catalogMatches(perk, "STREAM_HIGH_QUALITY"))) { patchHit("unlockStreamQuality"); return true; }
+                    if (!nativeCapabilities && features.typingIndicatorUnlock && enabled("typingIndicatorUnlock") && perk != null && viewerTarget(target) && (catalogMatches(perk, "CUSTOM_TYPING_INDICATOR") || String(perk).indexOf("TYPING_INDICATOR") >= 0)) { patchHit("typingIndicatorUnlock"); return true; }
                     return catalogEligibility(orig, self, args);
                 });
             case 6969: if (features.freeNitro) emojiStore = exports.default; return exports;
             case 7010: if (features.freeNitro) stickerStore = exports.default; return exports;
             case 10081: {
-                if (!features.freeNitro && !features.appIcons && !features.nitroThemes && !features.unlockStreamQuality && !features.unlockSoundboard) return exports;
+                if (!features.freeNitro && !features.appIcons && !features.nitroThemes && !features.unlockStreamQuality && !features.unlockSoundboard && !features.typingIndicatorUnlock) return exports;
                 // Older builds export the app-icon gate as a named function on the module itself, and the icon manager
                 // as default. Both are harmless when absent, and 355.10 has the second one here.
                 if (features.appIcons && typeof exports.canUseAllAppIcons === "function")
@@ -32897,6 +33170,9 @@
                         capabilities = hookExport(capabilities, "canUseSoundboardEverywhere", unlockSoundboardCanUse);
                     if (typeof capabilities.canUseCustomCallSounds === "function")
                         capabilities = hookExport(capabilities, "canUseCustomCallSounds", unlockSoundboardCanUse);
+                }
+                if (features.typingIndicatorUnlock && typeof capabilities.canUsePremiumProfileCustomization === "function") {
+                    capabilities = hookExport(capabilities, "canUsePremiumProfileCustomization", typingIndicatorScopedPremiumUser);
                 }
                 const hooked = exports.default ? replaceValue(exports, "default", capabilities) : capabilities;
                 return features.appIcons ? hookAppIconPremiumManager(hooked) : hooked;

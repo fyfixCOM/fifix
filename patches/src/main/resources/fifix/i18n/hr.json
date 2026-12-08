@@ -2879,7 +2879,12 @@
       "few": "{n} privitka",
       "other": "{n} privitaka"
     },
-    "{n} avatars": "{n} avatara",
+    "{n} avatar": "{n} avatar",
+    "{n} avatars": {
+      "one": "{n} avatar",
+      "few": "{n} avatara",
+      "other": "{n} avatara"
+    },
     "{n} blocked message": "{n} blokirana poruka",
     "{n} blocked messages": {
       "one": "{n} blokirana poruka",

@@ -2857,7 +2857,11 @@
       "one": "{n} ek",
       "other": "{n} ek"
     },
-    "{n} avatars": "{n} avatar",
+    "{n} avatar": "{n} avatar",
+    "{n} avatars": {
+      "one": "{n} avatar",
+      "other": "{n} avatar"
+    },
     "{n} blocked message": "{n} engellenen mesaj",
     "{n} blocked messages": {
       "one": "{n} engellenen mesaj",

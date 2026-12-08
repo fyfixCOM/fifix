@@ -2857,7 +2857,11 @@
       "one": "{n} συνημμένο",
       "other": "{n} συνημμένα"
     },
-    "{n} avatars": "{n} avatar",
+    "{n} avatar": "{n} avatar",
+    "{n} avatars": {
+      "one": "{n} avatar",
+      "other": "{n} avatar"
+    },
     "{n} blocked message": "{n} αποκλεισμένο μήνυμα",
     "{n} blocked messages": {
       "one": "{n} αποκλεισμένο μήνυμα",

@@ -2857,7 +2857,11 @@
       "one": "{n} vedlegg",
       "other": "{n} vedlegg"
     },
-    "{n} avatars": "{n} avatarer",
+    "{n} avatar": "{n} avatar",
+    "{n} avatars": {
+      "one": "{n} avatar",
+      "other": "{n} avatarer"
+    },
     "{n} blocked message": "{n} blokkert melding",
     "{n} blocked messages": {
       "one": "{n} blokkert melding",

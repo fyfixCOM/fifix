@@ -3244,5 +3244,11 @@
     "one": "Aktivní {n} pravidlo",
     "few": "Aktivní {n} pravidla",
     "other": "Aktivních {n} pravidel"
+  },
+  "{n} avatar": "{n} avatar",
+  "{n} avatars": {
+    "one": "{n} avatar",
+    "few": "{n} avatary",
+    "other": "{n} avatarů"
   }
 }

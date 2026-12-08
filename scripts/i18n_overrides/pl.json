@@ -3248,5 +3248,11 @@
     "one": "Aktywna {n} reguła",
     "few": "Aktywne {n} reguły",
     "many": "Aktywnych {n} reguł"
+  },
+  "{n} avatar": "{n} avatar",
+  "{n} avatars": {
+    "one": "{n} avatar",
+    "few": "{n} avatary",
+    "many": "{n} avatarów"
   }
 }

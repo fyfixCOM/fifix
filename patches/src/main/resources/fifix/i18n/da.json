@@ -2857,7 +2857,11 @@
       "one": "{n} vedhæftet fil",
       "other": "{n} vedhæftede filer"
     },
-    "{n} avatars": "{n} avatarer",
+    "{n} avatar": "{n} avatar",
+    "{n} avatars": {
+      "one": "{n} avatar",
+      "other": "{n} avatarer"
+    },
     "{n} blocked message": "{n} blokeret besked",
     "{n} blocked messages": {
       "one": "{n} blokeret besked",

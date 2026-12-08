@@ -2857,7 +2857,11 @@
       "one": "{n} melléklet",
       "other": "{n} melléklet"
     },
-    "{n} avatars": "{n} avatar",
+    "{n} avatar": "{n} avatar",
+    "{n} avatars": {
+      "one": "{n} avatar",
+      "other": "{n} avatar"
+    },
     "{n} blocked message": "{n} letiltott üzenet",
     "{n} blocked messages": {
       "one": "{n} letiltott üzenet",

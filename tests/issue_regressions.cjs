@@ -77,7 +77,7 @@ function createHarness(opts = {}) {
     ctx.global = ctx;
 
     const marker = 'global.__fifixPatches = Object.freeze(';
-    const probe = 'global.__fifixTest = { settings, defaultSettings, setSetting, safeDecodeUri, fetchWithTimeout, backupContents, backupIsDefault, backupText, backupParse, backupApply, rearmFeatureInits, sanitizeThemeSpec, sanitizeCustomIconPack, customThemes, BUILTIN_THEMES, platformChanged, platformSubscribe, currentId, rawDeleted, debugLogStart, diagnosticsText, fifixFlux, safeStoreListen, quest, questRetryAfter, questsScan, questsSettingChanged, badges, badgeStartGame, badgeProblem, bgKeepAlive, bgDataSyncRemaining, backgroundSync, bgKeepAliveDetach, persistDeleted, staffTagKind, staffTag, autoMuteGuildState, keepScreenAwakeSync, deleted, edits, noDeleteDismiss, noDeletePruneByAge, noDeleteExportJson, noDeleteFormatAt, fixCustomHostMap, fixContent, messagePlainText, sendGuardSecrets, sendGuardReasons, textExtrasStyle, textExtrasCommand, messageLinkList, translateOutgoingParse, translateOutgoingMask, translateOutgoingFetch, textMacrosExpand, extractCodeBlocks, quoteForwardPayload, keywordAlertsMatch, callTimerState, persistDraftState, typingAvatarIds, typingAvatarsBar, expandBarHeights, nativeRegistry, wakeLockState, compileWordRules, matchWordRules, cleanLocalNicknamesData, localNicknamesMap, localNicknamesRow, betterFoldersInit, betterFoldersCollapseAll, wordMuteReason, wordMuteApplyRow, wordMuteMessageRow, wordMuteRevealed, wordMuteChannelHidden, lastSeenMap, lastSeenLoad, lastSeenRecord, lastSeenSummary, lastSeenInit, initFiles };\n    ';
+    const probe = 'global.__fifixTest = { settings, defaultSettings, setSetting, acceptedSetting, migrateSettings, safeDecodeUri, fetchWithTimeout, backupContents, backupIsDefault, backupText, backupParse, backupApply, rearmFeatureInits, sanitizeThemeSpec, sanitizeCustomIconPack, customThemes, BUILTIN_THEMES, platformChanged, platformSubscribe, currentId, rawDeleted, debugLogStart, diagnosticsText, fifixFlux, safeStoreListen, quest, questRetryAfter, questsScan, questsSettingChanged, badges, badgeStartGame, badgeProblem, bgKeepAlive, bgDataSyncRemaining, backgroundSync, bgKeepAliveDetach, persistDeleted, staffTagKind, staffTag, autoMuteGuildState, keepScreenAwakeSync, deleted, edits, noDeleteDismiss, noDeletePruneByAge, noDeleteExportJson, noDeleteFormatAt, fixCustomHostMap, fixContent, messagePlainText, sendGuardSecrets, sendGuardReasons, textExtrasStyle, textExtrasCommand, messageLinkList, translateOutgoingParse, translateOutgoingMask, translateOutgoingFetch, textMacrosExpand, extractCodeBlocks, quoteForwardPayload, keywordAlertsMatch, callTimerState, persistDraftState, persistentDraftsLoad, typingAvatarIds, typingAvatarMax, typingAvatarsBar, TypingAvatarsSettings, TypingIndicatorUnlockSettings, viewerTarget, expandBar, expandBarCap, expandBarVisibleCap, expandBarLayout, expandBarStyle, expandBarProps, expandBarContent, expandBarSet, expandBarWrap, expandBarHeights, nativeRegistry, wakeLockState, compileWordRules, matchWordRules, cleanLocalNicknamesData, localNicknamesMap, localNicknamesRow, betterFoldersInit, betterFoldersCollapseAll, wordMuteReason, wordMuteApplyRow, wordMuteMessageRow, wordMuteRevealed, wordMuteChannelHidden, lastSeenMap, lastSeenLoad, lastSeenRecord, lastSeenSummary, lastSeenInit, initFiles };\n    ';
     const instrumented = SRC
         .replace('const features = /*__FEATURES__*/{};', 'const features = new Proxy({}, { get: (t, k) => k === "toJSON" ? undefined : true });')
         .replace(marker, probe + marker);
@@ -1961,6 +1961,381 @@ async function run() {
         assert.ok(s1.startsWith('||part1 \\| https://x.com/u/status/1||'), 'escaped pipe inside spoiler keeps spoiler intact');
         assert.ok(s1.includes('fixupx.com/u/status/2') || s1.includes('fxtwitter.com/u/status/2'), 'still rewrites link outside spoiler');
         ok('RTNFileManager call signatures, ReDoS guard, and escaped-pipe spoiler scanning pass');
+    }
+
+    // 60. typingAvatarsMax stays numeric (0..6), heals legacy booleans, 0 = Infinity, and TypingAvatarsSettings switches sync
+    {
+        const h = createHarness();
+        const { internal, ctx, __r } = h;
+        const defineMod = (id, exp) => ctx.__d((g, r, i, ia, m) => { m.exports = exp; }, id);
+        const el = (type, props, ...children) => ({
+            type, props: Object.assign({}, props || {}, { children: children.length <= 1 ? children[0] : children }),
+        });
+        defineMod(17, { View: 'View', Text: 'Text', Modal: 'Modal', ScrollView: 'ScrollView' });
+        defineMod(19, {
+            createElement: el, useState: v => [v, () => {}], useEffect: () => {},
+            useMemo: f => f(), useCallback: f => f, useRef: v => ({ current: v }),
+        });
+        defineMod(7746, { TableRowGroup: 'TableRowGroup' });
+        defineMod(7954, { TableSwitchRow: 'TableSwitchRow' });
+        __r(17);
+        __r(19);
+
+        internal.setSetting('typingAvatars', true);
+        // Legacy boolean recovery in migrateSettings
+        assert.equal(internal.migrateSettings({ typingAvatarsMax: false }).typingAvatarsMax, 0, 'false recovers to 0 (unlimited)');
+        assert.equal(internal.migrateSettings({ typingAvatarsMax: true }).typingAvatarsMax, 3, 'true recovers to default 3');
+        // Invalid values rejected
+        assert.equal(internal.setSetting('typingAvatarsMax', true), false);
+        assert.equal(internal.setSetting('typingAvatarsMax', false), false);
+        assert.equal(internal.setSetting('typingAvatarsMax', -1), false);
+        assert.equal(internal.setSetting('typingAvatarsMax', 7), false);
+        assert.equal(internal.setSetting('typingAvatarsMax', 2.5), false);
+        assert.equal(internal.settings.typingAvatarsMax, 3);
+
+        const findSwitches = tree => {
+            const out = [];
+            const walk = n => {
+                if (!n || typeof n !== 'object') return;
+                if (Array.isArray(n)) { n.forEach(walk); return; }
+                const p = n.props || {};
+                if (n.type === 'TableSwitchRow') out.push(p);
+                if (p.child) walk(p.child);
+                if (p.children) walk(p.children);
+            };
+            walk(tree);
+            return out;
+        };
+
+        // Turn ON "Show every avatar that fits" -> 0 (Infinity)
+        let rows = findSwitches(internal.TypingAvatarsSettings());
+        const autoRow = rows.find(r => r.label === 'Show every avatar that fits');
+        assert.ok(autoRow && rows.length === 7, 'renders 1..6 avatar switches plus Show every avatar that fits');
+        autoRow.onValueChange(true);
+        assert.strictEqual(internal.settings.typingAvatarsMax, 0);
+        assert.strictEqual(internal.typingAvatarMax(), Infinity);
+
+        // Tap each 1..6 switch: turns auto OFF and activates exact n (singular "1 avatar", plural "2..6 avatars")
+        for (const n of [1, 2, 3, 4, 5, 6]) {
+            const label = n === 1 ? '1 avatar' : `${n} avatars`;
+            rows = findSwitches(internal.TypingAvatarsSettings());
+            const pick = rows.find(r => r.label === label);
+            assert.ok(pick, `row ${label} exists`);
+            pick.onValueChange(true);
+            assert.strictEqual(internal.settings.typingAvatarsMax, n);
+            assert.strictEqual(internal.typingAvatarMax(), n);
+            const after = findSwitches(internal.TypingAvatarsSettings());
+            const active = after.filter(r => r.value === true).map(r => r.label);
+            assert.equal(JSON.stringify(active), JSON.stringify([label]), `only ${label} is active`);
+            // Toggling active n OFF cleanly reverts to 0 ("Show every avatar that fits")
+            after.find(r => r.label === label).onValueChange(false);
+            assert.strictEqual(internal.settings.typingAvatarsMax, 0);
+        }
+        // Toggling auto OFF returns to default 3
+        rows = findSwitches(internal.TypingAvatarsSettings());
+        rows.find(r => r.label === 'Show every avatar that fits').onValueChange(false);
+        assert.strictEqual(internal.settings.typingAvatarsMax, 3);
+        ok('typingAvatarsMax stays numeric 0..6, heals booleans, honors 0=Infinity, and switches sync cleanly');
+    }
+
+    // 61. Every single settings key preserves its primitive type through setSetting() (no silent boolean coercion)
+    {
+        const h = createHarness();
+        const { internal } = h;
+        const defs = internal.defaultSettings();
+        const numCands = [0, 1, 2, 3, 4, 5, 6, 7, 10, 15, 20, 30, 45, 50, 60, 90, 100, 120, 300, 500, 800, 1200];
+        for (const [k, def] of Object.entries(defs)) {
+            if (typeof def === 'number') {
+                let changed = false;
+                for (const c of numCands) {
+                    if (c === def) continue;
+                    internal.setSetting(k, c);
+                    assert.equal(typeof internal.settings[k], 'number', `numeric setting ${k} coerced on value ${c}`);
+                    if (internal.settings[k] !== def) changed = true;
+                }
+                assert.ok(changed, `numeric setting ${k} accepts at least one non-default number`);
+                internal.setSetting(k, def);
+            } else if (typeof def === 'string') {
+                internal.setSetting(k, def === '' ? 'probe' : def + '_x');
+                assert.equal(typeof internal.settings[k], 'string', `string setting ${k} coerced to non-string`);
+                internal.setSetting(k, '');
+                assert.equal(typeof internal.settings[k], 'string', `string setting ${k} coerced on empty string`);
+                internal.setSetting(k, def);
+            }
+        }
+        ok(`all ${Object.keys(defs).length} settings keys preserve their primitive type in setSetting()`);
+    }
+
+    // 62. Interactive toggle audit across all zero-arg *Settings() screens (switches + radios)
+    {
+        const screenNames = [...SRC.matchAll(/^    function ([A-Z][A-Za-z0-9_]*Settings[A-Za-z0-9_]*)\(\)\s*\{/gm)].map(m => m[1]);
+        assert.ok(screenNames.length >= 100, 'discovered all *Settings screens');
+        const defs = {}, cache = {};
+        const el = (type, props, ...children) => ({
+            type, props: Object.assign({}, props || {}, { children: children.length <= 1 ? children[0] : children }),
+        });
+        const uiCtx = {
+            console: { log() {}, warn() {}, error() {}, info() {}, debug() {} },
+            setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {},
+            Promise, Map, Set, WeakMap, WeakSet, Symbol, Proxy, Reflect,
+            Object, Array, Function, Boolean, Number, String, RegExp, Date, Error, TypeError, RangeError, JSON, Math,
+            parseInt, parseFloat, isNaN, isFinite, encodeURIComponent, decodeURIComponent,
+            Uint8Array, ArrayBuffer, DataView, URL, URLSearchParams,
+            __d: (f, id) => { defs[id] = f; },
+            __r: id => {
+                if (cache[id]) return cache[id].exports;
+                if (!defs[id]) return undefined;
+                const m = { exports: {} }; cache[id] = m;
+                defs[id].call(uiCtx, uiCtx, uiCtx.__r, uiCtx.__r, uiCtx.__r, m);
+                return m.exports;
+            },
+        };
+        uiCtx.globalThis = uiCtx; uiCtx.global = uiCtx;
+        vm.createContext(uiCtx);
+        const modSrc = SRC
+            .replace('const features = /*__FEATURES__*/{};', 'const features = new Proxy({}, { get: (t, k) => k === "toJSON" ? undefined : true });')
+            .replace('global.__fifixPatches = Object.freeze(', `global.__screens = { ${screenNames.join(', ')}, defaultSettings, settings }; global.__fifixPatches = Object.freeze(`);
+        vm.runInContext(modSrc, uiCtx);
+        const defMod = (id, exp) => { uiCtx.__d((g, r, i, ia, m) => { m.exports = exp; }, id); };
+        defMod(17, {
+            View: 'View', Text: 'Text', ScrollView: 'ScrollView', Pressable: 'Pressable',
+            TouchableOpacity: 'TouchableOpacity', TextInput: 'TextInput', Image: 'Image',
+            Switch: 'Switch', Modal: 'Modal', FlatList: 'FlatList',
+            StyleSheet: { create: x => x, hairlineWidth: 1, flatten: x => x },
+            Platform: { OS: 'android', Version: 35 },
+            Dimensions: { get: () => ({ width: 360, height: 800, scale: 2, fontScale: 1 }) },
+            LayoutAnimation: { configureNext: () => {}, Presets: { easeInEaseOut: {} } },
+            Vibration: { vibrate: () => {} }, Clipboard: { setString: () => {} },
+            Alert: { alert: () => {} }, Linking: { openURL: () => Promise.resolve() }, NativeModules: {},
+        });
+        defMod(19, {
+            createElement: el, useState: v => [typeof v === 'function' ? v() : v, () => {}],
+            useEffect: () => {}, useLayoutEffect: () => {}, useMemo: f => f(), useCallback: f => f,
+            useRef: v => ({ current: v }), Fragment: 'Fragment', memo: f => f,
+        });
+        defMod(7746, { TableRowGroup: 'TableRowGroup' });
+        defMod(7954, { TableSwitchRow: 'TableSwitchRow' });
+        defMod(7443, { TableRow: 'TableRow' });
+        defMod(7745, { TableRadioGroup: 'TableRadioGroup' });
+        defMod(7747, { TableRadioRow: 'TableRadioRow' });
+        uiCtx.__r(17); uiCtx.__r(19);
+        const s = uiCtx.__screens;
+        const defaults = s.defaultSettings();
+        for (const [k, v] of Object.entries(defaults)) if (typeof v === 'boolean') s.settings[k] = true;
+        const assertTypes = ctxLabel => {
+            for (const [k, def] of Object.entries(defaults)) {
+                assert.equal(typeof s.settings[k], typeof def, `${ctxLabel}: settings.${k} type changed to ${typeof s.settings[k]}`);
+            }
+        };
+        let toggles = 0;
+        for (const name of screenNames) {
+            const walk = (n, d = 0) => {
+                if (!n || typeof n !== 'object' || d > 25) return;
+                if (Array.isArray(n)) { n.forEach(x => walk(x, d)); return; }
+                const p = n.props || {};
+                if (n.type === 'TableSwitchRow' && typeof p.onValueChange === 'function' && !p.disabled) {
+                    p.onValueChange(!p.value); assertTypes(`${name}:${p.label}`);
+                    p.onValueChange(p.value); assertTypes(`${name}:${p.label}:restore`);
+                    toggles++;
+                }
+                if (n.type === 'TableRadioGroup' && typeof p.onChange === 'function') {
+                    const ch = Array.isArray(p.children) ? p.children : [p.children];
+                    for (const r of ch) if (r && r.props && 'value' in r.props) { p.onChange(r.props.value); assertTypes(`${name}:${p.title}`); toggles++; }
+                }
+                if (p.child) walk(p.child, d + 1);
+                if (p.children) walk(p.children, d + 1);
+            };
+            walk(s[name]());
+        }
+        assert.ok(toggles >= 350, `exercised ${toggles} switch/radio controls across ${screenNames.length} screens`);
+        ok(`interactive audit passed: ${toggles} switches/radios across ${screenNames.length} screens preserved all types`);
+    }
+
+    // 63. Single-feature module selection includes UserStore (#1388) and Perk proto (#1401) for all Nitro gate unlocks
+    {
+        for (const feat of ['freeNitro', 'appIcons', 'nitroThemes', 'unlockStreamQuality', 'unlockSoundboard', 'typingIndicatorUnlock']) {
+            const re = new RegExp(`if \\(features\\.${feat}\\) selectModules\\(\\[([^\\]]+)\\]\\)`);
+            const m = SRC.match(re);
+            assert.ok(m, `selectModules entry found for ${feat}`);
+            const ids = m[1].split(',').map(x => Number(x.trim()));
+            assert.ok(ids.includes(1388), `${feat} selects UserStore #1388`);
+            assert.ok(ids.includes(1401), `${feat} selects Perk proto #1401`);
+            assert.ok(ids.includes(10081) && ids.includes(10082), `${feat} selects #10081 and #10082`);
+        }
+        const mTi = SRC.match(/if \(features\.typingIndicatorUnlock\) selectModules\(\[([^\]]+)\]\)/);
+        const tiIds = mTi[1].split(',').map(x => Number(x.trim()));
+        for (const id of [1394, 2110, 2174, 14579, 14581, 14584, 14596, 17136, 17981, 17982, 17985, 17986, 17987, 17988, 18033]) {
+            assert.ok(tiIds.includes(id), `typingIndicatorUnlock selects #${id}`);
+        }
+        ok('all Nitro perk unlock features select #1388/#1401/#10081/#10082 and typingIndicatorUnlock selects all 355.10 modules');
+    }
+
+    // 64. #12: Expanded message bar clamps DCDChatInput height & maxHeight to visible cap so long drafts scroll natively
+    {
+        const h = createHarness({ expandBar: true });
+        const defMod = (id, exp) => { h.ctx.__d((g, r, i, ia, m) => { m.exports = exp; }, id); return h.ctx.__r(id); };
+        const ce = (type, props, ...kids) => ({ type, props: Object.assign({}, props || {}, kids.length ? { children: kids.length === 1 ? kids[0] : kids } : {}) });
+        defMod(19, {
+            Fragment: 'Fragment', createElement: ce,
+            cloneElement: (el, patch) => ({ type: el.type, props: Object.assign({}, el.props, patch) }),
+            useState: v => [typeof v === 'function' ? v() : v, () => {}],
+            useEffect: () => {}, useMemo: f => f(), useCallback: f => f, useRef: v => ({ current: v }),
+        });
+        defMod(17, {
+            View: 'View', Text: 'Text', Modal: 'Modal', Pressable: 'Pressable',
+            Dimensions: { get: () => ({ width: 412, height: 915 }) },
+            StyleSheet: { flatten: s => (Array.isArray(s) ? Object.assign({}, ...s.filter(Boolean)) : (s || {})) },
+        });
+        h.internal.setSetting('expandBar', true);
+        const eb = h.internal.expandBar;
+        let lastTarget = 0;
+        eb.live = {
+            textFieldMinHeight: { get: () => 44 },
+            textFieldHeight: { set: v => { lastTarget = v; } },
+        };
+        eb.worklets = {
+            cap: r => (r > 0 ? 460 : 140),
+            withTiming: v => v, duration: 150, easing: x => x,
+        };
+        eb.pill = true;
+
+        // Open bar with a SHORT draft (90dp < 460dp cap): top-aligned, hugs 90dp, never sets hardcoded maxHeight: 4000
+        h.internal.expandBarContent({ nativeEvent: { height: 90 } });
+        h.internal.expandBarSet(true);
+        assert.equal(lastTarget, 460, 'expanded bar animates to worklet cap 460');
+        const shortProps = h.internal.expandBarProps({ maxHeight: 140, onChangeContentSize: () => {} }, true);
+        assert.equal(shortProps.maxHeight, 460, 'expanded maxHeight uses visible cap (not 4000)');
+        assert.equal(shortProps.scrollEnabled, true, 'expanded bar enables native scroll');
+        assert.equal(shortProps.nestedScrollEnabled, true, 'expanded bar enables nestedScrollEnabled');
+        const shortStyle = h.internal.expandBarStyle({ flex: 1 }, true);
+        assert.equal(shortStyle.minHeight, 90, 'short draft stays at content height so it sits at the top');
+        assert.equal(shortStyle.height, undefined, 'short draft does not force full box height');
+        assert.equal(shortStyle.maxHeight, 460, 'short draft caps maxHeight at 460');
+        assert.equal(shortStyle.flexShrink, 1, 'expanded text view allows flexShrink');
+
+        // Shrink-wrap guard: small onLayout (60dp) matching short draft must NOT trap typing OR pasting a 1200dp draft before next onLayout
+        eb.content = 60;
+        h.internal.expandBarLayout({ nativeEvent: { layout: { height: 60 } } });
+        assert.equal(h.internal.expandBarVisibleCap(), 460, 'shrink-wrap guard keeps full cap for short draft');
+
+        // LONG overflowing draft (1200dp > 460dp cap — issue #12): even with stale 60dp box, falls back to 460 so it grows & scrolls
+        h.internal.expandBarContent({ nativeEvent: { height: 1200 } });
+        const longStyle = h.internal.expandBarStyle({ flex: 1 }, true);
+        assert.equal(longStyle.minHeight, 460, 'overflowing draft clamps minHeight to cap');
+        assert.equal(longStyle.height, 460, 'overflowing draft sets exact height so Android EditText scrolls');
+        assert.equal(longStyle.maxHeight, 460, 'overflowing draft caps maxHeight at cap');
+
+        // Keyboard opens while expanded: wrapper onLayout shrinks to 280dp → cap & style follow immediately
+        h.internal.expandBarLayout({ nativeEvent: { layout: { height: 280 } } });
+        assert.equal(h.internal.expandBarVisibleCap(), 280, 'onLayout shrink updates visible cap to 280');
+        const kbStyle = h.internal.expandBarStyle({ flex: 1 }, true);
+        const kbProps = h.internal.expandBarProps({ maxHeight: 140 }, true);
+        assert.equal(kbStyle.height, 280, 'height follows keyboard-shrunk wrapper');
+        assert.equal(kbProps.maxHeight, 280, 'native maxHeight prop follows keyboard-shrunk wrapper');
+
+        // Wrapper view passes onLayout and clips overflow while open
+        const wrapped = h.internal.expandBarWrap(p => ce('DCDChatInput', { style: { flex: 1 }, maxHeight: p.maxHeight }));
+        const frag = wrapped({ maxHeight: 140, onChangeContentSize: () => {} });
+        const boxView = Array.isArray(frag.props.children) ? frag.props.children[0] : frag.props.children;
+        assert.equal(typeof boxView.props.onLayout, 'function', 'fifix-expand-text attaches onLayout');
+        assert.equal(boxView.props.style.overflow, 'hidden', 'open wrapper clips overflow');
+        assert.equal(boxView.props.style.maxHeight, '100%', 'open wrapper caps maxHeight to 100%');
+        assert.equal(boxView.props.children.props.maxHeight, 280, 'child DCDChatInput receives clamped maxHeight');
+
+        // Collapsing resets measured box height and leaves stock maxHeight alone
+        h.internal.expandBarSet(false);
+        assert.equal(eb.box, 0, 'closing expanded bar resets measured box height');
+        const closedProps = h.internal.expandBarProps({ maxHeight: 140 }, false);
+        assert.equal(closedProps.maxHeight, 140, 'collapsed bar preserves stock maxHeight');
+        assert.equal(closedProps.scrollEnabled, undefined, 'collapsed bar does not override scrollEnabled');
+        ok('#12: expanded message bar clamps overflowing height/maxHeight to visible cap and tracks onLayout');
+    }
+
+    // 65. SS #2: TypingIndicatorUnlockSettings uses subLabel (not dropped description) + static check across all Row/Switch elements
+    {
+        const h = createHarness({ typingIndicatorUnlock: true });
+        const defMod = (id, exp) => { h.ctx.__d((g, r, i, ia, m) => { m.exports = exp; }, id); return h.ctx.__r(id); };
+        const ce = (type, props, ...kids) => ({ type, props: Object.assign({}, props || {}, kids.length ? { children: kids.length === 1 ? kids[0] : kids } : {}) });
+        defMod(19, { createElement: ce, useState: v => [typeof v === 'function' ? v() : v, () => {}], useEffect: () => {}, useMemo: f => f(), useCallback: f => f });
+        defMod(17, { View: 'View', Text: 'Text', Modal: 'Modal', ScrollView: 'ScrollView' });
+        defMod(7746, { TableRowGroup: 'TableRowGroup' });
+        defMod(7443, { TableRow: 'TableRow' });
+        h.internal.setSetting('typingIndicatorUnlock', true);
+        const tree = h.internal.TypingIndicatorUnlockSettings();
+        const rows = [];
+        const walk = n => {
+            if (!n || typeof n !== 'object') return;
+            if (Array.isArray(n)) { n.forEach(walk); return; }
+            if (n.type === 'TableRow' && n.props) rows.push(n.props);
+            if (n.props && n.props.children) walk(n.props.children);
+        };
+        walk(tree);
+        assert.equal(rows.length, 2, 'TypingIndicatorUnlockSettings renders both info rows');
+        for (const r of rows) {
+            assert.ok(typeof r.subLabel === 'string' && r.subLabel.length > 10, `row "${r.label}" has visible subLabel`);
+            assert.equal(r.description, undefined, `row "${r.label}" does not use dropped description prop`);
+        }
+        // Static guard: no el(Row|Switch, { ... description: ... }) anywhere in bootstrap.js
+        const badRows = [];
+        const re = /el\(\s*(?:Row|ui\.TableRow|Switch|ui\.TableSwitchRow)\s*,\s*\{([\s\S]{0,400}?)\}\s*[,)]/g;
+        let m;
+        while ((m = re.exec(SRC))) {
+            if (/\bdescription\s*:/.test(m[1])) badRows.push(SRC.slice(0, m.index).split('\n').length);
+        }
+        assert.deepEqual(badRows, [], `no TableRow/TableSwitchRow may pass dropped description prop (found at lines: ${badRows.join(',')})`);
+        ok('TypingIndicatorUnlockSettings uses subLabel and zero TableRow/TableSwitchRow elements use description:');
+    }
+
+    // 66. Bug-hunt hardening: viewerTarget rejects id-less objects, persistentDraftsLoad checks fileExists first, fetchWithTimeout suppresses loser AbortError
+    {
+        const h = createHarness({ persistentDrafts: true });
+        const defMod = (id, exp) => { h.ctx.__d((g, r, i, ia, m) => { m.exports = exp; }, id); return h.ctx.__r(id); };
+        const meNoId = {};
+        let cur = meNoId;
+        defMod(1388, { default: { getCurrentUser: () => cur } });
+        assert.equal(h.internal.viewerTarget({}), false, 'distinct id-less object never matches id-less current user');
+        assert.equal(h.internal.viewerTarget(meNoId), true, 'exact same current user reference matches');
+        cur = { id: '42' };
+        assert.equal(h.internal.viewerTarget({}), false, 'id-less object does not match user with id');
+        assert.equal(h.internal.viewerTarget({ id: '42' }), true, 'matching id matches viewer');
+        assert.equal(h.internal.viewerTarget({ id: '99' }), false, 'other user id rejected');
+
+        // persistentDraftsLoad calls fileExists before readFile
+        let existsCalls = 0, readCalls = 0;
+        const fm = {
+            getConstants: () => ({ DocumentsDirPath: '/tmp/docs' }),
+            fileExists: () => { existsCalls++; return Promise.resolve(false); },
+            readFile: () => { readCalls++; return Promise.reject(new Error('ENOENT')); },
+            writeFile: () => Promise.resolve(),
+        };
+        h.internal.initFiles(fm);
+        h.internal.persistDraftState.loaded = false;
+        h.internal.persistentDraftsLoad();
+        await new Promise(r => setTimeout(r, 30));
+        assert.ok(existsCalls >= 1, 'persistentDraftsLoad checked fileExists');
+        assert.equal(readCalls, 0, 'persistentDraftsLoad skipped readFile when file does not exist');
+
+        // fetchWithTimeout: when timeout wins and fetch later rejects (AbortError), no unhandled rejection escapes
+        const unhandled = [];
+        const onRej = e => unhandled.push(e);
+        process.on('unhandledRejection', onRej);
+        try {
+            let rejectFetch;
+            h.ctx.fetch = () => new Promise((_, rej) => { rejectFetch = rej; });
+            let errMsg = '';
+            const pending = h.internal.fetchWithTimeout('https://example.invalid', {}, 10);
+            pending.catch(e => { errMsg = String(e && e.message || e); });
+            h.advance(20);
+            await h.flush();
+            assert.equal(errMsg, 'timeout', 'fetchWithTimeout rejected with timeout');
+            rejectFetch(new Error('AbortError'));
+            await h.flush();
+            await new Promise(r => setTimeout(r, 25));
+            assert.equal(unhandled.length, 0, 'losing fetch rejection is swallowed after timeout');
+        } finally {
+            process.removeListener('unhandledRejection', onRej);
+        }
+        ok('viewerTarget id-less guard, persistentDraftsLoad fileExists guard, and fetchWithTimeout loser rejection handling');
     }
 
     console.log(`\nissue regressions OK: ${passed}/${passed} passed`);

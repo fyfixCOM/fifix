@@ -2857,7 +2857,11 @@
       "one": "{n} pièce jointe",
       "other": "{n} pièces jointes"
     },
-    "{n} avatars": "{n} avatars",
+    "{n} avatar": "{n} avatar",
+    "{n} avatars": {
+      "one": "{n} avatar",
+      "other": "{n} avatars"
+    },
     "{n} blocked message": "{n} message bloqué",
     "{n} blocked messages": {
       "one": "{n} message bloqué",

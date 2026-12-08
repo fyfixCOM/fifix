@@ -2857,7 +2857,11 @@
       "one": "{n} archivo adjunto",
       "other": "{n} archivos adjuntos"
     },
-    "{n} avatars": "{n} avatares",
+    "{n} avatar": "{n} avatar",
+    "{n} avatars": {
+      "one": "{n} avatar",
+      "other": "{n} avatares"
+    },
     "{n} blocked message": "{n} mensaje bloqueado",
     "{n} blocked messages": {
       "one": "{n} mensaje bloqueado",

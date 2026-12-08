@@ -2879,7 +2879,12 @@
       "few": "{n} priedai",
       "other": "{n} priedų"
     },
-    "{n} avatars": "{n} avatarų",
+    "{n} avatar": "{n} avataras",
+    "{n} avatars": {
+      "one": "{n} avataras",
+      "few": "{n} avatarai",
+      "other": "{n} avatarų"
+    },
     "{n} blocked message": "{n} užblokuota žinutė",
     "{n} blocked messages": {
       "one": "{n} užblokuota žinutė",

@@ -3171,5 +3171,10 @@
   "{n} rules active": {
     "one": "{n} regel actief",
     "other": "{n} regels actief"
+  },
+  "{n} avatar": "{n} avatar",
+  "{n} avatars": {
+    "one": "{n} avatar",
+    "other": "{n} avatars"
   }
 }

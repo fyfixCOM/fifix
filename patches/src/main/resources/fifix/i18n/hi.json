@@ -2857,7 +2857,11 @@
       "one": "{n} अटैचमेंट",
       "other": "{n} अटैचमेंट"
     },
-    "{n} avatars": "{n} अवतार",
+    "{n} avatar": "{n} अवतार",
+    "{n} avatars": {
+      "one": "{n} अवतार",
+      "other": "{n} अवतार"
+    },
     "{n} blocked message": "{n} ब्लॉक किया गया संदेश",
     "{n} blocked messages": {
       "one": "{n} ब्लॉक किया गया संदेश",

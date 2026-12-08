@@ -2880,7 +2880,12 @@
       "few": "{n} załączniki",
       "many": "{n} załączników"
     },
-    "{n} avatars": "{n} avatary",
+    "{n} avatar": "{n} avatar",
+    "{n} avatars": {
+      "one": "{n} avatar",
+      "few": "{n} avatary",
+      "many": "{n} avatarów"
+    },
     "{n} blocked message": "{n} zablokowana wiadomość",
     "{n} blocked messages": {
       "one": "{n} zablokowana wiadomość",

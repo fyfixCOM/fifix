@@ -2857,7 +2857,11 @@
       "one": "{n} liite",
       "other": "{n} liitettä"
     },
-    "{n} avatars": "{n} avataria",
+    "{n} avatar": "{n} avatar",
+    "{n} avatars": {
+      "one": "{n} avatar",
+      "other": "{n} avataria"
+    },
     "{n} blocked message": "{n} estetty viesti",
     "{n} blocked messages": {
       "one": "{n} estetty viesti",

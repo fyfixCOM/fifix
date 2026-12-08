@@ -2976,5 +2976,7 @@
   "{n} rule active": "{n} quy tắc đang bật",
   "{n} rules active": {
     "other": "{n} quy tắc đang bật"
-  }
+  },
+  "{n} avatar": "{n} ảnh đại diện",
+  "{n} avatars": "{n} ảnh đại diện"
 }

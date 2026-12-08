@@ -2857,7 +2857,11 @@
       "one": "{n} Anhang",
       "other": "{n} Anhänge"
     },
-    "{n} avatars": "{n} Avatare",
+    "{n} avatar": "{n} Avatar",
+    "{n} avatars": {
+      "one": "{n} Avatar",
+      "other": "{n} Avatare"
+    },
     "{n} blocked message": "{n} blockierte Nachricht",
     "{n} blocked messages": {
       "one": "{n} blockierte Nachricht",

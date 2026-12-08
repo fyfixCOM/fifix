@@ -3171,5 +3171,10 @@
   "{n} rules active": {
     "one": "{n} kural etkin",
     "other": "{n} kural etkin"
+  },
+  "{n} avatar": "{n} avatar",
+  "{n} avatars": {
+    "one": "{n} avatar",
+    "other": "{n} avatar"
   }
 }

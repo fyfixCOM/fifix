@@ -3244,5 +3244,11 @@
     "one": "{n} regulă activă",
     "few": "{n} reguli active",
     "other": "{n} de reguli active"
+  },
+  "{n} avatar": "{n} avatar",
+  "{n} avatars": {
+    "one": "{n} avatar",
+    "few": "{n} avatare",
+    "other": "{n} de avatare"
   }
 }

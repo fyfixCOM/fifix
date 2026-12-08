@@ -2976,5 +2976,7 @@
   "{n} rule active": "ルール {n}件が有効",
   "{n} rules active": {
     "other": "ルール {n}件が有効"
-  }
+  },
+  "{n} avatar": "{n} 個",
+  "{n} avatars": "{n} 個"
 }

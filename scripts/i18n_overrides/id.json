@@ -2976,5 +2976,7 @@
   "{n} rule active": "{n} aturan aktif",
   "{n} rules active": {
     "other": "{n} aturan aktif"
-  }
+  },
+  "{n} avatar": "{n} avatar",
+  "{n} avatars": "{n} avatar"
 }

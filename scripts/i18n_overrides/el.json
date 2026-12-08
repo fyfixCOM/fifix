@@ -3171,5 +3171,10 @@
   "{n} rules active": {
     "one": "{n} ενεργός κανόνας",
     "other": "{n} ενεργοί κανόνες"
+  },
+  "{n} avatar": "{n} avatar",
+  "{n} avatars": {
+    "one": "{n} avatar",
+    "other": "{n} avatar"
   }
 }

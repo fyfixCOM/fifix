@@ -2976,5 +2976,7 @@
   "{n} rule active": "已啟用 {n} 條規則",
   "{n} rules active": {
     "other": "已啟用 {n} 條規則"
-  }
+  },
+  "{n} avatar": "{n} 個頭像",
+  "{n} avatars": "{n} 個頭像"
 }

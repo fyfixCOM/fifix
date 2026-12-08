@@ -2879,7 +2879,12 @@
       "few": "{n} přílohy",
       "other": "{n} příloh"
     },
-    "{n} avatars": "{n} avatarů",
+    "{n} avatar": "{n} avatar",
+    "{n} avatars": {
+      "one": "{n} avatar",
+      "few": "{n} avatary",
+      "other": "{n} avatarů"
+    },
     "{n} blocked message": "{n} zablokovaná zpráva",
     "{n} blocked messages": {
       "one": "{n} zablokovaná zpráva",
