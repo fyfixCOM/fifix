@@ -79,6 +79,8 @@ private val pluginCategories = mapOf(
     "expandBar" to APPEARANCE, "disableStickerAutopreview" to APPEARANCE,
     "creationDate" to SERVERS_PROFILES, "hiddenChannels" to SERVERS_PROFILES, "favoriteChannels" to SERVERS_PROFILES,
     "recentChannels" to SERVERS_PROFILES, "serverEmojiBrowser" to SERVERS_PROFILES, "serverInfo" to SERVERS_PROFILES,
+    "localNicknames" to SERVERS_PROFILES, "betterFolders" to SERVERS_PROFILES, "lastSeen" to SERVERS_PROFILES,
+    "wordMute" to CHAT,
     "serverEdit" to SERVERS_PROFILES, "memberCount" to SERVERS_PROFILES, "permissionsViewer" to SERVERS_PROFILES,
     "roleMembers" to SERVERS_PROFILES, "staffTag" to SERVERS_PROFILES, "hypeSquad" to SERVERS_PROFILES,
     "guildLurk" to SERVERS_PROFILES, "pinDMs" to SERVERS_PROFILES, "mutualGroupDMs" to SERVERS_PROFILES,
@@ -104,7 +106,8 @@ private val knownRuntimeFeatures = linkedSetOf(
     "voiceSleepTimer", "copyCodeBlocks", "messageLinkPreview", "favoriteChannels", "serverEmojiBrowser",
     "screenshotRedactor", "hideMessage", "sendGuardRail", "saveAttachments", "remindMe", "pronounTags",
     "typingAvatars",
-    "typingIndicatorUnlock"
+    "typingIndicatorUnlock",
+    "localNicknames", "betterFolders", "wordMute", "lastSeen"
 )
 /** Turns on a runtime feature from a patch kept in another file. */
 internal fun selectRuntimeFeature(key: String) { knownRuntimeFeatures += key; additionalSelections += key }
@@ -2129,6 +2132,22 @@ val favoriteChannels = bundledPlugin("favoriteChannels", "Pinned favorite channe
 @Suppress("unused")
 val serverEmojiBrowser = bundledPlugin("serverEmojiBrowser", "Browse & save server emojis",
     "Adds Browse emojis & stickers to any server hold menu with search, CDN link copy, and gallery download.")
+
+@Suppress("unused")
+val localNicknames = bundledPlugin("localNicknames", "Local user nicknames",
+    "Client-only: Give any user your own nickname in chat and replies. Stored offline and visible only on this phone.")
+
+@Suppress("unused")
+val betterFolders = bundledPlugin("betterFolders", "Auto-close server folders",
+    "Automatically closes other server folders when you open one, or collapses all folders on startup.")
+
+@Suppress("unused")
+val wordMute = bundledPlugin("wordMute", "Mute keywords & long messages",
+    "Client-only: Collapse or hide chat messages matching your words, regex patterns, or a length limit on this phone.")
+
+@Suppress("unused")
+val lastSeen = bundledPlugin("lastSeen", "Local last seen tracker",
+    "Client-only: Passively records locally when users were last seen sending messages, typing, in voice, or online.")
 
 @Suppress("unused")
 val keepBluetoothAudioClear = bytecodePatch(

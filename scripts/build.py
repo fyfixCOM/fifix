@@ -1126,6 +1126,28 @@ def icon_map_json():
             if mid not in used:
                 used.add(mid)
                 stale.add(mid)
+    # Also scan multiline / ternary bcIcon(...), rowIcon(...), and iconModule(...) calls so renumbered IDs cannot slip past.
+    for m in re.finditer(r'\b(?:bcIcon|rowIcon|iconModule)\s*\(', source):
+        start = m.end()
+        depth, j = 1, start
+        while j < len(source) and j - start < 400 and depth > 0:
+            if source[j] == '(':
+                depth += 1
+            elif source[j] == ')':
+                depth -= 1
+            j += 1
+        if depth != 0:
+            continue
+        body = source[start:j - 1]
+        icon_names = re.findall(r'["\']([A-Z][A-Za-z0-9_]*Icon)["\']', body)
+        if not icon_names:
+            continue
+        for mid_s in re.findall(r'\b(\d{3,5})\b', body):
+            mid = int(mid_s)
+            used.add(mid)
+            ex = index_exports.get(mid_s, ())
+            if not index_exports or not any(n in ex for n in icon_names):
+                stale.add(mid)
     mapping = {old: new for old, new in sorted(exact.items()) if old in stale}
     print(f"Icon map: {len(mapping)} of {len(used)} named icon modules renumbered for this build", flush=True)
     return ",".join(f'"{old}":{new}' for old, new in mapping.items())

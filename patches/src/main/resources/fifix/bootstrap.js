@@ -180,6 +180,10 @@
     if (features.messageLinkPreview) selectModules([1099, 1285, 1388, 5155, 6362, 12633]);
     if (features.favoriteChannels) selectModules([1099, 5155, 5177, 10895]);
     if (features.serverEmojiBrowser) selectModules([6970, 7010, 8633, 19068]);
+    if (features.localNicknames) selectModules([1388, 9159, 12633, 14561]);
+    if (features.betterFolders) selectModules([572, 6909]);
+    if (features.wordMute) selectModules([1388, 5155, 6362, 9159, 12633, 14561]);
+    if (features.lastSeen) selectModules([572, 1388, 12633]);
     const revision = "0.1.15";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
@@ -196,7 +200,7 @@
     // Every feature starts off: nothing changes in Discord until you turn it on. Options inside a feature keep
     // their own defaults, so turning a feature on does what it says straight away.
     const settings = { debugLog: false, crashScreen: false, picker: false, voice: false, copyBios: false, favouriteAnything: false, freeNitro: false, emojis: false, stickers: false, hyperlinks: false,
-        noTyping: false, quickDelete: false, noDelete: false, noDeleteSave: false, noDeleteLimit: 0, noDeleteEdits: false, noDeleteColor: "default", noDeleteBrightness: 50, noDeleteLogDeleted: false, noDeleteLogEdits: false, noDeleteLogOwn: false, noDeleteLogBots: false,
+        noTyping: false, quickDelete: false, noDelete: false, noDeleteSave: false, noDeleteLimit: 0, noDeleteMaxDays: 0, noDeleteEdits: false, noDeleteColor: "default", noDeleteBrightness: 50, noDeleteLogDeleted: false, noDeleteLogEdits: false, noDeleteLogOwn: false, noDeleteLogBots: false,
         jumpToTop: false, hiddenChannels: false, hiddenChannelsMenu: false, pastelize:false, pastelAll:false, pastelContent:false, platformIndicators:false, piDmHeader:true, piUserList:true, piProfile:true, piHideMobile:true, reviewDB:false, reviewWarning:true, readAll:false, readAllMode:"guilds",
         quests:false, questsVideo:true, questsPlay:false, questsActivity:false, questsEnroll:true, questsPriority:"expiring", questsNotifyDone:true, questsSkippedIds:"",
         badges:false, badgesGameTime:true, badgesUniqueGames:true, badgesCycleMinutes:15, badgesGamesAtOnce:2, systemFont:false, systemFontSource:"phone",
@@ -207,7 +211,7 @@
         accountSwitcher:false, accountSwitcherYouBar:true, accountSwitcherShare:false, accountSwitcherNotify:true, appIcons:false, nitroThemes:false, customThemes:false, customThemesBackground:true, materialYou:false, materialYouColor:"wallpaper", materialYouTint:"balanced",
         iconPacks:false, iconPacksTheme:true,
         messageHighlight:false, messageHighlightThickness:2, messageHighlightBrightness:50, messageHighlightPingColor:"default", serverInfo:false, serverInfoFriends:true, serverEdit:false,
-        fixEmbeds:false, fixEmbedsSites:"", fixEmbedsOptions:"", tenorGifs:false, tenorGifsSource:"both", hideBlocked:false, hideBlockedBlocked:true, hideBlockedIgnored:true, hideBlockedReplies:false, hideBlockedCloseDms:false, bulkDelete:false, bulkDeleteConfirm:true, bulkDeleteIncludeCached:true, experiments:false, noHandsfree:false, voiceOptions:false, voiceOptionsVolume:false, voiceOptionsVolumeLevel:50, voiceOptionsOutput:"default", voiceOptionsJoinSound:true, voiceOptionsLeaveSound:true, voiceOptionsSoundVolume:100, voiceOptionsExit:false, voiceOptionsExitSound:"", cleanChannels:false, cleanChannelsEmoji:true, cleanChannelsSymbols:true, cleanChannelsFonts:true, cleanChannelsSpaces:false, anonFiles:false, staffTag:false, staffTagOwner:true, staffTagAdmin:true, staffTagManager:true, staffTagMod:true, staffTagCrown:true, removedAlerts:false, removedAlertsFriends:true, removedAlertsServers:true, removedAlertsClosed:true, removedAlertsPush:false, fullImages:false, fullImagesChat:true, fullImagesViewer:true, fullImagesGifs:false, fullImagesAvatars:true, alwaysTrust:false, alwaysTrustLinks:true, alwaysTrustFiles:true, noConfirmPin:false, clickableMentions:false, expandBar:false, expandBarSending:true, expandBarChats:true, silentLeave:false, silentEdit:false, silentEditNotice:true, silentDelete:false, localEdit:false, localEditMark:true, guildLurk:false, guildLurkIds:"", quietReplies:false, viewRaw:false, viewRawMessages:true, viewRawChannels:true, viewRawServers:true, viewRawPeople:true, viewRawRoles:true, viewRawHideContact:true, viewRawWrap:true, timeoutDuration:false, dndBanners:false, voiceDownload:false, cloneExpressions:false, listenAlong:false, listenAlongOffset:0, backgroundMedia:false, backgroundMediaAudio:true, backgroundMediaVideo:true, backgroundMediaSkip:10, landscapeFull:false, quietRepliesGuilds:true, quietRepliesGroups:true, quietRepliesMentioned:false, compressUploads:false, compressUploadsPhotos:true, compressUploadsVideos:true, compressUploadsAudio:true, hideAnything:false, hideAnythingSpots:"", fakeDeafen:false, fakeDeafenMuteMic:true, language:"auto", hiddenFeatures:"",
+        fixEmbeds:false, fixEmbedsSites:"", fixEmbedsOptions:"", fixEmbedsSkipSpoilers:false, fixEmbedsCustomHosts:"", tenorGifs:false, tenorGifsSource:"both", hideBlocked:false, hideBlockedBlocked:true, hideBlockedIgnored:true, hideBlockedReplies:false, hideBlockedCloseDms:false, bulkDelete:false, bulkDeleteConfirm:true, bulkDeleteIncludeCached:true, experiments:false, noHandsfree:false, voiceOptions:false, voiceOptionsVolume:false, voiceOptionsVolumeLevel:50, voiceOptionsOutput:"default", voiceOptionsJoinSound:true, voiceOptionsLeaveSound:true, voiceOptionsSoundVolume:100, voiceOptionsExit:false, voiceOptionsExitSound:"", cleanChannels:false, cleanChannelsEmoji:true, cleanChannelsSymbols:true, cleanChannelsFonts:true, cleanChannelsSpaces:false, anonFiles:false, staffTag:false, staffTagOwner:true, staffTagAdmin:true, staffTagManager:true, staffTagMod:true, staffTagCrown:true, removedAlerts:false, removedAlertsFriends:true, removedAlertsServers:true, removedAlertsClosed:true, removedAlertsPush:false, fullImages:false, fullImagesChat:true, fullImagesViewer:true, fullImagesGifs:false, fullImagesAvatars:true, alwaysTrust:false, alwaysTrustLinks:true, alwaysTrustFiles:true, noConfirmPin:false, clickableMentions:false, expandBar:false, expandBarSending:true, expandBarChats:true, silentLeave:false, silentEdit:false, silentEditNotice:true, silentDelete:false, localEdit:false, localEditMark:true, guildLurk:false, guildLurkIds:"", quietReplies:false, viewRaw:false, viewRawMessages:true, viewRawChannels:true, viewRawServers:true, viewRawPeople:true, viewRawRoles:true, viewRawHideContact:true, viewRawWrap:true, timeoutDuration:false, dndBanners:false, voiceDownload:false, cloneExpressions:false, listenAlong:false, listenAlongOffset:0, backgroundMedia:false, backgroundMediaAudio:true, backgroundMediaVideo:true, backgroundMediaSkip:10, landscapeFull:false, quietRepliesGuilds:true, quietRepliesGroups:true, quietRepliesMentioned:false, compressUploads:false, compressUploadsPhotos:true, compressUploadsVideos:true, compressUploadsAudio:true, hideAnything:false, hideAnythingSpots:"", fakeDeafen:false, fakeDeafenMuteMic:true, language:"auto", hiddenFeatures:"",
         hypeSquad:false, customIdle:false, customIdleMinutes:10, pauseInvites:false, fastDeleteChannels:false, fastDeleteChannelsConfirm:true, fastDeleteChannelsMenu:true, mutualGroupDMs:false, platformSpoof:false, platformSpoofDevice:"desktop",
         silentDeleteDms:false, cleanLinks:false, cleanLinksSend:true, cleanLinksCopy:true, cleanLinksOpen:true, hideUpsells:false, localBookmarks:false, partialCopy:false,
         callConfirm:false, callConfirmMode:"ask", silentMessages:false, messageTimestamps:false, messageTimestampsEdit:true, messageTimestamps24h:true,
@@ -267,17 +271,35 @@
         copyCodeBlocks:false,
         screenshotRedactor:false, screenshotRedactorNames:true, screenshotRedactorAvatars:true, screenshotRedactorSecrets:true,
         hideMessage:false, hideMessageShowUndo:true,
-        sendGuardRail:false, sendGuardRailSecrets:true, sendGuardRailCards:true, sendGuardRailTokens:true, sendGuardRailWarn:true,
+        sendGuardRail:false, sendGuardRailSecrets:true, sendGuardRailCards:true, sendGuardRailTokens:true, sendGuardRailWarn:true, sendGuardRailCustom:"",
         saveAttachments:false,
         remindMe:false,
         pronounTags:false, pronounTagsFallback:true,
         messageLinkPreview:false,
         favoriteChannels:false, favoriteChannelsList:"",
-        serverEmojiBrowser:false };
+        serverEmojiBrowser:false,
+        localNicknames:false, localNicknamesStyle:"replace", localNicknamesData:"",
+        betterFolders:false, betterFoldersSingle:true, betterFoldersCollapseStart:false,
+        wordMute:false, wordMuteList:"", wordMuteMode:"collapse", wordMuteMaxChars:0, wordMuteOwn:true, wordMuteDms:true,
+        lastSeen:false, lastSeenMessages:true, lastSeenTyping:true, lastSeenVoice:true, lastSeenPresence:true };
     // Snapshot initial defaults directly from `settings` so backup diffing and Reset to defaults can never drift.
     const DEFAULT_SETTINGS = Object.freeze(Object.assign({}, settings));
     function defaultSettings() { return DEFAULT_SETTINGS; }
     function safeDecodeUri(text) { try { return decodeURIComponent(text); } catch (_) { return text; } }
+    function fetchWithTimeout(url, options, ms) {
+        const fn = global.fetch || (typeof fetch === "function" ? fetch : null);
+        if (typeof fn !== "function") return Promise.reject(new Error("Fifix: no fetch"));
+        const limit = typeof ms === "number" && ms > 0 ? ms : 15000;
+        const Abort = global.AbortController, ctrl = typeof Abort === "function" ? new Abort() : null;
+        let timer;
+        const clear = () => { if (timer !== undefined && typeof global.clearTimeout === "function") { global.clearTimeout(timer); timer = undefined; } };
+        const init = ctrl ? Object.assign({}, options || {}, {signal:ctrl.signal}) : options;
+        const timeoutPromise = new Promise((_, reject) => {
+            timer = later(() => { try { if (ctrl) ctrl.abort(); } catch (_) { void _; } reject(new Error("timeout")); }, limit, false);
+        });
+        const reqPromise = Promise.resolve().then(() => fn(url, init));
+        return Promise.race([reqPromise, timeoutPromise]).then(res => { clear(); return res; }, err => { clear(); throw err; });
+    }
     // Backup and restore (#68): when you last saved a backup, and whether a restore is being applied right now.
     const backup = {last:0, busy:"", restoring:false};
     // First-run setup on the Features list: done once any feature has been on, or after Not now. justOn is this session's
@@ -691,6 +713,14 @@
         if (key === "callReminderMinutes") return [45, 60, 90, 120].includes(Number(value)) ? Number(value) : undefined;
         if (key === "leaveWhenDeafenedMinutes") return [5, 10, 15, 30, 60].includes(Number(value)) ? Number(value) : undefined;
         if (key === "favoriteChannelsList") return typeof value === "string" ? value.split(",").map(s => s.trim()).filter(s => /^\d{15,21}$/.test(s)).slice(0, 50).join(",") : undefined;
+        if (key === "noDeleteMaxDays") return [0, 7, 30, 90].includes(Number(value)) ? Number(value) : undefined;
+        if (key === "fixEmbedsCustomHosts") return typeof value === "string" ? value.slice(0, 1000) : undefined;
+        if (key === "sendGuardRailCustom") return typeof value === "string" ? value.slice(0, 2000) : undefined;
+        if (key === "localNicknamesStyle") return ["replace", "before", "after"].includes(value) ? value : undefined;
+        if (key === "localNicknamesData") return typeof value === "string" ? cleanLocalNicknamesData(value) : undefined;
+        if (key === "wordMuteList") return typeof value === "string" ? value.slice(0, 4000) : undefined;
+        if (key === "wordMuteMode") return value === "collapse" || value === "hide" ? value : undefined;
+        if (key === "wordMuteMaxChars") return [0, 500, 800, 1200].includes(Number(value)) ? Number(value) : undefined;
         return typeof value === "number" && !Number.isFinite(value) ? undefined : value;
     }
     function setSetting(key, value) {
@@ -886,13 +916,18 @@
             key === "charCounterThreshold" || key === "amoledPresetAccent" ||
             key === "quietHoursStart" || key === "quietHoursEnd" || key === "quietHoursMode" ||
             key === "voiceVolumeBoostMax" || key === "questsPriority" || key === "questsSkippedIds" ||
-            key === "gestureOther" || key === "voiceSleepTimerMinutes" || key === "autoLeaveEmptyMinutes" || key === "callReminderMinutes" || key === "leaveWhenDeafenedMinutes" || key === "favoriteChannelsList") {
+            key === "gestureOther" || key === "voiceSleepTimerMinutes" || key === "autoLeaveEmptyMinutes" || key === "callReminderMinutes" || key === "leaveWhenDeafenedMinutes" || key === "favoriteChannelsList" ||
+            key === "noDeleteMaxDays" || key === "fixEmbedsCustomHosts" || key === "sendGuardRailCustom" ||
+            key === "localNicknamesStyle" || key === "localNicknamesData" ||
+            key === "wordMuteList" || key === "wordMuteMode" || key === "wordMuteMaxChars") {
             const clean = acceptedSetting(key, value);
             if (clean === undefined) return false;
             if (settings[key] === clean && status.storage !== "loading" && status.storage !== "waiting") return true;
             settings[key] = clean; dirty.add(key); save(); notify(key);
             if (key === "pinDMsList") pinDMsChanged();
-            if (key === "keywordAlertsWords") refreshOpenChats();
+            if (key === "wordMuteList" || key === "wordMuteMode" || key === "wordMuteMaxChars") wordMuteHiddenKeys.clear();
+            if (key === "keywordAlertsWords" || key === "localNicknamesData" || key === "localNicknamesStyle" || key === "wordMuteList" || key === "wordMuteMode" || key === "wordMuteMaxChars") refreshOpenChats();
+            if (key === "noDeleteMaxDays" && features.noDelete) noDeletePruneByAge(true);
             if (key === "amoledPresetAccent" && features.amoledPreset) customThemesApply();
             if (features.customRPC && featureFor(key) === "customRPC") customRPCQueue(key === "customRPCLargeImg" || key === "customRPCSmallImg" ? 300 : 0);
             return true;
@@ -952,6 +987,8 @@
         if (features.customThemes && key === "customThemesBackground") customThemesApply();
         if (features.amoledPreset && key === "amoledPreset") { customThemesApply(); if (features.iconPacks) iconPacksApply(); }
         if (features.persistentDrafts && key === "persistentDrafts" && value) persistentDraftsLoad();
+        if (features.lastSeen && key === "lastSeen" && value) lastSeenLoad();
+        if (features.wordMute && key === "wordMute" && !value) wordMuteHiddenKeys.clear();
         if (features.nitroThemes && key === "nitroThemes") { if (!value) nitroThemeTurnedOff(); nitroThemeRecheck(); }
         if (features.accountSwitcher && key === "accountSwitcherShare") nitroThemeShareChanged(value);
         if (features.accountSwitcher && (key === "accountSwitcherNotify" || key === "accountSwitcher")) later(accountSwitcherPushResync, 0);
@@ -1099,6 +1136,7 @@
             if (features.iconPacks && enabled("iconPacks")) { iconPacksRestore(); patchHit("iconPacks"); }
             if (features.hideBlocked && enabled("hideBlocked")) { hideBlockedChanged(); patchHit("hideBlocked"); }
             if (features.experiments && enabled("experiments")) { experimentsEnable(); patchHit("experiments"); }
+            if (features.lastSeen && enabled("lastSeen")) lastSeenLoad();
             if (features.customRPC && enabled("customRPC")) customRPCQueue(1500);
             if (features.quests || features.badges || features.userNotif || features.removedAlerts) backgroundSync();
             // Saved translations are read as soon as Discord starts, so the first chat you open already has them.
@@ -1473,7 +1511,7 @@
     const featureFor = key => {
         const cached = featureTable[key];
         if (cached !== undefined) return cached;
-        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : /^typingIndicatorUnlock[A-Z]/.test(key) ? "typingIndicatorUnlock" : /^autoLeaveEmpty[A-Z]/.test(key) ? "autoLeaveEmpty" : /^callReminder[A-Z]/.test(key) ? "callReminder" : /^leaveWhenDeafened[A-Z]/.test(key) ? "leaveWhenDeafened" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translateOutgoing(?:[A-Z]|$)/.test(key) ? "translateOutgoing" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : /^screenshotRedactor[A-Z]/.test(key) ? "screenshotRedactor" : /^hideMessage[A-Z]/.test(key) ? "hideMessage" : /^sendGuardRail[A-Z]/.test(key) ? "sendGuardRail" : /^saveAttachments[A-Z]/.test(key) ? "saveAttachments" : /^pronounTags[A-Z]/.test(key) ? "pronounTags" : /^typingAvatars[A-Z]/.test(key) ? "typingAvatars" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^creationDate[A-Z]/.test(key) ? "creationDate" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "cleanComposer" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRPC[A-Z]/.test(key) ? "customRPC" : /^textMacros[A-Z]/.test(key) ? "textMacros" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^statusPresets[A-Z]/.test(key) ? "statusPresets" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : /^voiceSleepTimer[A-Z]/.test(key) ? "voiceSleepTimer" : /^favoriteChannels[A-Z]/.test(key) ? "favoriteChannels" : key;
+        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : /^typingIndicatorUnlock[A-Z]/.test(key) ? "typingIndicatorUnlock" : /^autoLeaveEmpty[A-Z]/.test(key) ? "autoLeaveEmpty" : /^callReminder[A-Z]/.test(key) ? "callReminder" : /^leaveWhenDeafened[A-Z]/.test(key) ? "leaveWhenDeafened" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translateOutgoing(?:[A-Z]|$)/.test(key) ? "translateOutgoing" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : /^screenshotRedactor[A-Z]/.test(key) ? "screenshotRedactor" : /^hideMessage[A-Z]/.test(key) ? "hideMessage" : /^sendGuardRail[A-Z]/.test(key) ? "sendGuardRail" : /^saveAttachments[A-Z]/.test(key) ? "saveAttachments" : /^pronounTags[A-Z]/.test(key) ? "pronounTags" : /^typingAvatars[A-Z]/.test(key) ? "typingAvatars" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^creationDate[A-Z]/.test(key) ? "creationDate" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "cleanComposer" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRPC[A-Z]/.test(key) ? "customRPC" : /^textMacros[A-Z]/.test(key) ? "textMacros" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^statusPresets[A-Z]/.test(key) ? "statusPresets" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : /^voiceSleepTimer[A-Z]/.test(key) ? "voiceSleepTimer" : /^favoriteChannels[A-Z]/.test(key) ? "favoriteChannels" : /^localNicknames[A-Z]/.test(key) ? "localNicknames" : /^betterFolders[A-Z]/.test(key) ? "betterFolders" : /^wordMute[A-Z]/.test(key) ? "wordMute" : /^lastSeen[A-Z]/.test(key) ? "lastSeen" : key;
     };
     // Section titles are read whenever Discord draws the list, so they follow the language too. "Fifix" is a name.
     function section(label, keys) {
@@ -1540,7 +1578,8 @@
         quietInCalls:[11928, "BellZIcon"], mutedJoinReminder:[7432, "VoiceNormalIcon"],
         callJoinCount:[7432, "VoiceNormalIcon"], aloneAlert:[9102, "PhoneCallIcon"],
         voiceSessionTotal:[6032, "ClockIcon"], lateCallNotice:[6032, "ClockIcon"],
-        messageLinkPreview:[6019, "LinkIcon"], favoriteChannels:[10183, "StarIcon"], serverEmojiBrowser:[15961, "ChatSmileIcon"]};
+        messageLinkPreview:[6019, "LinkIcon"], favoriteChannels:[10183, "StarIcon"], serverEmojiBrowser:[15961, "ChatSmileIcon"],
+        localNicknames:[9521, "TagIcon"], betterFolders:[8072, "FolderIcon"], wordMute:[13803, "FiltersHorizontalIcon"], lastSeen:[6032, "ClockIcon"]};
     const bcIcons = new Map();
     function bcIcon(id, name, fallback) {
         const slot = id + ":" + name;
@@ -1719,7 +1758,11 @@
         pronounTags:["Pronouns", "PronounDB", "Names", "Profile"],
         messageLinkPreview:["Message link", "Jump link", "Link preview", "Channel link", "Quoted link"],
         favoriteChannels:["Favorite channels", "Star channel", "Quick channel", "Bookmarks", "Jump"],
-        serverEmojiBrowser:["Server emojis", "Server stickers", "Emoji browser", "Save all emojis", "Guild emojis"]};
+        serverEmojiBrowser:["Server emojis", "Server stickers", "Emoji browser", "Save all emojis", "Guild emojis"],
+        localNicknames:["Nickname", "Alias", "Friend nickname", "Rename user", "Custom name"],
+        betterFolders:["Folder", "Auto close folder", "Collapse folders", "Server folders", "Accordion"],
+        wordMute:["Mute word", "Filter", "Regex mute", "Spoiler mute", "Collapse long message", "Wall of text"],
+        lastSeen:["Last seen", "Last active", "Online log", "Activity tracker", "Offline"]};
     function searchFold(text) {
         let out = String(text || "").toLowerCase();
         // Hermes has normalize only with Intl; without it, accents simply have to match.
@@ -1902,7 +1945,7 @@
         power:["viewRaw", "localBookmarks", "partialCopy", "messageTimestamps", "roleMembers", "saveMediaAssets", "serverInfo", "expandBar", "voiceDownload", "whoReacted", "alwaysDeveloperMode", "copyEmbeds", "creationDate", "pinDMs", "revealMaskedLinks"]
     };
     const RELOAD_REQUIRED_KEYS = new Set(["systemFont", "systemEmoji", "platformSpoof", "experiments", "landscapeFull", "performanceBoost", "appIcons", "iconPacks", "materialYou", "customThemes", "nitroThemes"]);
-    const CHAT_REFRESH_FEATURES = new Set(["hideCosmetics", "bypassGates", "hideSystemMessages", "messageTimestamps", "disableStickerAutopreview", "revealMaskedLinks", "keywordAlerts", "pastelize", "staffTag", "timeoutDuration", "performanceBoost", "showMeYourName", "noteIndicators"]);
+    const CHAT_REFRESH_FEATURES = new Set(["hideCosmetics", "bypassGates", "hideSystemMessages", "messageTimestamps", "disableStickerAutopreview", "revealMaskedLinks", "keywordAlerts", "pastelize", "staffTag", "timeoutDuration", "performanceBoost", "showMeYourName", "noteIndicators", "localNicknames", "wordMute"]);
     function refreshOpenChats() {
         chatStreamVersion++;
         try {
@@ -2246,7 +2289,8 @@
     const CLIENT_ONLY_FEATURES = {unlockStreamQuality:1, unlockSoundboard:1, unlockSpotifyFree:1, nitroThemes:1, appIcons:1, freeNitro:1, forceKrisp:1,
         bypassSlowmode:1, bypassGates:1, viewRaw:1, experiments:1, screenshotRedactor:1, hideMessage:1, saveAttachments:1,
         remindMe:1, sendGuardRail:1, localBookmarks:1, localEdit:1, customThemes:1, iconPacks:1, materialYou:1, cleanLinks:1,
-        externalBrowser:1, tenorGifs:1, fixEmbeds:1, typingAvatars:1, typingIndicatorUnlock:1};
+        externalBrowser:1, tenorGifs:1, fixEmbeds:1, typingAvatars:1, typingIndicatorUnlock:1,
+        localNicknames:1, wordMute:1, lastSeen:1};
     // Kept out of RISKY_FEATURES on purpose: these send nothing to Discord and never touch the account. The one
     // exception below (pronounTags) reaches PronounDB with a user ID, which is why it says so in its own description.
     const NETWORK_FEATURES = {pronounTags:1, translate:1, translateOutgoing:1, reviewDB:1, tenorGifs:1, fixEmbeds:1};
@@ -2411,11 +2455,8 @@
     }
     function probeWrite(text) {
         try {
-            const constants = files && typeof files.getConstants === "function" ? files.getConstants() : null;
-            const dir = constants && constants.DocumentsDirPath;
-            if (!dir || !files || typeof files.writeFile !== "function") return;
-            const path = dir.replace(/\/$/, "") + "/" + PROBE_FILE;
-            Promise.resolve(files.writeFile(path, text, "utf8")).catch(() => {});
+            if (!files || typeof files.writeFile !== "function") return;
+            Promise.resolve(files.writeFile("documents", PROBE_FILE, text, "utf8")).catch(() => {});
         } catch (_) { void _; }
     }
     function nativeRegistry(registry) {
@@ -2671,6 +2712,10 @@
         toggle("messages", "messageLinkPreview", "Preview Discord message links", "Hold messages with discord.com/channels/... links to read the linked message or jump to it.");
         withOptions("servers", "favoriteChannels", "FIFIX_FAVORITECHANNELS", "Pinned favorite channels", "Star any channel from its hold menu into a 1-tap Favorite Channels list.", "Favorite channels", FavoriteChannelsSettings);
         toggle("servers", "serverEmojiBrowser", "Browse & save server emojis", "Adds Browse emojis & stickers to any server hold menu with search and download.");
+        withOptions("people", "localNicknames", "FIFIX_LOCALNICKNAMES", "Local user nicknames", "Give any user your own nickname in chat and replies. Only visible on this phone.", "Local nicknames", LocalNicknamesSettings);
+        withOptions("servers", "betterFolders", "FIFIX_BETTERFOLDERS", "Auto-close server folders", "Automatically closes other server folders when you open one, or collapses all folders on startup.", "Server folders", BetterFoldersSettings);
+        withOptions("messages", "wordMute", "FIFIX_WORDMUTE", "Mute keywords & long messages", "Collapse or hide chat messages matching your words, regex patterns, or a length limit, only on this phone.", "Muted keywords", WordMuteSettings);
+        withOptions("people", "lastSeen", "FIFIX_LASTSEEN", "Local last seen tracker", "Records locally when users were last seen sending messages, typing, in voice, or online.", "Last seen", LastSeenSettings);
         withOptions("appearance", "inAppBranding", "FIFIX_INAPPBRANDING", "Custom in-app branding", "Customize Fifix's Settings title, Hub wordmark, and optional chat input placeholder.", "In-app branding", InAppBrandingSettings);
         withOptions("people", "reviewDB", "FIFIX_REVIEWDB", "User and server reviews", "Read and write ReviewDB reviews on profiles and servers.", "Reviews", ReviewSettings);
         withOptions("people", "userNotif", "FIFIX_USERNOTIF", "User activity notifications", "Get notified when chosen people change status, type or message.", "Activity notifications", UserNotifSettings);
@@ -3340,7 +3385,7 @@
                     if (first && first.error) throw new Error(String(first.error));
                     diagBusy("");
                     reviewToast(reviewUI(), "Logs saved", bcIcon(7930, "CircleCheckIcon"));
-                }, error => {
+                }).catch(error => {
                     diagBusy("");
                     if (!pickerCancelled(error)) showProblem("Couldn't export the logs", tr("Try Copy logs instead."));
                 });
@@ -3727,7 +3772,9 @@
             return Promise.resolve(keep({files:[{uri:file.uri, fileName:"fifix-restore.json"}], destination:"cachesDirectory"})).then(copies => {
                 const copy = Array.isArray(copies) ? copies[0] : copies;
                 if (!copy || copy.status !== "success" || typeof copy.localUri !== "string") throw new Error(tr("That file couldn't be opened."));
-                return files.readFile(safeDecodeUri(copy.localUri.replace(/^file:\/\//, "")), "utf8");
+                const local = safeDecodeUri(copy.localUri.replace(/^file:\/\//, ""));
+                const cleanup = () => { try { if (typeof files.removeFile === "function") Promise.resolve(files.removeFile(local)).catch(() => {}); } catch (_) { void _; } };
+                return Promise.resolve(files.readFile(local, "utf8")).then(text => { cleanup(); return text; }, err => { cleanup(); throw err; });
             });
         }).then(text => { backupBusy(""); backupConfirm(text); }).catch(error => {
             backupBusy("");
@@ -4372,6 +4419,8 @@
         try { if (features.persistentDrafts) persistentDraftsInit(d); } catch (_) { void _; }
         try { if (features.voiceSleepTimer) voiceSleepInit(d); } catch (_) { void _; }
         try { if (features.autoLeaveEmpty) autoLeaveInit(d); } catch (_) { void _; }
+        try { if (features.betterFolders) betterFoldersInit(d); } catch (_) { void _; }
+        try { if (features.lastSeen) lastSeenInit(d); } catch (_) { void _; }
         try { if (features.callSummary || features.callReminder || features.leaveWhenDeafened || features.mutedJoinReminder || features.callJoinCount || features.aloneAlert || features.voiceSessionTotal || features.lateCallNotice) callWatchInit(d); } catch (_) { void _; }
     }
     function rearmKeepDeleted() {
@@ -4705,6 +4754,105 @@
         bucket.set(key, entry);
         if (features.bulkDelete && bulkDelete.active && bulkDelete.selected.has(String(entry.id))) bulkDeletePruneKept();
     }
+    function noDeleteParseTimeMs(raw) {
+        if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) return raw;
+        if (typeof raw === "string") { const t = Date.parse(raw); if (Number.isFinite(t) && t > 0) return t; }
+        if (raw && typeof raw.valueOf === "function") { const n = Number(raw.valueOf()); if (Number.isFinite(n) && n > 0) return n; }
+        return 0;
+    }
+    function noDeleteFormatAt(raw) {
+        if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) {
+            try { return new Date(raw).toISOString().slice(0, 19).replace("T", " "); } catch (_) { return ""; }
+        }
+        if (raw && typeof raw.toISOString === "function") {
+            try { return raw.toISOString().slice(0, 19).replace("T", " "); } catch (_) { return ""; }
+        }
+        return typeof raw === "string" && raw ? raw.slice(0, 19).replace("T", " ") : "";
+    }
+    function noDeleteEntryTimeMs(entry) {
+        if (!entry) return 0;
+        const direct = noDeleteParseTimeMs(entry.at) || noDeleteParseTimeMs(entry.savedAt) || noDeleteParseTimeMs(entry.message && entry.message.timestamp);
+        if (direct > 0) return direct;
+        const id = entry.id;
+        if (typeof id === "string" && /^\d{15,21}$/.test(id)) {
+            try { return Number((BigInt(id) >> 22n) + 1420070400000n); } catch (_) { void _; }
+        }
+        return 0;
+    }
+    function noDeletePruneByAge(commit) {
+        const days = Number(settings.noDeleteMaxDays) || 0;
+        if (days <= 0) return 0;
+        const cutoff = Date.now() - days * 86400000;
+        let removed = 0;
+        Array.from(deleted.entries()).forEach(([k, entry]) => {
+            const ts = noDeleteEntryTimeMs(entry);
+            if (ts > 0 && ts < cutoff) { dropDeleted(k); removed++; }
+        });
+        Array.from(edits.entries()).forEach(([k, entry]) => {
+            const last = entry && Array.isArray(entry.versions) && entry.versions.length ? entry.versions[entry.versions.length - 1] : null;
+            const ts = (last && noDeleteParseTimeMs(last.at)) || noDeleteEntryTimeMs(entry);
+            if (ts > 0 && ts < cutoff) { edits.delete(k); removed++; }
+        });
+        if (removed && commit) {
+            invalidateDeleted(); persistDeleted();
+            if (msgStore && typeof msgStore.emitChange === "function") try { msgStore.emitChange(); } catch (_) { void _; }
+            notify("noDelete");
+        }
+        return removed;
+    }
+    function noDeleteExportJson() {
+        const ui = reviewUI(), clip = ui.clipboard || (RN && RN.Clipboard);
+        const msgs = [];
+        deleted.forEach(entry => {
+            const m = entry && entry.message;
+            if (!m) return;
+            let ts = null;
+            if (m.timestamp && typeof m.timestamp.toISOString === "function") { try { ts = m.timestamp.toISOString(); } catch (_) { ts = null; } }
+            else if (typeof m.timestamp === "string" || typeof m.timestamp === "number") ts = m.timestamp;
+            msgs.push({id:String(entry.id || ""), channelId:String(entry.channelId || ""), author:String(m.author && (m.author.username || m.author.globalName) || ""), content:typeof m.content === "string" ? m.content : "", timestamp:ts});
+        });
+        const hist = [];
+        edits.forEach(entry => {
+            if (entry && Array.isArray(entry.versions)) hist.push({
+                id:String(entry.id || ""), channelId:String(entry.channelId || ""),
+                versions:entry.versions.map(v => ({content:String(v && v.content || ""), at:v && v.at != null ? (typeof v.at.toISOString === "function" ? v.at.toISOString() : v.at) : null}))
+            });
+        });
+        try {
+            const payload = JSON.stringify({exportedAt:new Date().toISOString(), deleted:msgs, edits:hist}, (_, val) => typeof val === "bigint" ? val.toString() : val, 2);
+            if (clip && typeof clip.setString === "function") clip.setString(payload);
+        } catch (_) { void _; }
+        haptic("IMPACT_LIGHT");
+        reviewToast(ui, "Copied to clipboard", bcIcon(7930, "CircleCheckIcon"));
+    }
+    function noDeleteViewHistory(key, message) {
+        const entry = edits.get(key);
+        if (!entry || !Array.isArray(entry.versions) || !entry.versions.length) return;
+        const ui = reviewUI(), clip = ui.clipboard || (RN && RN.Clipboard);
+        const opts = entry.versions.map((v, i) => {
+            const stamp = v ? noDeleteFormatAt(v.at) : "";
+            return {
+            label:"#" + (i + 1) + (stamp ? " · " + stamp : "") + " — " + String(v && v.content || "").replace(/\s+/g, " ").slice(0, 80),
+            IconComponent:bcIcon(6023, "CopyIcon"),
+            onPress:() => {
+                try { if (clip && typeof clip.setString === "function") clip.setString(String(v.content || "")); } catch (_) { void _; }
+                haptic("IMPACT_LIGHT");
+                reviewToast(ui, "Copied to clipboard", bcIcon(7930, "CircleCheckIcon"));
+            }
+        }; });
+        if (message && typeof message.content === "string" && message.content) {
+            opts.push({
+                label:tr("Current version") + " — " + message.content.replace(/\s+/g, " ").slice(0, 80),
+                IconComponent:bcIcon(10901, "PencilIcon"),
+                onPress:() => {
+                    try { if (clip && typeof clip.setString === "function") clip.setString(message.content); } catch (_) { void _; }
+                    haptic("IMPACT_LIGHT");
+                    reviewToast(ui, "Copied to clipboard", bcIcon(7930, "CircleCheckIcon"));
+                }
+            });
+        }
+        openSimpleSheet("FifixEditHistory", tr("Edit history"), opts);
+    }
     function dropDeleted(key) {
         const entry = deleted.get(key);
         if (!entry) return null;
@@ -4804,7 +4952,9 @@
                 if (!versions.length || edits.has(key)) { changed = true; return; }
                 edits.set(key, {channelId:entry.channelId, id:entry.id, versions}); restored++;
             });
-            archiveRestored = true; invalidateDeleted();
+            archiveRestored = true;
+            if (noDeletePruneByAge(false) > 0) changed = true;
+            invalidateDeleted();
             if (changed) persistDeleted(); else status.archive = "saved locally";
             if (!restored && !changed) return;
             if (msgStore && typeof msgStore.emitChange === "function") msgStore.emitChange();
@@ -5337,8 +5487,20 @@
                     if (typeof props.onClose === "function") try { props.onClose(); } catch (_) { void _; }
                     if (kept) noDeleteDismiss(key); else noDeleteHideHistory(key, message);
                 }});
+            const extras = [row];
+            if (history) {
+                const viewIcon = bcIcon(6032, "ClockIcon");
+                extras.unshift(React.cloneElement(template, {key:"fifix-nodelete-view", label:tr("View edit history"), arrow:false, variant:undefined, disabled:false,
+                    icon:icon && icon.props && "IconComponent" in icon.props ? React.cloneElement(icon, {IconComponent:viewIcon}) : icon,
+                    onPress:function () {
+                        const sheets = reviewUI().sheets;
+                        try { if (sheets && typeof sheets.hideActionSheet === "function") sheets.hideActionSheet("MessageLongPressActionSheet"); } catch (_) { void _; }
+                        if (typeof props.onClose === "function") try { props.onClose(); } catch (_) { void _; }
+                        later(() => noDeleteViewHistory(key, message), 60);
+                    }}));
+            }
             const index = nodeProps.children.indexOf(template);
-            return Object.assign({}, nodeProps, {children:nodeProps.children.slice(0, index).concat([row], nodeProps.children.slice(index))});
+            return Object.assign({}, nodeProps, {children:nodeProps.children.slice(0, index).concat(extras, nodeProps.children.slice(index))});
         }, 0, () => added);
     }
     function noDeleteDismiss(key) {
@@ -7285,7 +7447,7 @@
         }
         const groups = [
             riskCard("risk", "Auto-completes Quests in the background using desktop heartbeats. Discord may pause Quests or restrict accounts that automate them."),
-            on ? statusCard("status", questStatusText(), {title:questStatusTitle(), IconComponent:bcIcon(quest.error ? 13393 : quest.running ? 11338 : 14189,
+            on ? statusCard("status", questStatusText(), {title:questStatusTitle(), IconComponent:bcIcon(quest.error ? 14885 : quest.running ? 12557 : 10562,
                 quest.error ? "ChatWarningIcon" : quest.running ? "TimerIcon" : "QuestsIcon"),
                 footer:questShare() != null ? el(FifixProgress, {key:"progress:" + quest.running.id, value:questShare()}) : null}) : offCard("status", bcIcon(10562, "QuestsIcon"), "quests"),
             el(Group, {key:"live", title:tr("Available Quests ({n})", {n:items.length})},
@@ -9643,9 +9805,9 @@
         }, () => { throw {code:"noToken"}; });
     }
     function listenAlongApi(method, path, body, retried) {
-        return listenAlongToken(retried).then(token => fetch("https://api.spotify.com/v1" + path, {
+        return listenAlongToken(retried).then(token => fetchWithTimeout("https://api.spotify.com/v1" + path, {
             method, headers:{Authorization:"Bearer " + token, "Content-Type":"application/json"}, body:body ? JSON.stringify(body) : undefined
-        })).then(r => r.status === 401 && !retried ? listenAlongApi(method, path, body, true) : r.text().then(text => ({status:r.status, text})));
+        }, 10000)).then(r => r.status === 401 && !retried ? listenAlongApi(method, path, body, true) : r.text().then(text => ({status:r.status, text})));
     }
     function listenAlongJson(r) { try { return JSON.parse(r.text); } catch (_) { return null; } }
     function listenAlongAlbum(id) {
@@ -9839,20 +10001,36 @@
     // dark posts and tracking) lives in that site's own sheet, so the page never fills up with options that only some sites have.
     function FixEmbedsSettings() {
         useSettings("fixEmbeds");
+        const savedHosts = settings.fixEmbedsCustomHosts || "";
+        const [hostDraft, setHostDraft] = React.useState(savedHosts);
+        React.useEffect(() => { setHostDraft(savedHosts); }, [savedHosts]);
         const ui = reviewUI();
         if (!React || !RN) return null;
-        const on = enabled("fixEmbeds"), Group = ui.TableRowGroup || RN.View, Icon = bcIcon(15970, "EmbedIcon");
+        const on = enabled("fixEmbeds"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Icon = bcIcon(15970, "EmbedIcon");
         const none = !fixRows().some(row => fixService(fixEmbeds.sites[row[0]]));
-        const changed = settings.fixEmbedsSites !== "" || settings.fixEmbedsOptions !== "";
+        const changed = settings.fixEmbedsSites !== "" || settings.fixEmbedsOptions !== "" || !!settings.fixEmbedsSkipSpoilers || settings.fixEmbedsCustomHosts !== "";
+        const customCount = Object.keys(fixCustomHostMap()).length;
         const groups = [
             !on ? offCard("status", Icon, "fixEmbeds") : none ? statusCard("status", "Turn on a site below.", {title:tr("No sites turned on"), IconComponent:Icon}) :
                 fixEmbeds.count ? statusCard("status", pl(fixEmbeds.count, "Fixed {n} link since Discord opened.", "Fixed {n} links since Discord opened."),
                     {title:tr("Fixing links"), IconComponent:Icon}) : null,
             el(FixEmbedsPreview, {key:"preview", on}),
             el(FixSiteList, {key:"sites", on}),
+            el(Group, {key:"extra", title:tr("Options")},
+                switchRow(Switch, "fixEmbedsSkipSpoilers", "Skip links inside spoilers", "Leaves links wrapped in ||spoiler tags|| unchanged.", rowIcon(7633, "EyeSlashIcon"))),
+            el(Group, {key:"custom-hosts", title:tr("Custom proxy domains")},
+                RN.TextInput ? el(RN.View, {style:{paddingHorizontal:14, paddingVertical:10, gap:10}},
+                    el(RN.TextInput, {value:hostDraft, onChangeText:setHostDraft, placeholder:tr("e.g. x=fixvx.com, instagram=instagramez.com"), placeholderTextColor:"#72767d",
+                        autoCapitalize:"none", autoCorrect:false, multiline:true, editable:on,
+                        style:{color:"#f2f3f5", backgroundColor:"#1e1f22", borderRadius:10, padding:10, minHeight:56, textAlignVertical:"top", fontSize:14}}),
+                    actionRow(ui, "save-hosts", "Save custom domains", customCount ? pl(customCount, "{n} custom domain active", "{n} custom domains active") : tr("One site=domain pair per line or comma."), () => {
+                        setSetting("fixEmbedsCustomHosts", hostDraft);
+                        haptic("IMPACT_LIGHT");
+                        reviewToast(reviewUI(), "Saved", bcIcon(7930, "CircleCheckIcon"));
+                    }, !on, false, rowIcon(8163, "GlobeEarthIcon"))) : null),
             changed ? el(Group, {key:"manage", title:tr("Manage")}, actionRow(ui, "reset", "Reset to defaults", "Every site back to how it started.", () =>
                 confirmAction("Reset to defaults?", "Every site goes back to how it started, posts show in full and untranslated, and tracking is removed again.", "Reset", () => {
-                    animateLayout(); setSetting("fixEmbedsSites", ""); setSetting("fixEmbedsOptions", ""); }), !on, true)) : null,
+                    animateLayout(); setSetting("fixEmbedsSites", ""); setSetting("fixEmbedsOptions", ""); setSetting("fixEmbedsSkipSpoilers", false); setSetting("fixEmbedsCustomHosts", ""); setHostDraft(""); }), !on, true)) : null,
             footnote("note", "Only the link changes, and only when you send or edit a message. Links in code or in <angle brackets> are sent as written.")];
         return settingsBody(ui, groups);
     }
@@ -10139,7 +10317,9 @@
         if (features.hideCosmetics && enabled("hideCosmetics")) message = safeRow("hideCosmetics", hideCosmeticsMessageRow, message, row.message);
         if (features.bypassGates && enabled("bypassGates") && settings.bypassGatesSpoilers) message = safeRow("bypassGates", bypassGatesMessageRow, message, row.message);
         if (features.revealMaskedLinks && enabled("revealMaskedLinks")) message = safeRow("revealMaskedLinks", revealMaskedLinksRow, message, row.message);
+        if (features.localNicknames && enabled("localNicknames")) message = safeRow("localNicknames", localNicknamesRow, message, row.message);
         if (features.showMeYourName && enabled("showMeYourName")) message = safeRow("showMeYourName", showMeYourNameRow, message, row.message);
+        if (features.wordMute && enabled("wordMute")) message = safeRow("wordMute", wordMuteMessageRow, message, row.message);
         if (features.noteIndicators && enabled("noteIndicators")) message = safeRow("noteIndicators", noteIndicatorsRow, message, row.message);
         let next = message === result.message ? result : Object.assign({},result,{message});
         let kwMatch = false;
@@ -10712,7 +10892,13 @@
                 inputLabel:tr("Messages, 1 to {max}",{max:MAX_DELETED}),format:n => serverNumber(n),onChange:value => setSetting("noDeleteLimit",value),
                 presets:NODELETE_LIMITS.map(n => ({value:n,label:n ? serverNumber(n) : tr("No limit")})),
                 hint:settings.noDeleteLimit ? "When it's full, the oldest is removed first." : null}),
+            radioGroup(ui,"age","Auto-remove after","noDeleteMaxDays",on,[
+                [0,"Never","Keep messages until you clear them or hit the limit."],
+                [7,"7 days","Removes kept messages and edits older than 7 days."],
+                [30,"30 days","Removes kept messages and edits older than 30 days."],
+                [90,"90 days","Removes kept messages and edits older than 90 days."]]),
             hasKept || look ? el(Group,{key:"clear",title:tr("Manage")},
+                hasKept ? actionRow(ui,"export","Export kept messages","Copies deleted messages and edit history as JSON.",noDeleteExportJson,false,false,rowIcon(13319,"FileUpIcon")) : null,
                 look ? actionRow(ui,"look","Reset the look","Red at 50% brightness, as Discord draws a highlight.",() => { setSetting("noDeleteColor","default"); setSetting("noDeleteBrightness",50); setHexOpen(false); },!on) : null,
                 hasKept ? actionRow(ui,"clear","Clear kept messages","Removes every deleted message and edit history Fifix kept, from chat and from this phone. The message log stays.",
                     () => confirmAction("Clear kept messages?","Every deleted message and edit history Fifix kept is removed. This can't be undone.","Clear",forgetKept),false,true) : null) : null,
@@ -11563,7 +11749,7 @@
     function serverEditChanged() { serverEditTokens(); save(); notify("serverEdit"); serverEditEmit(); }
     function serverEditRemoveFile(uri) {
         if (!serverEditFile(uri) || !files || typeof files.removeFile !== "function") return;
-        try { Promise.resolve(files.removeFile(decodeURIComponent(uri.replace(/^file:\/\//, "")))).catch(() => {}); } catch (_) { void _; }
+        try { Promise.resolve(files.removeFile(safeDecodeUri(uri.replace(/^file:\/\//, "")))).catch(() => {}); } catch (_) { void _; }
     }
     // Saves one server's edit; with nothing left in it, the server goes back to its real name and icon. A picture from the
     // phone that's no longer used is deleted.
@@ -15394,11 +15580,9 @@
             return Promise.resolve(keep({files:[{uri:file.uri, fileName:"fifix-accounts-import.json"}], destination:"cachesDirectory"})).then(copies => {
                 const copy = Array.isArray(copies) ? copies[0] : copies;
                 if (!copy || copy.status !== "success" || typeof copy.localUri !== "string") throw new Error(tr("That file couldn't be opened."));
-                const local = decodeURIComponent(copy.localUri.replace(/^file:\/\//, ""));
-                return Promise.resolve(files.readFile(local, "utf8")).then(text => {
-                    try { if (typeof files.removeFile === "function") files.removeFile(local); } catch (_) { void _; }
-                    return text;
-                });
+                const local = safeDecodeUri(copy.localUri.replace(/^file:\/\//, ""));
+                const cleanup = () => { try { if (typeof files.removeFile === "function") Promise.resolve(files.removeFile(local)).catch(() => {}); } catch (_) { void _; } };
+                return Promise.resolve(files.readFile(local, "utf8")).then(text => { cleanup(); return text; }, err => { cleanup(); throw err; });
             });
         }).then(accountsImportDone).catch(error => {
             if (!pickerCancelled(error)) showProblem("Couldn't import accounts", String(error && error.message && !/^[A-Z_]+$/.test(error.message) ? error.message : tr("That file couldn't be opened.")));
@@ -16070,7 +16254,7 @@
             site = parent; blog = bare.slice(0, dot); key = "*." + bare.slice(dot + 1);
         }
         const tail = FIX_TAIL.exec(rest), body = tail ? rest.slice(0, tail.index) : rest;
-        const path = site.path instanceof RegExp ? site.path : site.path[key];
+        const path = site.path && typeof site.path.test === "function" ? site.path : site.path[key];
         if (!path || !path.test(body)) return null;
         const service = fixService(site);
         if (!service) return null;
@@ -16093,8 +16277,11 @@
         if (service.dark && options.dark && !new RegExp("[?&]" + service.dark + "(?:[=&]|$)").test(noHash))
             noHash += (noHash.indexOf("?") < 0 ? "?" : "&") + service.dark;
         address = noHash + fragment;
+        const customHost = fixCustomHostMap()[site.id];
         let fixed;
-        if (typeof service.to === "string") fixed = service.to.replace(/\{(url|host|path)\}/g, (_, part) =>
+        if (customHost) {
+            fixed = "https://" + (blog ? blog + "." : "") + customHost + address;
+        } else if (typeof service.to === "string") fixed = service.to.replace(/\{(url|host|path)\}/g, (_, part) =>
             part === "url" ? encodeURIComponent("https://" + bare + address) : part === "host" ? bare : address);
         else {
             const to = service.to[key].replace("*", blog);
@@ -16102,13 +16289,30 @@
         }
         return {site, service, link:fixed + (tail ? tail[0] : "")};
     }
+    let fixCustomCache = {raw:null, map:Object.create(null)};
+    function fixCustomHostMap() {
+        const raw = String(settings.fixEmbedsCustomHosts || "");
+        if (fixCustomCache.raw === raw) return fixCustomCache.map;
+        const map = Object.create(null);
+        raw.split(/[\r\n,]+/).forEach(part => {
+            const eq = part.indexOf("=");
+            if (eq <= 0) return;
+            const siteId = part.slice(0, eq).trim().toLowerCase();
+            const domain = part.slice(eq + 1).trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+            if (/^[a-z0-9_-]{1,24}$/.test(siteId) && /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(domain)) map[siteId] = domain;
+        });
+        fixCustomCache = {raw, map};
+        return map;
+    }
     // Code, escaped text and <links in angle brackets> (Discord's way to send a link without a preview) are left as written.
     const FIX_SCAN = /```[\s\S]*?(?:```|$)|``[^\n]*?(?:``|$)|`[^`\n]*(?:`|$)|\\[\s\S]|<https?:\/\/[^\s>]*>|https?:\/\/([A-Za-z0-9.-]+)([\/?#][^\s<>|]*)/g;
+    const FIX_SCAN_SPOILERS = /```[\s\S]*?(?:```|$)|``[^\n]*?(?:``|$)|`[^`\n]*(?:`|$)|\|\|(?:[^|\\]|\\[\s\S]|\|(?!\|))+\|\||\\[\s\S]|<https?:\/\/[^\s>]*>|https?:\/\/([A-Za-z0-9.-]+)([\/?#][^\s<>|]*)/g;
     function fixContent(content) {
         // A message without a link costs one indexOf.
         if (typeof content !== "string" || content.indexOf("://") < 0) return content;
         let changed = 0;
-        const out = content.replace(FIX_SCAN, (match, host, rest) => {
+        const scanner = settings.fixEmbedsSkipSpoilers ? FIX_SCAN_SPOILERS : FIX_SCAN;
+        const out = content.replace(scanner, (match, host, rest) => {
             if (!host) return match;
             const fixed = fixLink(host, rest);
             if (!fixed) return match;
@@ -19765,7 +19969,7 @@
         if (!pack || pack.custom || iconPacks.trees.has(pack.id) || iconPacks.loadingTrees.has(pack.id) || typeof global.fetch !== "function") return;
         const id = pack.id;
         iconPacks.loadingTrees.add(id);
-        Promise.resolve().then(() => global.fetch(ICONPACKS_TREE_BASE + encodeURIComponent(id) + ".txt", {method:"GET"}))
+        fetchWithTimeout(ICONPACKS_TREE_BASE + encodeURIComponent(id) + ".txt", {method:"GET"}, 15000)
             .then(res => res && res.ok ? res.text() : "")
             .then(text => {
                 const lines = typeof text === "string" ? text.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : [];
@@ -20623,14 +20827,20 @@
         if (!Array.isArray(list) || !list.length) return null;
         const redact = redactorOn();
         const hideOn = features.hideMessage && enabled("hideMessage") && hiddenMessages.size > 0;
+        const muteOn = features.wordMute && enabled("wordMute") && (!!settings.wordMuteList || Number(settings.wordMuteMaxChars) > 0);
         const pronounOn = features.pronounTags && enabled("pronounTags");
-        if (!redact && !hideOn && !pronounOn) return null;
+        if (!redact && !hideOn && !muteOn && !pronounOn) return null;
         const out = [];
         let changed = false;
         for (let i = 0; i < list.length; i++) {
             const msg = list[i];
             if (hideOn && msg && typeof msg.id === "string" && hiddenMessages.has((msg.channel_id || "") + ":" + msg.id)) { changed = true; continue; }
             let row = msg;
+            if (muteOn && row) {
+                const muted = wordMuteApplyRow(row);
+                if (muted === null) { changed = true; continue; }
+                row = muted;
+            }
             if (redact) row = redactorMessage(row);
             if (pronounOn) row = pronounTagMessage(row);
             if (row !== msg) changed = true;
@@ -20643,8 +20853,12 @@
         if (params.messages) { try { const rows = chatRowPass(params); if (rows) params = Object.assign({}, params, {messages:rows}); } catch (_) { void _; } }
         const blockedActive = features.hideBlocked && enabled("hideBlocked") && (settings.hideBlockedBlocked || settings.hideBlockedIgnored || settings.hideBlockedReplies);
         const sysActive = features.hideSystemMessages && enabled("hideSystemMessages") && (settings.hideSystemMessagesJoin || settings.hideSystemMessagesBoost || settings.hideSystemMessagesPin || settings.hideSystemMessagesThread || settings.hideSystemMessagesPoll);
+        const hideMsgActive = features.hideMessage && enabled("hideMessage") && hiddenMessages.size > 0;
+        const muteHideActive = features.wordMute && enabled("wordMute") && settings.wordMuteMode === "hide" && (!!settings.wordMuteList || Number(settings.wordMuteMaxChars) > 0);
         const ver = (blockedActive ? "b" + hideBlocked.version + ":" + (settings.hideBlockedBlocked ? 1 : 0) + (settings.hideBlockedIgnored ? 1 : 0) + (settings.hideBlockedReplies ? 1 : 0) : "") +
             "|s" + (sysActive ? (settings.hideSystemMessagesJoin ? 1 : 0) + "" + (settings.hideSystemMessagesBoost ? 1 : 0) + (settings.hideSystemMessagesPin ? 1 : 0) + (settings.hideSystemMessagesThread ? 1 : 0) + (settings.hideSystemMessagesPoll ? 1 : 0) : "") +
+            "|h" + (hideMsgActive ? hiddenMessages.size : 0) +
+            "|w" + (muteHideActive ? wordMuteRevealed.size + ":" + (settings.wordMuteOwn ? 1 : 0) + (settings.wordMuteDms ? 1 : 0) : "") +
             "|c" + chatStreamVersion;
         const mgr = params.chatManager;
         let force = false;
@@ -20653,7 +20867,9 @@
             mgr.__fifixHideBlockedVer = ver;
         }
         const messages = params.messages;
-        if ((!blockedActive && !sysActive) || !messages || typeof messages.forEach !== "function") {
+        const nonArray = messages && !Array.isArray(messages);
+        const needForEach = blockedActive || sysActive || (nonArray && (hideMsgActive || muteHideActive));
+        if (!needForEach || !messages || typeof messages.forEach !== "function") {
             if (!force) return orig.call(self, params);
             return orig.call(self, Object.assign({}, params, {forceRender:true}));
         }
@@ -20662,6 +20878,8 @@
             return messages.forEach(function (msg, index, collection) {
                 if (blockedActive && hideBlockedShouldHide(msg)) return;
                 if (sysActive && hideSystemMessageShouldDropMsg(msg)) return;
+                if (nonArray && hideMsgActive && msg && typeof msg.id === "string" && hiddenMessages.has((msg.channel_id || msg.channelId || "") + ":" + msg.id)) return;
+                if (nonArray && muteHideActive && msg && wordMuteShouldHide(msg)) return;
                 fn.call(thisArg, msg, index, collection);
             });
         };
@@ -21990,7 +22208,7 @@
         return out.sort((a, b) => (b.free > 0) - (a.free > 0) || a.name.localeCompare(b.name));
     }
     function cloneDataUri(url, type) {
-        return fetch(url).then(response => {
+        return fetchWithTimeout(url, undefined, 20000).then(response => {
             if (!response.ok) throw new Error("HTTP " + response.status);
             return response.blob();
         }).then(blob => new Promise((resolve, reject) => {
@@ -22870,8 +23088,15 @@
             el(Group, {key:"list"},
                 el(ui.TableRow, {key:"open", label:tr("Browse bookmarks"), subLabel:n ? pl(n, "{n} saved message", "{n} saved messages") : tr("Search and jump back to saved messages."),
                     icon:rowIcon(11917, "BookmarkIcon"), arrow:true, onPress:() => openFifixScreen(nav, logScreens.bookmarks)})),
-            n ? el(Group, {key:"clear"}, actionRow(ui, "clear", "Clear all bookmarks", "Removes every saved bookmark from this phone.",
-                () => confirmAction("Clear all bookmarks?", "Removes every local bookmark from this phone.", "Clear all", localBookmarksClear), !on, true, rowIcon(6030, "TrashIcon"))) : null,
+            n ? el(Group, {key:"clear"},
+                actionRow(ui, "export", "Export bookmarks", "Copies all saved bookmarks as JSON.", () => {
+                    const clip = ui.clipboard || (RN && RN.Clipboard);
+                    try { if (clip && typeof clip.setString === "function") clip.setString(JSON.stringify(localBookmarksData(), null, 2)); } catch (_) { void _; }
+                    haptic("IMPACT_LIGHT");
+                    reviewToast(ui, "Copied to clipboard", bcIcon(7930, "CircleCheckIcon"));
+                }, false, false, rowIcon(13319, "FileUpIcon")),
+                actionRow(ui, "clear", "Clear all bookmarks", "Removes every saved bookmark from this phone.",
+                    () => confirmAction("Clear all bookmarks?", "Removes every local bookmark from this phone.", "Clear all", localBookmarksClear), !on, true, rowIcon(6030, "TrashIcon"))) : null,
             footnote("note", "Stored offline in your settings file and included when you create a backup.")];
         return settingsBody(ui, groups);
     }
@@ -22898,6 +23123,7 @@
                     const opened = openSimpleSheet("FifixBookmarkActions", title, [
                         {label:tr("Jump to message"), IconComponent:bcIcon(12356, "ArrowLargeUpIcon"), onPress:() => localBookmarksJump(entry)},
                         {label:tr("Copy text"), IconComponent:bcIcon(6023, "CopyIcon"), onPress:() => { try { (ui.clipboard || RN.Clipboard).setString(entry.content); } catch (_) { void _; } reviewToast(ui, "Copied to clipboard", bcIcon(7930, "CircleCheckIcon")); }},
+                        {label:tr("Copy message link"), IconComponent:bcIcon(6019, "LinkIcon"), onPress:() => { const url = "https://discord.com/channels/" + (entry.guildId || "@me") + "/" + entry.channelId + "/" + entry.id; try { (ui.clipboard || RN.Clipboard).setString(url); } catch (_) { void _; } reviewToast(ui, "Copied to clipboard", bcIcon(7930, "CircleCheckIcon")); }},
                         {label:tr("Remove bookmark"), isDestructive:true, IconComponent:bcIcon(6030, "TrashIcon"), onPress:() => { localBookmarksMap.delete(entry.key); save(); notify("localBookmarks"); bump(x => x + 1); }}
                     ]);
                     if (!opened) localBookmarksJump(entry);
@@ -23127,9 +23353,13 @@
     }
     function SendGuardRailSettings() {
         useSettings("sendGuardRail");
+        const savedCustom = settings.sendGuardRailCustom || "";
+        const [customDraft, setCustomDraft] = React.useState(savedCustom);
+        React.useEffect(() => { setCustomDraft(savedCustom); }, [savedCustom]);
         const ui = reviewUI();
         if (!React || !RN) return null;
         const on = enabled("sendGuardRail"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const customCount = compileWordRules(settings.sendGuardRailCustom || "", 60).length;
         return settingsBody(ui, [
             on ? null : offCard("status", bcIcon(11224, "ShieldIcon"), "sendGuardRail"),
             el(Group, {key:"opts", title:tr("Ask me about")},
@@ -23137,6 +23367,16 @@
                 switchRow(Switch, "sendGuardRailSecrets", "E-mails and phone numbers", "", rowIcon(8087, "AtIcon")),
                 switchRow(Switch, "sendGuardRailCards", "Card numbers", "", rowIcon(12116, "QuoteIcon")),
                 switchRow(Switch, "sendGuardRailTokens", "API tokens and passwords", "", rowIcon(8092, "LockIcon"))),
+            el(Group, {key:"custom", title:tr("Custom words or regex")},
+                RN.TextInput ? el(RN.View, {style:{paddingHorizontal:14, paddingVertical:10, gap:10}},
+                    el(RN.TextInput, {value:customDraft, onChangeText:setCustomDraft, placeholder:tr("One word or /regex/i per line"), placeholderTextColor:"#72767d",
+                        autoCapitalize:"none", autoCorrect:false, multiline:true, editable:on,
+                        style:{color:"#f2f3f5", backgroundColor:"#1e1f22", borderRadius:10, padding:10, minHeight:68, textAlignVertical:"top", fontSize:14}}),
+                    actionRow(ui, "save-sg-custom", "Save patterns", customCount ? pl(customCount, "{n} custom pattern active", "{n} custom patterns active") : tr("Warn before sending matching text."), () => {
+                        setSetting("sendGuardRailCustom", customDraft);
+                        haptic("IMPACT_LIGHT");
+                        reviewToast(reviewUI(), "Saved", bcIcon(7930, "CircleCheckIcon"));
+                    }, !on, false, rowIcon(11224, "ShieldIcon"))) : null),
             footnote("note", "The check runs on this phone before the message is sent. Discord never sees what was matched.")
         ].filter(Boolean));
     }
@@ -25049,7 +25289,7 @@
         ].filter(Boolean));
     }
 
-    // 31. Direct Friend Invite Links (friendInvites): create & revoke discord.gg friend links via REST & #18772.
+    // 31. Direct Friend Invite Links (friendInvites): create & revoke discord.gg friend links via REST & #20170.
     function FriendInvitesSettings() {
         useSettings("friendInvites");
         const [busy, setBusy] = React.useState(false);
@@ -25071,7 +25311,7 @@
                 try { if (clip && clip.setString) clip.setString(url); } catch (_) { void _; }
                 haptic("IMPACT_LIGHT");
                 reviewToast(ui, "Friend invite link copied", bcIcon(7930, "CircleCheckIcon"));
-            }, () => {
+            }).catch(() => {
                 setBusy(false);
                 reviewToast(ui, "Couldn't create friend invite", bcIcon(8160, "WarningIcon"));
             });
@@ -28148,6 +28388,10 @@
             const pm = noCards.match(REDACT_PHONE);
             if (pm && pm.some(isLikelyPhoneNumber)) found.push(tr("a phone number"));
         }
+        if (settings.sendGuardRailCustom) {
+            const rules = compileWordRules(settings.sendGuardRailCustom, 60);
+            if (rules.length && matchWordRules(text, rules)) found.push(tr("a blocked pattern"));
+        }
         return found.length ? found : null;
     }
     function sendGuardRailSend(orig, self, args) {
@@ -28188,10 +28432,16 @@
     const reminders = new Map();
     let remindTimer;
     function remindLoad() {
-        if (!files || remindTimer !== undefined) return;
+        if (!files || typeof files.readFile !== "function" || remindTimer !== undefined) return;
+        const c = typeof files.getConstants === "function" ? files.getConstants() : files;
+        const dir = c && typeof c.DocumentsDirPath === "string" ? c.DocumentsDirPath : "";
+        if (!dir) return;
         remindTimer = null;
+        const path = dir.replace(/\/$/, "") + "/" + REMIND_FILE;
         try {
-            Promise.resolve(files.readFile("documents", REMIND_FILE, "utf8")).then(text => {
+            const check = typeof files.fileExists === "function" ? Promise.resolve().then(() => files.fileExists(path)) : Promise.resolve(true);
+            check.then(exists => exists ? files.readFile(path, "utf8") : null).then(text => {
+                if (!text || typeof text !== "string") return;
                 const parsed = JSON.parse(text);
                 if (Array.isArray(parsed)) parsed.forEach(entry => {
                     if (entry && typeof entry.key === "string" && Number.isFinite(entry.at)) reminders.set(entry.key, entry);
@@ -28422,8 +28672,7 @@
         let removed = 0;
         for (let i = 0; i < keys.length; i++) if (hiddenMessages.delete(keys[i])) removed++;
         if (!removed) return 0;
-        const store = msgStore || (msgStore = inspectedExport(6362, "default"));
-        try { if (store && typeof store.emitChange === "function") store.emitChange(); } catch (_) { void _; }
+        refreshOpenChats();
         notify("hideMessage");
         return removed;
     }
@@ -28442,8 +28691,7 @@
             bcIcon(hidden ? 7633 : 13991, hidden ? "EyeSlashIcon" : "ChatShieldIcon"), () => {
                 patchHit("hideMessage");
                 if (hidden) hiddenMessages.delete(key); else hiddenMessages.add(key);
-                const store = msgStore || (msgStore = inspectedExport(6362, "default"));
-                try { if (store && typeof store.emitChange === "function") store.emitChange(); } catch (_) { void _; }
+                refreshOpenChats();
                 notify("hideMessage");
                 if (!hidden && settings.hideMessageShowUndo) reviewToast(reviewUI(), tr("Message hidden on this phone"), bcIcon(7633, "EyeSlashIcon"));
             });
@@ -28688,6 +28936,658 @@
                 } catch (e) { dlog("W", "serverEmojiBrowser", e); }
             }
         }]);
+    }
+
+
+    // Shared safe word/regex compiler (rejects lookbehinds for Hermes and nested-quantifier ReDoS).
+    const wordRuleCache = new Map();
+    function compileWordRules(raw, maxRules) {
+        const text = String(raw || "");
+        const cap = maxRules || 80;
+        const cKey = cap + ":" + text;
+        if (wordRuleCache.has(cKey)) return wordRuleCache.get(cKey);
+        const out = [];
+        const lines = text.split(/\r?\n/);
+        for (let i = 0; i < lines.length && out.length < cap; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+            const rm = /^\/(.+)\/([imsu]*)$/.exec(line);
+            if (rm) {
+                const pat = rm[1], flags = rm[2].replace(/[^imu]/g, "");
+                if (pat.length > 120 || pat.indexOf("(?" + "<=") >= 0 || pat.indexOf("(?" + "<!") >= 0 ||
+                    /\([^)]*(?:[+*]|\{\d+,\d*\})[^)]*\)(?:[+*?]|\{\d+,\d*\})/.test(pat) ||
+                    /\([^()]*\([^()]*[+*][^()]*\)[^()]*\)(?:[+*?]|\{\d+,\d*\})/.test(pat) ||
+                    /\\[1-9]\s*(?:[+*?]|\{\d+,\d*\})/.test(pat)) continue;
+                try { out.push({kind:"re", re:new RegExp(pat, flags || "i"), label:line.slice(0, 32)}); } catch (_) { void _; }
+            } else {
+                out.push({kind:"sub", needle:line.toLowerCase(), label:line.slice(0, 32)});
+            }
+        }
+        if (wordRuleCache.size > 16) wordRuleCache.delete(wordRuleCache.keys().next().value);
+        wordRuleCache.set(cKey, out);
+        return out;
+    }
+    function matchWordRules(text, rules) {
+        if (typeof text !== "string" || !text || !rules || !rules.length) return null;
+        const sample = text.length > 4000 ? text.slice(0, 4000) : text;
+        const lower = sample.toLowerCase();
+        for (let i = 0; i < rules.length; i++) {
+            const r = rules[i];
+            if (r.kind === "sub") {
+                if (lower.indexOf(r.needle) >= 0) return r.label;
+            } else {
+                try { if (r.re.test(sample)) return r.label; } catch (_) { void _; }
+            }
+        }
+        return null;
+    }
+
+    // 73. Local User Nicknames (localNicknames): port of FriendNicknames/CustomUserNames for chat rows & replies.
+    const LOCAL_NICKS_MAX = 200;
+    const LOCAL_NICK_SHEET = "FifixLocalNickname";
+    let localNicksCache = {raw:null, map:new Map()};
+    function cleanLocalNicknamesData(raw) {
+        if (typeof raw !== "string") return "";
+        const trimmed = raw.trim();
+        if (!trimmed) return "";
+        if (trimmed.length > 12000) return undefined;
+        let obj = null;
+        try { obj = JSON.parse(trimmed); } catch (_) { return undefined; }
+        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return undefined;
+        const out = Object.create(null);
+        let count = 0;
+        Object.keys(obj).forEach(uid => {
+            if (count >= LOCAL_NICKS_MAX || !/^\d{15,21}$/.test(uid)) return;
+            const nick = typeof obj[uid] === "string" ? obj[uid].trim().slice(0, 40) : "";
+            if (nick) { out[uid] = nick; count++; }
+        });
+        return count ? JSON.stringify(out) : "";
+    }
+    function localNicknamesMap() {
+        const raw = String(settings.localNicknamesData || "");
+        if (localNicksCache.raw === raw) return localNicksCache.map;
+        const map = new Map();
+        if (raw) {
+            try {
+                const obj = JSON.parse(raw);
+                if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+                    Object.keys(obj).forEach(uid => {
+                        if (map.size < LOCAL_NICKS_MAX && /^\d{15,21}$/.test(uid) && typeof obj[uid] === "string" && obj[uid].trim()) {
+                            map.set(uid, obj[uid].trim().slice(0, 40));
+                        }
+                    });
+                }
+            } catch (_) { void _; }
+        }
+        localNicksCache = {raw, map};
+        return map;
+    }
+    function localNicknameSet(userId, nick) {
+        const uid = String(userId || "").trim();
+        if (!/^\d{15,21}$/.test(uid)) return false;
+        const next = new Map(localNicknamesMap());
+        const clean = String(nick || "").trim().slice(0, 40);
+        if (clean) {
+            if (!next.has(uid) && next.size >= LOCAL_NICKS_MAX) next.delete(next.keys().next().value);
+            next.set(uid, clean);
+        } else {
+            next.delete(uid);
+        }
+        const obj = Object.create(null);
+        next.forEach((v, k) => { obj[k] = v; });
+        setSetting("localNicknamesData", next.size ? JSON.stringify(obj) : "");
+        return true;
+    }
+    function localNicknameFormat(alias, real) {
+        const shown = typeof real === "string" ? real.trim() : "";
+        if (!shown || shown === alias) return alias;
+        const mode = settings.localNicknamesStyle || "replace";
+        if (mode === "before") return alias + " (" + shown + ")";
+        if (mode === "after") return shown + " (" + alias + ")";
+        return alias;
+    }
+    function localNicknamesRow(message, raw) {
+        if (!message) return message;
+        const map = localNicknamesMap();
+        if (!map.size) return message;
+        let next = message, changed = false;
+        const uid = String((raw && raw.author && raw.author.id) || message.authorId || "");
+        const alias = uid ? map.get(uid) : "";
+        if (alias && typeof message.username === "string") {
+            const formatted = localNicknameFormat(alias, message.username);
+            if (formatted !== message.username) { next = Object.assign({}, next, {username:formatted}); changed = true; }
+        }
+        const refWrap = next.referencedMessage, refMsg = refWrap && refWrap.message;
+        const rawRef = raw && (raw.referenced_message || raw.referencedMessage);
+        const refUid = String((rawRef && rawRef.author && rawRef.author.id) || (refMsg && refMsg.authorId) || "");
+        const refAlias = refUid ? map.get(refUid) : "";
+        if (refAlias && refMsg && typeof refMsg.username === "string") {
+            const refFmt = localNicknameFormat(refAlias, refMsg.username);
+            if (refFmt !== refMsg.username) {
+                next = Object.assign({}, next, {referencedMessage:Object.assign({}, refWrap, {message:Object.assign({}, refMsg, {username:refFmt})})});
+                changed = true;
+            }
+        }
+        if (changed) patchHit("localNicknames");
+        return next;
+    }
+    function LocalNicknameSheet(props) {
+        const uid = String(props && props.userId || "");
+        const realName = String(props && props.realName || uid);
+        const existing = localNicknamesMap().get(uid) || "";
+        const [draft, setDraft] = React.useState(existing);
+        React.useEffect(() => { setDraft(localNicknamesMap().get(uid) || ""); }, [uid]);
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const close = () => { try { if (ui.sheets && typeof ui.sheets.hideActionSheet === "function") ui.sheets.hideActionSheet(LOCAL_NICK_SHEET); } catch (_) { void _; } };
+        const Button = ui.Button;
+        const saveNick = () => {
+            localNicknameSet(uid, draft);
+            haptic("IMPACT_LIGHT"); close();
+            reviewToast(ui, draft.trim() ? "Local nickname saved" : "Local nickname removed", bcIcon(7930, "CircleCheckIcon"));
+        };
+        const clearNick = () => {
+            localNicknameSet(uid, "");
+            haptic("IMPACT_LIGHT"); close();
+            reviewToast(ui, "Local nickname removed", bcIcon(6030, "TrashIcon"));
+        };
+        const header = ui.Header ? el(ui.Header, {title:tr("Set local nickname"), trailing:ui.Close ? el(ui.Close, {onPress:close}) : undefined}) : null;
+        const input = ui.TextInput ? el(ui.TextInput, {value:draft, onChange:v => setDraft(String(v == null ? "" : v)), placeholder:realName, maxLength:40}) :
+            el(RN.TextInput, {value:draft, onChangeText:setDraft, placeholder:realName, placeholderTextColor:"#72767d", maxLength:40,
+                style:{fontSize:16, padding:12, color:"#f2f3f5", backgroundColor:"#1e1f22", borderRadius:10}});
+        const btn = (id, label, onPress, variant) => Button ? el(Button, {key:id, text:label, variant, size:"md", grow:true, onPress}) :
+            actionRow(ui, id, label, "", onPress, false, variant === "destructive");
+        return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:14, paddingBottom:24, gap:12}}, [
+            groupTitle("who", realName),
+            el(RN.View, {key:"in"}, input),
+            btn("save", tr("Save"), saveNick, "primary"),
+            existing ? btn("remove", tr("Remove nickname"), clearNick, "destructive") : null
+        ].filter(Boolean)));
+    }
+    function localNicknamesSheet(orig, self, args) {
+        const tree = orig.apply(self, args), props = args[0], message = props && props.message;
+        const author = message && message.author;
+        if (!enabled("localNicknames") || !React || !tree || !author || !/^\d{15,21}$/.test(String(author.id || ""))) return tree;
+        const uid = String(author.id), realName = String(author.globalName || author.username || uid);
+        const has = localNicknamesMap().has(uid);
+        return sheetAddRow(tree, props, "fifix-local-nick", tr(has ? "Edit local nickname" : "Set local nickname"), bcIcon(9521, "TagIcon"), () => {
+            const ui = reviewUI();
+            if (typeof ui.showSheet === "function") try {
+                ui.showSheet({key:LOCAL_NICK_SHEET, content:el(LocalNicknameSheet, {userId:uid, realName}), stackingBehavior:"stack"});
+            } catch (_) { void _; }
+        });
+    }
+    function LocalNicknamesSettings() {
+        useSettings("localNicknames");
+        useLanguage();
+        const [uidDraft, setUidDraft] = React.useState("");
+        const [nickDraft, setNickDraft] = React.useState("");
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("localNicknames"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
+        const map = localNicknamesMap(), entries = Array.from(map.entries());
+        const Press = RN.Pressable || RN.TouchableOpacity || RN.View;
+        const addManual = () => {
+            if (!nickDraft.trim() || !localNicknameSet(uidDraft, nickDraft)) {
+                reviewToast(ui, "Enter a valid user ID and nickname", bcIcon(8160, "WarningIcon"));
+                return;
+            }
+            setUidDraft(""); setNickDraft("");
+            haptic("IMPACT_LIGHT");
+            reviewToast(ui, "Local nickname saved", bcIcon(7930, "CircleCheckIcon"));
+        };
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(9521, "TagIcon"), "localNicknames"),
+            radioGroup(ui, "style", "Display style", "localNicknamesStyle", on, [
+                ["replace", "Replace name", "Shows only your local nickname."],
+                ["before", "Before real name", "Shows Nickname (Real Name)."],
+                ["after", "After real name", "Shows Real Name (Nickname)."]]),
+            el(Group, {key:"add", title:tr("Add by user ID")},
+                RN.TextInput ? el(RN.View, {style:{paddingHorizontal:14, paddingVertical:10, gap:8}},
+                    el(RN.TextInput, {value:uidDraft, onChangeText:setUidDraft, placeholder:tr("User ID"), placeholderTextColor:"#72767d", keyboardType:"numeric", editable:on,
+                        style:{color:"#f2f3f5", backgroundColor:"#1e1f22", borderRadius:10, padding:10, fontSize:14}}),
+                    el(RN.TextInput, {value:nickDraft, onChangeText:setNickDraft, placeholder:tr("Local nickname"), placeholderTextColor:"#72767d", maxLength:40, editable:on,
+                        style:{color:"#f2f3f5", backgroundColor:"#1e1f22", borderRadius:10, padding:10, fontSize:14}}),
+                    actionRow(ui, "add-nick", "Save nickname", "", addManual, !on, false, rowIcon(9521, "TagIcon"))) : null),
+            el(Group, {key:"list", title:tr("Saved nicknames ({n})", {n:entries.length})},
+                Row && entries.length ? entries.map(([uid, alias]) => {
+                    const u = userStore && typeof userStore.getUser === "function" ? userStore.getUser(uid) : null;
+                    const real = u && (u.globalName || u.username) ? String(u.globalName || u.username) + " · " + uid : uid;
+                    return el(Row, {key:"ln:" + uid, label:alias, subLabel:real, icon:rowIcon(9521, "TagIcon"),
+                        onPress:() => {
+                            if (typeof ui.showSheet === "function") try {
+                                ui.showSheet({key:LOCAL_NICK_SHEET, content:el(LocalNicknameSheet, {userId:uid, realName:u && (u.globalName || u.username) || uid}), stackingBehavior:"stack"});
+                            } catch (_) { void _; }
+                        },
+                        trailing:el(Press, {onPress:() => { localNicknameSet(uid, ""); haptic("IMPACT_LIGHT"); }, style:{padding:6}}, el(bcIcon(6030, "TrashIcon"), {size:"sm"}))});
+                }) : (Row ? el(Row, {key:"empty", label:tr("No local nicknames yet"), subLabel:tr("Hold any message and tap Set local nickname, or add a user ID above.")}) : null)),
+            entries.length ? el(Group, {key:"clear"}, actionRow(ui, "clear", "Clear all nicknames", "Removes every saved local nickname from this phone.",
+                () => confirmAction("Clear all nicknames?", "Removes every local nickname saved on this phone.", "Clear all", () => { setSetting("localNicknamesData", ""); }), !on, true, rowIcon(6030, "TrashIcon"))) : null,
+            footnote("note", "Stored offline in your settings file. Hold any message to quickly rename its author.")
+        ].filter(Boolean));
+    }
+
+    // 74. Auto-Close Server Folders (betterFolders): port of BetterFolders via ExpandedGuildFolderStore (#6909) & Flux (#572).
+    const betterFoldersState = {store:null, flux:null, hooked:false, closing:false, started:false};
+    function betterFoldersExpanded() {
+        const st = betterFoldersState.store || (betterFoldersState.store = inspectedExport(6909, "default"));
+        if (!st || typeof st.getExpandedFolders !== "function") return [];
+        try {
+            const set = st.getExpandedFolders();
+            return set && (Array.isArray(set) || typeof set[Symbol.iterator] === "function") ? Array.from(set) : [];
+        } catch (_) { return []; }
+    }
+    function betterFoldersCollapseAll(exceptId) {
+        const d = betterFoldersState.flux || dispatcher;
+        if (!d) return 0;
+        const dispatchFn = typeof d === "function" ? d : (typeof d.dispatch === "function" ? (d.dispatch.__fifixOrig || d.dispatch).bind(d) : null);
+        if (!dispatchFn) return 0;
+        const open = betterFoldersExpanded().filter(id => exceptId == null || String(id) !== String(exceptId));
+        if (!open.length) return 0;
+        if (typeof d === "object" && typeof d.isDispatching === "function" && d.isDispatching()) {
+            later(() => betterFoldersCollapseAll(exceptId), 0, false);
+            return open.length;
+        }
+        betterFoldersState.closing = true;
+        try {
+            for (let i = 0; i < open.length; i++) {
+                try { dispatchFn({type:"TOGGLE_GUILD_FOLDER_EXPAND", folderId:open[i]}); } catch (_) { void _; }
+            }
+            patchHit("betterFolders");
+        } finally {
+            betterFoldersState.closing = false;
+        }
+        return open.length;
+    }
+    function betterFoldersInit(flux) {
+        if (!flux || betterFoldersState.hooked) return;
+        betterFoldersState.flux = flux;
+        betterFoldersState.hooked = true;
+        flux.subscribe("TOGGLE_GUILD_FOLDER_EXPAND", ev => {
+            if (betterFoldersState.closing || !enabled("betterFolders") || !settings.betterFoldersSingle) return;
+            const fid = ev && ev.folderId;
+            if (fid == null) return;
+            later(() => {
+                if (!enabled("betterFolders") || !settings.betterFoldersSingle) return;
+                const open = betterFoldersExpanded();
+                if (open.some(id => String(id) === String(fid)) && open.length > 1) {
+                    betterFoldersCollapseAll(fid);
+                }
+            }, 0, false);
+        });
+        flux.subscribe("CONNECTION_OPEN", () => {
+            if (betterFoldersState.started || !enabled("betterFolders") || !settings.betterFoldersCollapseStart) return;
+            betterFoldersState.started = true;
+            later(() => { if (enabled("betterFolders") && settings.betterFoldersCollapseStart) betterFoldersCollapseAll(null); }, 400, false);
+        });
+        flux.subscribe("LOGOUT", () => { betterFoldersState.started = false; });
+    }
+    function BetterFoldersSettings() {
+        useSettings("betterFolders");
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("betterFolders"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(8072, "FolderIcon"), "betterFolders"),
+            el(Group, {key:"opts", title:tr("Behaviour")},
+                switchRow(Switch, "betterFoldersSingle", "Keep only one folder open", "Closes other open server folders whenever you expand a new one.", rowIcon(8072, "FolderIcon")),
+                switchRow(Switch, "betterFoldersCollapseStart", "Collapse folders on startup", "Starts Discord with every server folder closed.", rowIcon(7633, "EyeSlashIcon"))),
+            el(Group, {key:"actions", title:tr("Actions")},
+                actionRow(ui, "collapse-now", "Collapse all folders now", "Closes every currently expanded server folder.", () => {
+                    const n = betterFoldersCollapseAll(null);
+                    haptic("IMPACT_LIGHT");
+                    reviewToast(ui, n ? pl(n, "Closed {n} folder", "Closed {n} folders") : tr("All folders are already closed"), bcIcon(7930, "CircleCheckIcon"));
+                }, !on, false, rowIcon(8072, "FolderIcon"))),
+            footnote("note", "Only affects how server folders open and close on this phone.")
+        ].filter(Boolean));
+    }
+
+    // 75. Mute Keywords & Long Messages (wordMute): hide or collapse noisy messages locally with per-message reveal.
+    const wordMuteRevealed = new Set();
+    const wordMuteHiddenKeys = new Set();
+    function wordMuteReason(message) {
+        if (!message || typeof message !== "object") return null;
+        const me = currentUser();
+        if (settings.wordMuteOwn && me && message.author && String(message.author.id || "") === String(me.id)) return null;
+        const cid = String(message.channel_id || message.channelId || "");
+        if (settings.wordMuteDms && cid) {
+            const cs = channelStore || inspectedExport(5155, "default");
+            const ch = cs && typeof cs.getChannel === "function" ? cs.getChannel(cid) : null;
+            if (ch && !ch.guild_id && (ch.type === 1 || ch.type === 3)) return null;
+        }
+        const text = typeof message.content === "string" ? message.content : "";
+        if (!text) return null;
+        if (settings.wordMuteList) {
+            const rules = compileWordRules(settings.wordMuteList, 80);
+            const hit = matchWordRules(text, rules);
+            if (hit) return hit;
+        }
+        const maxChars = Number(settings.wordMuteMaxChars) || 0;
+        if (maxChars > 0) {
+            const lineCount = text.split("\n").length;
+            if (text.length > maxChars || lineCount > 12) return tr("long message");
+        }
+        return null;
+    }
+    function wordMuteShouldHide(message) {
+        if (settings.wordMuteMode !== "hide") return false;
+        const id = message && typeof message.id === "string" ? message.id : "";
+        if (!id) return false;
+        const cid = String(message.channel_id || message.channelId || "");
+        const key = cid + ":" + id;
+        if (wordMuteRevealed.has(key)) return false;
+        if (!wordMuteReason(message)) return false;
+        patchHit("wordMute");
+        wordMuteHiddenKeys.add(key);
+        return true;
+    }
+    function wordMuteApplyRow(message) {
+        const id = message && typeof message.id === "string" ? message.id : "";
+        if (!id) return message;
+        const cid = String(message.channel_id || message.channelId || "");
+        const key = cid + ":" + id;
+        if (wordMuteRevealed.has(key)) return message;
+        const reason = wordMuteReason(message);
+        if (!reason) return message;
+        patchHit("wordMute");
+        if (settings.wordMuteMode === "hide") {
+            wordMuteHiddenKeys.add(key);
+            return null;
+        }
+        const proto = Object.getPrototypeOf(message);
+        const base = proto && proto !== Object.prototype ? Object.assign(Object.create(proto), message) : Object.assign({}, message);
+        base.content = "[" + tr("Muted ({reason}) — hold to reveal", {reason}) + "]";
+        base.embeds = [];
+        base.attachments = [];
+        return base;
+    }
+    function wordMuteMessageRow(message, raw) {
+        if (!message || settings.wordMuteMode === "hide") return message;
+        if (!settings.wordMuteList && !(Number(settings.wordMuteMaxChars) > 0)) return message;
+        const source = raw || message;
+        const id = String(source.id || message.id || "");
+        if (!id) return message;
+        const cid = String(source.channel_id || source.channelId || message.channelId || "");
+        if (wordMuteRevealed.has(cid + ":" + id)) return message;
+        const reason = wordMuteReason(source);
+        if (!reason) return message;
+        patchHit("wordMute");
+        const notice = "[" + tr("Muted ({reason}) — hold to reveal", {reason}) + "]";
+        const patch = {
+            content: Array.isArray(message.content) ? [{type:"subtext", content:[{type:"text", content:notice}]}] : notice,
+            embeds: [],
+            attachments: []
+        };
+        if (Array.isArray(message.stickerItems) && message.stickerItems.length) patch.stickerItems = [];
+        if (Array.isArray(message.stickers) && message.stickers.length) patch.stickers = [];
+        if (Array.isArray(message.components) && message.components.length) patch.components = [];
+        return Object.assign({}, message, patch);
+    }
+    function wordMuteChannelHidden(cid) {
+        const prefix = String(cid || "") + ":", out = [];
+        wordMuteHiddenKeys.forEach(k => { if (k.indexOf(prefix) === 0 && !wordMuteRevealed.has(k)) out.push(k); });
+        return out;
+    }
+    function wordMuteSheet(orig, self, args) {
+        const tree = orig.apply(self, args), props = args[0], message = props && props.message;
+        if (!enabled("wordMute") || !React || !tree || !message || typeof message.id !== "string") return tree;
+        const cid = String(message.channel_id || message.channelId || "");
+        const key = cid + ":" + message.id;
+        const reason = wordMuteReason(message);
+        const revealed = wordMuteRevealed.has(key);
+        let next = tree;
+        if (reason) {
+            next = sheetAddRow(next, props, "fifix-word-mute-toggle", tr(revealed ? "Hide muted message" : "Reveal muted message"),
+                bcIcon(revealed ? 7633 : 7635, revealed ? "EyeSlashIcon" : "EyeIcon"), () => {
+                    if (revealed) wordMuteRevealed.delete(key); else wordMuteRevealed.add(key);
+                    refreshOpenChats();
+                    haptic("IMPACT_LIGHT"); notify("wordMute");
+                });
+        } else if (settings.wordMuteMode === "hide") {
+            const hid = wordMuteChannelHidden(cid);
+            if (hid.length) {
+                next = sheetAddRow(next, props, "fifix-word-mute-unhide-ch", tr("Reveal muted messages") + " (" + hid.length + ")",
+                    bcIcon(7635, "EyeIcon"), () => {
+                        hid.forEach(k => { wordMuteRevealed.add(k); wordMuteHiddenKeys.delete(k); });
+                        refreshOpenChats();
+                        haptic("IMPACT_LIGHT"); notify("wordMute");
+                    });
+            }
+        }
+        return next;
+    }
+    function WordMuteSettings() {
+        useSettings("wordMute");
+        useLanguage();
+        const savedList = settings.wordMuteList || "";
+        const [draft, setDraft] = React.useState(savedList);
+        React.useEffect(() => { setDraft(savedList); }, [savedList]);
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("wordMute"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow;
+        const ruleCount = compileWordRules(settings.wordMuteList || "", 80).length;
+        const revCount = wordMuteRevealed.size;
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(13803, "FiltersHorizontalIcon"), "wordMute"),
+            radioGroup(ui, "mode", "When a message matches", "wordMuteMode", on, [
+                ["collapse", "Collapse message", "Replaces text with a short notice you can hold to reveal."],
+                ["hide", "Hide completely", "Removes the message from the chat list on this phone."]]),
+            el(Group, {key:"words", title:tr("Muted words or regex")},
+                RN.TextInput ? el(RN.View, {style:{paddingHorizontal:14, paddingVertical:10, gap:10}},
+                    el(RN.TextInput, {value:draft, onChangeText:setDraft, placeholder:tr("One word or /regex/i per line"), placeholderTextColor:"#72767d",
+                        autoCapitalize:"none", autoCorrect:false, multiline:true, editable:on,
+                        style:{color:"#f2f3f5", backgroundColor:"#1e1f22", borderRadius:10, padding:10, minHeight:76, textAlignVertical:"top", fontSize:14}}),
+                    actionRow(ui, "save-wm", "Save muted list", ruleCount ? pl(ruleCount, "{n} rule active", "{n} rules active") : tr("Case-insensitive words or /regex/i patterns."), () => {
+                        setSetting("wordMuteList", draft);
+                        haptic("IMPACT_LIGHT");
+                        reviewToast(ui, "Saved", bcIcon(7930, "CircleCheckIcon"));
+                    }, !on, false, rowIcon(13803, "FiltersHorizontalIcon"))) : null),
+            radioGroup(ui, "len", "Collapse long messages over", "wordMuteMaxChars", on, [
+                [0, "Off", "Do not collapse messages by length."],
+                [500, "500 characters", "Collapses messages over 500 characters or 12 lines."],
+                [800, "800 characters", "Collapses messages over 800 characters or 12 lines."],
+                [1200, "1200 characters", "Collapses messages over 1200 characters or 12 lines."]]),
+            el(Group, {key:"exc", title:tr("Exceptions")},
+                switchRow(Switch, "wordMuteOwn", "Ignore your own messages", "Never mute messages you send.", rowIcon(10553, "UserIcon")),
+                switchRow(Switch, "wordMuteDms", "Ignore direct messages", "Applies only inside servers.", rowIcon(13991, "ChatShieldIcon"))),
+            revCount ? el(Group, {key:"rev"}, actionRow(ui, "reset-rev", "Re-hide revealed messages", pl(revCount, "{n} message revealed this session", "{n} messages revealed this session"), () => {
+                wordMuteRevealed.clear(); refreshOpenChats(); notify("wordMute"); haptic("IMPACT_LIGHT");
+            }, false, false, rowIcon(7633, "EyeSlashIcon"))) : null,
+            footnote("note", "Everything runs locally on this phone. Hold a collapsed message and tap Reveal muted message to read it.")
+        ].filter(Boolean));
+    }
+
+    // 76. Local Last Seen Tracker (lastSeen): passive, offline activity timestamps from live Flux events (zero API calls).
+    const LAST_SEEN_FILE = "fifix-lastseen.json";
+    const LAST_SEEN_MAX = 500;
+    const lastSeenMap = new Map();
+    const lastSeenState = {loaded:false, hooked:false, dirty:false, timer:undefined, clearedAt:0};
+    function lastSeenPath() {
+        try {
+            const c = files && (typeof files.getConstants === "function" ? files.getConstants() : files);
+            return c && typeof c.DocumentsDirPath === "string" ? c.DocumentsDirPath.replace(/\/$/, "") + "/" + LAST_SEEN_FILE : null;
+        } catch (_) { return null; }
+    }
+    function lastSeenTrim() {
+        if (lastSeenMap.size <= LAST_SEEN_MAX) return;
+        const newest = Array.from(lastSeenMap.values()).sort((a, b) => a.at - b.at).slice(-LAST_SEEN_MAX);
+        lastSeenMap.clear();
+        for (let i = 0; i < newest.length; i++) lastSeenMap.set(newest[i].id, newest[i]);
+    }
+    function lastSeenLoad() {
+        if (lastSeenState.loaded || !files || typeof files.readFile !== "function") return;
+        const path = lastSeenPath();
+        if (!path) return;
+        lastSeenState.loaded = true;
+        const startedClear = lastSeenState.clearedAt;
+        try {
+            const check = typeof files.fileExists === "function" ? Promise.resolve().then(() => files.fileExists(path)) : Promise.resolve(true);
+            check.then(exists => exists ? files.readFile(path, "utf8") : null).then(text => {
+                if (!text || typeof text !== "string" || lastSeenState.clearedAt !== startedClear) return;
+                const parsed = JSON.parse(text);
+                if (!Array.isArray(parsed)) return;
+                parsed.slice(-LAST_SEEN_MAX).forEach(entry => {
+                    if (entry && typeof entry.id === "string" && /^\d{15,21}$/.test(entry.id) && Number.isFinite(entry.at)) {
+                        const prev = lastSeenMap.get(entry.id);
+                        if (!prev || entry.at > prev.at) {
+                            lastSeenMap.set(entry.id, {id:entry.id, name:String(entry.name || "").slice(0, 60), kind:String(entry.kind || "message"), at:entry.at});
+                        }
+                    }
+                });
+                lastSeenTrim();
+                notify("lastSeen");
+            }).catch(() => {});
+        } catch (_) { void _; }
+    }
+    function lastSeenWriteNow() {
+        if (!files || typeof files.writeFile !== "function") return;
+        lastSeenState.dirty = false;
+        const list = Array.from(lastSeenMap.values()).sort((a, b) => a.at - b.at).slice(-LAST_SEEN_MAX);
+        try { Promise.resolve(files.writeFile("documents", LAST_SEEN_FILE, JSON.stringify(list), "utf8")).catch(() => {}); } catch (_) { void _; }
+    }
+    function lastSeenScheduleSave() {
+        if (!files || typeof files.writeFile !== "function") return;
+        lastSeenState.dirty = true;
+        if (lastSeenState.timer !== undefined) return;
+        lastSeenState.timer = later(() => {
+            lastSeenState.timer = undefined;
+            if (!lastSeenState.dirty) return;
+            lastSeenWriteNow();
+        }, 10000, false);
+    }
+    function lastSeenRecord(userId, kind, nameHint) {
+        if (!enabled("lastSeen")) return;
+        const uid = String(userId || "");
+        if (!/^\d{15,21}$/.test(uid)) return;
+        const now = Date.now();
+        const prev = lastSeenMap.get(uid);
+        if (prev && prev.kind === kind && now - prev.at < 15000 && (!nameHint || prev.name === nameHint)) return;
+        let name = nameHint ? String(nameHint).slice(0, 60) : (prev && prev.name) || "";
+        if (!name && userStore && typeof userStore.getUser === "function") {
+            try { const u = userStore.getUser(uid); if (u) name = String(u.globalName || u.username || "").slice(0, 60); } catch (_) { void _; }
+        }
+        lastSeenMap.delete(uid);
+        if (lastSeenMap.size >= LAST_SEEN_MAX) lastSeenMap.delete(lastSeenMap.keys().next().value);
+        lastSeenMap.set(uid, {id:uid, name, kind, at:now});
+        patchHit("lastSeen");
+        lastSeenScheduleSave();
+    }
+    function lastSeenRelative(at) {
+        const diff = Math.max(0, Math.floor((Date.now() - at) / 1000));
+        if (diff < 60) return tr("just now");
+        const mins = Math.floor(diff / 60);
+        if (mins < 60) return pl(mins, "{n} minute ago", "{n} minutes ago");
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return pl(hrs, "{n} hour ago", "{n} hours ago");
+        const days = Math.floor(hrs / 24);
+        return pl(days, "{n} day ago", "{n} days ago");
+    }
+    function lastSeenKindLabel(kind) {
+        if (kind === "typing") return tr("typing");
+        if (kind === "voice") return tr("in voice");
+        if (kind === "online") return tr("online");
+        return tr("sent a message");
+    }
+    function lastSeenSummary(entry) {
+        if (!entry) return tr("Not seen yet while Fifix was running.");
+        return tr("Last seen {when} ({what})", {when:lastSeenRelative(entry.at), what:lastSeenKindLabel(entry.kind)});
+    }
+    function lastSeenInit(flux) {
+        if (!flux || lastSeenState.hooked) return;
+        lastSeenState.hooked = true;
+        lastSeenLoad();
+        flux.subscribe("MESSAGE_CREATE", ev => {
+            if (!settings.lastSeenMessages || !ev || !ev.message || !ev.message.author) return;
+            const a = ev.message.author;
+            lastSeenRecord(a.id, "message", a.global_name || a.globalName || a.username || "");
+        });
+        flux.subscribe("TYPING_START", ev => {
+            if (!settings.lastSeenTyping || !ev || !ev.userId) return;
+            lastSeenRecord(ev.userId, "typing", "");
+        });
+        flux.subscribe("VOICE_STATE_UPDATES", ev => {
+            if (!settings.lastSeenVoice || !ev || !Array.isArray(ev.voiceStates)) return;
+            for (let i = 0; i < ev.voiceStates.length; i++) {
+                const vs = ev.voiceStates[i];
+                if (vs && vs.userId && vs.channelId) lastSeenRecord(vs.userId, "voice", "");
+            }
+        });
+        const onPresence = item => {
+            if (!settings.lastSeenPresence || !item || !item.user || !item.user.id) return;
+            if (item.status && item.status !== "offline" && item.status !== "invisible") {
+                lastSeenRecord(item.user.id, "online", item.user.global_name || item.user.globalName || item.user.username || "");
+            }
+        };
+        flux.subscribe("PRESENCE_UPDATE", onPresence);
+        flux.subscribe("PRESENCE_UPDATES", ev => {
+            if (!settings.lastSeenPresence || !ev || !Array.isArray(ev.updates)) return;
+            for (let i = 0; i < ev.updates.length; i++) onPresence(ev.updates[i]);
+        });
+        flux.subscribe("CONNECTION_OPEN", () => { if (enabled("lastSeen")) lastSeenLoad(); });
+    }
+    function lastSeenSheet(orig, self, args) {
+        const tree = orig.apply(self, args), props = args[0], message = props && props.message;
+        const author = message && message.author;
+        if (!enabled("lastSeen") || !React || !tree || !author || !/^\d{15,21}$/.test(String(author.id || ""))) return tree;
+        const uid = String(author.id), who = String(author.globalName || author.username || uid);
+        return sheetAddRow(tree, props, "fifix-last-seen", tr("Last seen"), bcIcon(6032, "ClockIcon"), () => {
+            const entry = lastSeenMap.get(uid);
+            const ui = reviewUI();
+            if (RN && RN.Alert && typeof RN.Alert.alert === "function") {
+                RN.Alert.alert(who, lastSeenSummary(entry) + (entry ? "\n" + new Date(entry.at).toLocaleString() : ""));
+            } else {
+                reviewToast(ui, who + ": " + lastSeenSummary(entry), bcIcon(6032, "ClockIcon"));
+            }
+        });
+    }
+    function LastSeenSettings() {
+        useSettings("lastSeen");
+        useLanguage();
+        const [query, setQuery] = React.useState("");
+        const ui = reviewUI();
+        if (!React || !RN) return null;
+        const on = enabled("lastSeen"), Group = ui.TableRowGroup || RN.View, Switch = ui.TableSwitchRow, Row = ui.TableRow;
+        const SearchField = inspectedExport(7825, "SearchBar");
+        const q = query.trim().toLowerCase();
+        const items = Array.from(lastSeenMap.values()).sort((a, b) => b.at - a.at).filter(e => !q || (e.name + " " + e.id + " " + e.kind).toLowerCase().indexOf(q) >= 0);
+        const shown = items.slice(0, 50);
+        const onSearch = v => setQuery(typeof v === "string" ? v : (v && v.nativeEvent && typeof v.nativeEvent.text === "string" ? v.nativeEvent.text : ""));
+        const clearAll = () => {
+            lastSeenState.clearedAt++;
+            if (lastSeenState.timer !== undefined && typeof global.clearTimeout === "function") {
+                global.clearTimeout(lastSeenState.timer);
+                lastSeenState.timer = undefined;
+            }
+            lastSeenMap.clear();
+            lastSeenWriteNow();
+            notify("lastSeen");
+            haptic("IMPACT_LIGHT");
+        };
+        return settingsBody(ui, [
+            on ? null : offCard("status", bcIcon(6032, "ClockIcon"), "lastSeen"),
+            el(Group, {key:"opts", title:tr("Record activity")},
+                switchRow(Switch, "lastSeenMessages", "Messages", "Records when someone sends a message.", rowIcon(15961, "ChatSmileIcon")),
+                switchRow(Switch, "lastSeenTyping", "Typing", "Records when someone starts typing.", rowIcon(10901, "PencilIcon")),
+                switchRow(Switch, "lastSeenVoice", "Voice channels", "Records when someone joins or moves in voice.", rowIcon(7432, "VoiceNormalIcon")),
+                switchRow(Switch, "lastSeenPresence", "Online status", "Records when someone comes online, idle, or DND.", rowIcon(10553, "UserIcon"))),
+            SearchField && lastSeenMap.size ? el(RN.View, {key:"search", style:{paddingBottom:4}}, el(SearchField, {value:query, onChange:onSearch, onChangeText:onSearch, placeholder:tr("Search users")})) : null,
+            el(Group, {key:"list", title:tr("Recently seen ({n})", {n:lastSeenMap.size})},
+                Row && shown.length ? shown.map(e => el(Row, {
+                    key:"ls:" + e.id,
+                    label:e.name || e.id,
+                    subLabel:lastSeenSummary(e),
+                    icon:rowIcon(6032, "ClockIcon"),
+                    onPress:() => {
+                        const clip = ui.clipboard || (RN && RN.Clipboard);
+                        const txt = (e.name || e.id) + " — " + lastSeenSummary(e) + " (" + new Date(e.at).toISOString() + ")";
+                        try { if (clip && typeof clip.setString === "function") clip.setString(txt); } catch (_) { void _; }
+                        reviewToast(ui, "Copied to clipboard", bcIcon(7930, "CircleCheckIcon"));
+                    }
+                })) : (Row ? el(Row, {key:"empty", label:tr(q && lastSeenMap.size ? "No matching entries" : "No activity recorded yet"), subLabel:tr(q && lastSeenMap.size ? "Try a different word." : "Activity appears here as Discord receives live events while open.")}) : null)),
+            lastSeenMap.size ? el(Group, {key:"clear"}, actionRow(ui, "clear", "Clear activity data", "Deletes all saved last-seen timestamps on this phone.",
+                () => confirmAction("Clear activity data?", "Removes every local last-seen entry saved on this phone.", "Clear all", clearAll), false, true, rowIcon(6030, "TrashIcon"))) : null,
+            footnote("note", "Passive and 100% local: never queries Discord APIs or scrapes profiles. Keeps up to 500 recent users.")
+        ].filter(Boolean));
     }
 
     // =========================================================================
@@ -29002,6 +29902,10 @@
         messageLinkPreview:[[12633, "default"], [6362, "default"], [1285, "HTTP"], [1099, "transitionTo"]],
         favoriteChannels:[[10895, "default"], [5155, "default"], [5177, "default"], [1099, "transitionTo"]],
         // serverEmojiBrowser: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
+        localNicknames:[[9159, "default"], [12633, "default"]],
+        betterFolders:[[572, "default"], [6909, "default"]],
+        wordMute:[[9159, "default"], [14561, "default"], [12633, "default"]],
+        lastSeen:[[572, "default"], [12633, "default"]]
     };
     const healthProbe = {ran:false, results:[]};
     function featureDisplayName(key) {
@@ -31332,7 +32236,8 @@
                 return exports;
             case 1404: return features.experiments ? hookStaffEnv(exports) : exports;
             case 8744: if (features.hideBlocked && exports && exports.default) hideBlocked.references = exports.default; return exports;
-            case 14561: return (features.hideBlocked || features.hideSystemMessages || features.messageTimestamps || features.screenshotRedactor || features.hideMessage || features.pronounTags || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.disableStickerAutopreview || features.performanceBoost || features.showMeYourName || features.pastelize || features.staffTag || features.timeoutDuration) ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
+            case 6909: if (features.betterFolders && exports && exports.default) betterFoldersState.store = exports.default; return exports;
+            case 14561: return (features.hideBlocked || features.hideSystemMessages || features.messageTimestamps || features.screenshotRedactor || features.hideMessage || features.wordMute || features.localNicknames || features.pronounTags || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.disableStickerAutopreview || features.performanceBoost || features.showMeYourName || features.pastelize || features.staffTag || features.timeoutDuration) ? hookExport(exports, "default", hideBlockedChannelStream) : exports;
             case 5177:
                 if (features.serverEdit && exports && exports.default) exports = serverEditHookStore(exports);
                 if (features.autoMuteNewGuilds && exports && exports.default) autoMuteGuildState.store = exports.default;
@@ -31375,6 +32280,9 @@
                 if (features.remindMe) exports = hookComponent(exports, remindMeSheet);
                 if (features.saveAttachments) exports = hookComponent(exports, saveAttachmentsSheet);
                 if (features.hideMessage) exports = hookComponent(exports, hideMessageSheet);
+                if (features.localNicknames) exports = hookComponent(exports, localNicknamesSheet);
+                if (features.wordMute) exports = hookComponent(exports, wordMuteSheet);
+                if (features.lastSeen) exports = hookComponent(exports, lastSeenSheet);
                 if (features.messageLinkPreview) exports = hookComponent(exports, messageLinkPreviewSheet);
                 if (features.viewRaw) exports = hookComponent(exports, viewRawMessageSheet);
                 return features.bulkDelete ? hookComponent(exports, bulkDeleteSheet) : exports;
@@ -31384,7 +32292,7 @@
             case 1251: if (features.pastelize) pastelHash = typeof exports === "function" ? exports : exports.v3 || exports.default; return exports;
             case 5218: if (features.pastelize || features.roleMembers) guildMembers = exports.default; if (features.timeoutDuration && exports && exports.default) timeoutTag.members = exports.default; return exports;
             case 9159:
-                if ((features.pastelize || features.noDelete || features.translate || features.messageHighlight || features.bulkDelete || features.staffTag || features.timeoutDuration || features.voiceDownload || features.localEdit || features.messageTimestamps || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.showMeYourName || features.noteIndicators) && exports.default && exports.default.prototype)
+                if ((features.pastelize || features.noDelete || features.translate || features.messageHighlight || features.bulkDelete || features.staffTag || features.timeoutDuration || features.voiceDownload || features.localEdit || features.messageTimestamps || features.hideCosmetics || features.bypassGates || features.revealMaskedLinks || features.keywordAlerts || features.showMeYourName || features.localNicknames || features.wordMute || features.noteIndicators) && exports.default && exports.default.prototype)
                     hookExport(exports.default.prototype, "generate", messageRow);
                 return exports;
             case 6058: if (features.platformIndicators || features.userNotif || features.spotifyShare) { presenceStore = exports.default; if (features.userNotif) userNotifSeedSoon(); } return exports;
@@ -31825,6 +32733,8 @@
                 if (features.persistentDrafts && fd) persistentDraftsInit(fd);
                 if (features.voiceSleepTimer && fd) voiceSleepInit(fd);
                 if (features.autoLeaveEmpty && fd) autoLeaveInit(fd);
+                if (features.betterFolders && fd) betterFoldersInit(fd);
+                if (features.lastSeen && fd) lastSeenInit(fd);
                 if ((features.callSummary || features.callReminder || features.leaveWhenDeafened || features.mutedJoinReminder || features.callJoinCount || features.aloneAlert || features.voiceSessionTotal || features.lateCallNotice) && fd) callWatchInit(fd);
                 if ((features.messageHighlight || features.bulkDelete || features.localEdit) && rawFlux && !dispatcher)
                     dispatcher = (rawFlux.dispatch.__fifixOrig || rawFlux.dispatch).bind(rawFlux);

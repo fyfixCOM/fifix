@@ -77,7 +77,7 @@ function createHarness(opts = {}) {
     ctx.global = ctx;
 
     const marker = 'global.__fifixPatches = Object.freeze(';
-    const probe = 'global.__fifixTest = { settings, defaultSettings, backupContents, backupIsDefault, backupText, backupParse, backupApply, rearmFeatureInits, sanitizeThemeSpec, sanitizeCustomIconPack, customThemes, BUILTIN_THEMES, platformChanged, platformSubscribe, currentId, rawDeleted, debugLogStart, diagnosticsText, fifixFlux, safeStoreListen, quest, questRetryAfter, questsScan, questsSettingChanged, badges, badgeStartGame, badgeProblem, bgKeepAlive, bgDataSyncRemaining, backgroundSync, bgKeepAliveDetach, persistDeleted, staffTagKind, staffTag, autoMuteGuildState, keepScreenAwakeSync, deleted, noDeleteDismiss, messagePlainText, sendGuardSecrets, sendGuardReasons, textExtrasStyle, textExtrasCommand, messageLinkList, translateOutgoingParse, translateOutgoingMask, translateOutgoingFetch, textMacrosExpand, extractCodeBlocks, quoteForwardPayload, keywordAlertsMatch, callTimerState, persistDraftState, typingAvatarIds, typingAvatarsBar, expandBarHeights, nativeRegistry, wakeLockState };\n    ';
+    const probe = 'global.__fifixTest = { settings, defaultSettings, setSetting, safeDecodeUri, fetchWithTimeout, backupContents, backupIsDefault, backupText, backupParse, backupApply, rearmFeatureInits, sanitizeThemeSpec, sanitizeCustomIconPack, customThemes, BUILTIN_THEMES, platformChanged, platformSubscribe, currentId, rawDeleted, debugLogStart, diagnosticsText, fifixFlux, safeStoreListen, quest, questRetryAfter, questsScan, questsSettingChanged, badges, badgeStartGame, badgeProblem, bgKeepAlive, bgDataSyncRemaining, backgroundSync, bgKeepAliveDetach, persistDeleted, staffTagKind, staffTag, autoMuteGuildState, keepScreenAwakeSync, deleted, edits, noDeleteDismiss, noDeletePruneByAge, noDeleteExportJson, noDeleteFormatAt, fixCustomHostMap, fixContent, messagePlainText, sendGuardSecrets, sendGuardReasons, textExtrasStyle, textExtrasCommand, messageLinkList, translateOutgoingParse, translateOutgoingMask, translateOutgoingFetch, textMacrosExpand, extractCodeBlocks, quoteForwardPayload, keywordAlertsMatch, callTimerState, persistDraftState, typingAvatarIds, typingAvatarsBar, expandBarHeights, nativeRegistry, wakeLockState, compileWordRules, matchWordRules, cleanLocalNicknamesData, localNicknamesMap, localNicknamesRow, betterFoldersInit, betterFoldersCollapseAll, wordMuteReason, wordMuteApplyRow, wordMuteMessageRow, wordMuteRevealed, wordMuteChannelHidden, lastSeenMap, lastSeenLoad, lastSeenRecord, lastSeenSummary, lastSeenInit, initFiles };\n    ';
     const instrumented = SRC
         .replace('const features = /*__FEATURES__*/{};', 'const features = new Proxy({}, { get: (t, k) => k === "toJSON" ? undefined : true });')
         .replace(marker, probe + marker);
@@ -1395,6 +1395,572 @@ async function run() {
         assert.equal(h.internal.questRetryAfter({ body: { retry_after: 5 }, headers: { 'retry-after': '99' } }), 5000);
         assert.equal(h.internal.questRetryAfter({ status: 429 }), 60000);
         ok('questRetryAfter reads Retry-After headers and keeps body.retry_after priority');
+    }
+
+    // 44. All bcIcon/rowIcon/iconModule calls (including multiline ternaries like QuestsSettings) resolve in 355.10
+    {
+        const zlib = require('node:zlib');
+        const idx = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, '../data/module_index_355.10.json.gz'))).toString('utf8'));
+        const exportsMap = idx.exports;
+        const bad = [];
+        const re = /\b(?:bcIcon|rowIcon|iconModule)\s*\(/g;
+        let m;
+        while ((m = re.exec(SRC)) !== null) {
+            let depth = 1, j = m.index + m[0].length;
+            while (j < SRC.length && j - m.index < 450 && depth > 0) {
+                if (SRC[j] === '(') depth++;
+                else if (SRC[j] === ')') depth--;
+                j++;
+            }
+            if (depth !== 0) continue;
+            const body = SRC.slice(m.index + m[0].length, j - 1);
+            const names = [...body.matchAll(/["']([A-Z][A-Za-z0-9_]*Icon)["']/g)].map(x => x[1]);
+            if (!names.length) continue;
+            const ids = [...body.matchAll(/\b(\d{3,5})\b/g)].map(x => x[1]);
+            for (const id of ids) {
+                const ex = exportsMap[id];
+                if (!ex || !names.some(n => ex.includes(n))) bad.push(`${id}:${names.join('|')}`);
+            }
+        }
+        assert.deepEqual(bad, [], `stale/invalid icon module IDs: ${bad.join(', ')}`);
+        assert.ok(SRC.includes('quest.error ? 14885 : quest.running ? 12557 : 10562'), 'QuestsSettings uses 355.10 icon IDs');
+        ok('all bcIcon/rowIcon/iconModule calls (incl. multiline ternaries) resolve in 355.10');
+    }
+
+    // 45. safeDecodeUri protects malformed % paths and localUri callers avoid raw decodeURIComponent
+    {
+        const h = createHarness();
+        assert.equal(h.internal.safeDecodeUri('file%20name.json'), 'file name.json');
+        assert.equal(h.internal.safeDecodeUri('backup%ZZbad.json'), 'backup%ZZbad.json');
+        assert.ok(!/decodeURIComponent\([^)]*localUri/.test(SRC), 'no raw decodeURIComponent on localUri');
+        assert.ok(!/removeFile\(decodeURIComponent\(/.test(SRC), 'no raw decodeURIComponent in serverEditRemoveFile');
+        ok('safeDecodeUri handles malformed % sequences and guards file URI helpers');
+    }
+
+    // 46. fetchWithTimeout resolves normally and aborts/rejects hanging fetch calls
+    {
+        const h = createHarness();
+        let aborted = false;
+        h.ctx.AbortController = class {
+            constructor() { this.signal = { aborted: false }; }
+            abort() { this.signal.aborted = true; aborted = true; }
+        };
+        h.ctx.fetch = async (url, init) => ({ ok: true, url, hasSignal: Boolean(init && init.signal) });
+        const okRes = await h.internal.fetchWithTimeout('https://example.test/ok', { method: 'GET' }, 5000);
+        assert.equal(okRes.ok, true);
+        assert.equal(okRes.hasSignal, true);
+        assert.equal(aborted, false);
+
+        h.ctx.fetch = () => new Promise(() => {});
+        const pending = h.internal.fetchWithTimeout('https://example.test/hang', { method: 'GET' }, 250);
+        let errMsg = '';
+        pending.catch(e => { errMsg = String(e && e.message || e); });
+        h.advance(300);
+        await h.flush();
+        assert.equal(aborted, true, 'AbortController.abort called on timeout');
+        assert.equal(errMsg, 'timeout', 'hanging fetch rejects with timeout');
+        ok('fetchWithTimeout resolves normally and aborts/rejects stalled requests');
+    }
+
+    // 47. Shared compileWordRules / matchWordRules rejects lookbehinds & ReDoS and enforces caps
+    {
+        const h = createHarness();
+        const { compileWordRules, matchWordRules } = h.internal;
+        const raw = [
+            'spoiler',
+            '/leak\\d+/i',
+            '/(?' + '<=foo)bar/',
+            '/(?' + '<!foo)bar/',
+            '/(a+)+$/',
+            '/[unterminated/',
+            '/' + 'x'.repeat(125) + '/i',
+            '   ',
+        ].join('\n');
+        const rules = compileWordRules(raw, 80);
+        assert.equal(rules.length, 2, 'keeps valid word + regex, drops lookbehinds, nested quantifiers, bad/overlong regex');
+        assert.equal(matchWordRules('Big SPOILER ahead', rules), 'spoiler');
+        assert.equal(matchWordRules('see leak42 now', rules), '/leak\\d+/i');
+        assert.equal(matchWordRules('foobar clean text', rules), null);
+
+        const many = Array.from({ length: 120 }, (_, i) => `word${i}`).join('\n');
+        assert.equal(compileWordRules(many, 80).length, 80, 'enforces rule count cap');
+        ok('compileWordRules/matchWordRules safely rejects lookbehinds & ReDoS and enforces caps');
+    }
+
+    // 48. localNicknames formats replace/before/after on author + referencedMessage and preserves JSON settings
+    {
+        const h = createHarness();
+        const { setSetting, settings, localNicknamesRow, localNicknamesMap, cleanLocalNicknamesData } = h.internal;
+        setSetting('localNicknames', true);
+        setSetting('localNicknamesData', JSON.stringify({ '11111111111111111': 'Boss', '22222222222222222': 'Buddy' }));
+        assert.equal(typeof settings.localNicknamesData, 'string', 'setSetting preserves string localNicknamesData');
+        assert.equal(localNicknamesMap().get('11111111111111111'), 'Boss');
+
+        const row = {
+            authorId: '11111111111111111',
+            username: 'alice',
+            referencedMessage: { message: { authorId: '22222222222222222', username: 'bob' } },
+        };
+        setSetting('localNicknamesStyle', 'replace');
+        const r1 = localNicknamesRow(row, null);
+        assert.equal(r1.username, 'Boss');
+        assert.equal(r1.referencedMessage.message.username, 'Buddy');
+
+        setSetting('localNicknamesStyle', 'before');
+        assert.equal(localNicknamesRow(row, null).username, 'Boss (alice)');
+
+        setSetting('localNicknamesStyle', 'after');
+        assert.equal(localNicknamesRow(row, null).username, 'alice (Boss)');
+
+        assert.equal(cleanLocalNicknamesData('{bad json'), undefined, 'corrupt JSON returns undefined so existing valid nicknames are kept');
+        const over = {};
+        for (let i = 0; i < 230; i++) over[String(10000000000000000n + BigInt(i))] = `nick${i}`;
+        assert.equal(Object.keys(JSON.parse(cleanLocalNicknamesData(JSON.stringify(over)))).length, 200, 'caps local nicknames at 200');
+        ok('localNicknames supports replace/before/after for author & replies and validates/caps data');
+    }
+
+    // 49. betterFolders accordion single-open + startup collapse without recursive dispatch loops
+    {
+        const h = createHarness();
+        const { ctx, __r, internal } = h;
+        const expanded = new Set(['f1', 'f2', 'f3']);
+        ctx.__d((g, r, id, ia, m, e) => {
+            Object.defineProperty(e, '__esModule', { value: true });
+            e.default = { getExpandedFolders: () => new Set(expanded) };
+        }, 6909, []);
+        __r(6909);
+
+        const subs = new Map();
+        const dispatched = [];
+        const flux = {
+            subscribe(t, fn) { if (!subs.has(t)) subs.set(t, []); subs.get(t).push(fn); },
+            dispatch(ev) {
+                dispatched.push(ev);
+                if (ev.type === 'TOGGLE_GUILD_FOLDER_EXPAND') {
+                    if (expanded.has(ev.folderId)) expanded.delete(ev.folderId);
+                    else expanded.add(ev.folderId);
+                }
+                for (const fn of (subs.get(ev.type) || [])) fn(ev);
+            },
+        };
+        internal.setSetting('betterFolders', true);
+        internal.setSetting('betterFoldersSingle', true);
+        internal.setSetting('betterFoldersCollapseStart', true);
+        internal.betterFoldersInit(flux);
+
+        // Opening f2 closes f1 and f3 once without looping
+        for (const fn of (subs.get('TOGGLE_GUILD_FOLDER_EXPAND') || [])) {
+            fn({ type: 'TOGGLE_GUILD_FOLDER_EXPAND', folderId: 'f2' });
+        }
+        h.advance(10);
+        assert.deepEqual([...expanded], ['f2'], 'keeps only newly opened folder expanded');
+        assert.equal(dispatched.length, 2, 'dispatches exactly 2 collapses with anti-recursion guard');
+
+        // CONNECTION_OPEN collapses remaining folder when betterFoldersCollapseStart is enabled
+        for (const fn of (subs.get('CONNECTION_OPEN') || [])) fn({ type: 'CONNECTION_OPEN' });
+        h.advance(500);
+        assert.deepEqual([...expanded], [], 'collapses all folders on startup');
+        ok('betterFolders single-open accordion and startup collapse work without recursion');
+    }
+
+    // 50. wordMute collapse/hide modes, long-message limit, reveal, and own/DM exclusions
+    {
+        const h = createHarness();
+        const { ctx, __r, internal } = h;
+        ctx.__d((g, r, id, ia, m, e) => {
+            Object.defineProperty(e, '__esModule', { value: true });
+            e.default = { getCurrentUser: () => ({ id: '99999999999999999' }) };
+        }, 1388, []);
+        ctx.__d((g, r, id, ia, m, e) => {
+            Object.defineProperty(e, '__esModule', { value: true });
+            e.default = {
+                getChannel: (cid) => cid === 'dm1' ? { id: 'dm1', type: 1, guild_id: null } : { id: cid, type: 0, guild_id: 'g1' },
+            };
+        }, 5155, []);
+        __r(1388);
+        __r(5155);
+
+        internal.setSetting('wordMute', true);
+        internal.setSetting('wordMuteList', 'crypto\n/giveaway\\s+now/i');
+        internal.setSetting('wordMuteMode', 'collapse');
+        internal.setSetting('wordMuteMaxChars', 500);
+        internal.setSetting('wordMuteOwn', true);
+        internal.setSetting('wordMuteDms', true);
+
+        const base = { id: 'm1', channel_id: 'ch1', author: { id: '12345678901234567' }, content: 'Free crypto here', embeds: [{ title: 'x' }], attachments: [{ id: 'a' }] };
+        const collapsed = internal.wordMuteApplyRow(base);
+        assert.ok(collapsed.content.includes('crypto') && collapsed.content.includes('Muted'), 'collapse replaces message text with reason');
+        assert.equal(collapsed.embeds.length, 0, 'collapse strips embeds');
+        assert.equal(collapsed.attachments.length, 0, 'collapse strips attachments');
+
+        internal.wordMuteRevealed.add('ch1:m1');
+        assert.equal(internal.wordMuteApplyRow(base), base, 'revealed message passes through unchanged');
+        internal.wordMuteRevealed.delete('ch1:m1');
+
+        // Own message and DM are ignored when toggles are on
+        assert.equal(internal.wordMuteReason(Object.assign({}, base, { author: { id: '99999999999999999' } })), null, 'ignores own message');
+        assert.equal(internal.wordMuteReason(Object.assign({}, base, { channel_id: 'dm1' })), null, 'ignores DM message');
+
+        // Long message (>500 chars or >12 lines)
+        assert.equal(internal.wordMuteReason(Object.assign({}, base, { id: 'm2', content: 'a'.repeat(501) })), 'long message');
+        assert.equal(internal.wordMuteReason(Object.assign({}, base, { id: 'm3', content: Array(14).fill('x').join('\n') })), 'long message');
+
+        // Hide mode returns null and tracks hidden key
+        internal.setSetting('wordMuteMode', 'hide');
+        assert.equal(internal.wordMuteApplyRow(Object.assign({}, base, { id: 'm4' })), null, 'hide mode drops row');
+        assert.deepEqual(Array.from(internal.wordMuteChannelHidden('ch1')), ['ch1:m4'], 'tracks hidden key per channel');
+        ok('wordMute collapse/hide, long-message checks, reveal, and own/DM exclusions work');
+    }
+
+    // 51. lastSeen passive Flux recording, 15s dedup, 500 LRU cap, relative summary, zero network calls
+    {
+        const h = createHarness();
+        const { internal } = h;
+        let fetched = 0;
+        h.ctx.fetch = () => { fetched++; throw new Error('unexpected network call'); };
+
+        internal.setSetting('lastSeen', true);
+        internal.setSetting('lastSeenMessages', true);
+        internal.setSetting('lastSeenTyping', true);
+        internal.setSetting('lastSeenVoice', false);
+        internal.setSetting('lastSeenPresence', true);
+
+        const subs = new Map();
+        const flux = { subscribe(t, fn) { if (!subs.has(t)) subs.set(t, []); subs.get(t).push(fn); } };
+        internal.lastSeenInit(flux);
+
+        const emit = (type, ev) => { for (const fn of (subs.get(type) || [])) fn(ev); };
+        emit('MESSAGE_CREATE', { message: { author: { id: '12345678901234567', username: 'alice' } } });
+        emit('VOICE_STATE_UPDATES', { voiceStates: [{ userId: '22345678901234567', channelId: 'vc1' }] });
+        internal.lastSeenRecord('not-a-snowflake', 'message', 'bad');
+
+        assert.equal(internal.lastSeenMap.has('12345678901234567'), true, 'records MESSAGE_CREATE');
+        assert.equal(internal.lastSeenMap.has('22345678901234567'), false, 'respects lastSeenVoice=false');
+        assert.equal(internal.lastSeenMap.has('not-a-snowflake'), false, 'rejects non-snowflake IDs');
+
+        const firstAt = internal.lastSeenMap.get('12345678901234567').at;
+        h.advance(5000);
+        emit('MESSAGE_CREATE', { message: { author: { id: '12345678901234567', username: 'alice' } } });
+        assert.equal(internal.lastSeenMap.get('12345678901234567').at, firstAt, '15s dedup suppresses duplicate write');
+
+        h.advance(120000);
+        assert.ok(internal.lastSeenSummary(internal.lastSeenMap.get('12345678901234567')).includes('2 minutes ago'));
+
+        // LRU cap 500
+        for (let i = 0; i < 520; i++) {
+            internal.lastSeenRecord(String(30000000000000000n + BigInt(i)), 'online', `u${i}`);
+        }
+        assert.equal(internal.lastSeenMap.size, 500, 'caps lastSeenMap at 500 entries');
+        assert.equal(fetched, 0, 'lastSeen performs zero network calls');
+        ok('lastSeen passive Flux tracker handles toggles, dedup, 500 LRU cap, summaries, zero API calls');
+    }
+
+    // 52. noDelete upgrade: age auto-prune & JSON export
+    {
+        const h = createHarness();
+        const { internal } = h;
+        const now = h.getNow();
+        internal.deleted.set('c:old', { id: 'old', channelId: 'c', savedAt: new Date(now - 10 * 86400000).toISOString(), message: { id: 'old', author: { username: 'a' }, content: 'old msg', timestamp: new Date(now - 10 * 86400000).toISOString() } });
+        internal.deleted.set('c:new', { id: 'new', channelId: 'c', savedAt: new Date(now - 2 * 86400000).toISOString(), message: { id: 'new', author: { username: 'b' }, content: 'new msg', timestamp: new Date(now - 2 * 86400000).toISOString() } });
+        internal.edits.set('c:eold', { id: 'eold', channelId: 'c', versions: [{ content: 'v1', at: new Date(now - 12 * 86400000).toISOString() }] });
+        internal.edits.set('c:enew', { id: 'enew', channelId: 'c', versions: [{ content: 'v1', at: new Date(now - 1 * 86400000).toISOString() }] });
+
+        internal.setSetting('noDeleteMaxDays', 0);
+        assert.equal(internal.noDeletePruneByAge(false), 0, 'noDeleteMaxDays=0 keeps all entries');
+
+        internal.setSetting('noDeleteMaxDays', 7);
+        assert.equal(internal.settings.noDeleteMaxDays, 7, 'setSetting preserves numeric noDeleteMaxDays');
+        assert.equal(internal.deleted.has('c:old'), false, 'setSetting auto-prunes old deleted message immediately');
+        assert.equal(internal.deleted.has('c:new'), true);
+        assert.equal(internal.edits.has('c:eold'), false, 'setSetting auto-prunes old edit history immediately');
+        assert.equal(internal.edits.has('c:enew'), true);
+
+        // Explicit prune removes subsequently injected stale items
+        internal.deleted.set('c:old2', { id: 'old2', channelId: 'c', savedAt: new Date(now - 9 * 86400000).toISOString(), message: { id: 'old2', author: { username: 'a' }, content: 'stale', timestamp: new Date(now - 9 * 86400000).toISOString() } });
+        assert.equal(internal.noDeletePruneByAge(false), 1, 'explicit noDeletePruneByAge removes stale item');
+
+        let copied = '';
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { Clipboard: { setString: s => { copied = s; } } }; }, 7946, []);
+        h.__r(7946);
+        internal.noDeleteExportJson();
+        const exported = JSON.parse(copied);
+        assert.equal(exported.deleted.length, 1);
+        assert.equal(exported.deleted[0].id, 'new');
+        assert.equal(exported.edits.length, 1);
+        assert.equal(exported.edits[0].id, 'enew');
+        ok('noDelete age auto-prune and JSON export work accurately');
+    }
+
+    // 53. fixEmbeds upgrade: custom proxy host validation and spoiler link skipping
+    {
+        const h = createHarness();
+        const { internal } = h;
+        internal.setSetting('fixEmbeds', true);
+        internal.setSetting('fixEmbedsCustomHosts', 'x=https://my.fx.example/path, bad=../evil, noproxy=localhost, instagram=instagramez.com');
+        const hostMap = internal.fixCustomHostMap();
+        assert.equal(hostMap.x, 'my.fx.example', 'strips scheme/path on valid custom host');
+        assert.equal(hostMap.instagram, 'instagramez.com');
+        assert.equal(hostMap.bad, undefined, 'rejects invalid domain with path traversal');
+        assert.equal(hostMap.noproxy, undefined, 'rejects dotless hostname');
+
+        const plain = internal.fixContent('look https://x.com/user/status/12345');
+        assert.equal(plain, 'look https://my.fx.example/user/status/12345', 'uses validated custom host');
+
+        internal.setSetting('fixEmbedsSkipSpoilers', true);
+        const mixed = internal.fixContent('||https://x.com/u/status/1|| and https://x.com/u/status/2');
+        assert.ok(mixed.startsWith('||https://x.com/u/status/1||'), 'skips link inside ||spoiler||');
+        assert.ok(mixed.endsWith('https://my.fx.example/u/status/2'), 'still rewrites link outside spoiler');
+        ok('fixEmbeds validates custom proxy domains and skips links inside spoiler tags');
+    }
+
+    // 54. sendGuardRail custom patterns, localBookmarks export/copy-link, and build.py multiline icon scanner
+    {
+        const h = createHarness();
+        const { internal } = h;
+        internal.setSetting('sendGuardRail', true);
+        internal.setSetting('sendGuardRailCustom', 'secret-project\n/internal-\\d{3}/i\n/(?' + '<=no)lookbehind/');
+        assert.equal(typeof internal.settings.sendGuardRailCustom, 'string', 'setSetting preserves string sendGuardRailCustom');
+
+        const hit1 = internal.sendGuardSecrets('sharing secret-project notes');
+        assert.ok(hit1 && hit1.includes('a blocked pattern'), 'warns on custom blocked word');
+        const hit2 = internal.sendGuardSecrets('ref INTERNAL-404 please');
+        assert.ok(hit2 && hit2.includes('a blocked pattern'), 'warns on custom /regex/i pattern');
+        const clean = internal.sendGuardSecrets('ordinary harmless message');
+        assert.equal(clean, null, 'passes non-matching text cleanly');
+        const lbMiss = internal.sendGuardSecrets('nolookbehind');
+        assert.equal(lbMiss, null, 'drops lookbehind custom pattern safely');
+
+        // Non-boolean persistence for remaining new settings keys
+        internal.setSetting('wordMuteList', 'foo');
+        internal.setSetting('wordMuteMode', 'hide');
+        internal.setSetting('wordMuteMaxChars', 800);
+        assert.equal(internal.settings.wordMuteList, 'foo');
+        assert.equal(internal.settings.wordMuteMode, 'hide');
+        assert.equal(internal.settings.wordMuteMaxChars, 800);
+
+        // localBookmarks upgrade wiring
+        assert.ok(SRC.includes('tr("Copy message link")'), 'localBookmarks offers Copy message link');
+        assert.ok(SRC.includes('"Export bookmarks"'), 'localBookmarks offers Export bookmarks');
+        assert.ok(SRC.includes('tr("View edit history")'), 'noDelete offers View edit history');
+        ok('sendGuardRail custom rules, localBookmarks export/copy-link, and non-boolean settings pass');
+    }
+
+    // 55. wordMute works on real non-Array ChannelMessages (#14561 forEach) and #9159 AST rows, preserving MessageRecord prototypes
+    {
+        const h = createHarness();
+        const { ctx, __r, internal } = h;
+        const seen = [];
+        ctx.__d((g, r, id, ia, m) => {
+            m.exports = {
+                default(params) {
+                    seen.length = 0;
+                    params.messages.forEach(msg => seen.push(msg.id));
+                    return params;
+                },
+            };
+        }, 14561, []);
+        const stream = __r(14561).default;
+
+        internal.setSetting('wordMute', true);
+        internal.setSetting('wordMuteList', 'spamword');
+        internal.setSetting('wordMuteMode', 'hide');
+
+        // Simulated Discord ChannelMessages (non-Array object with .forEach)
+        const cm = {
+            _array: [
+                { id: '1', channel_id: 'c1', content: 'buy spamword now', author: { id: '11111111111111111' } },
+                { id: '2', channel_id: 'c1', content: 'hello friend', author: { id: '22222222222222222' } },
+            ],
+            forEach(fn, thisArg) { this._array.forEach(fn, thisArg); },
+        };
+        stream({ messages: cm, chatManager: {} });
+        assert.deepEqual(seen, ['2'], 'ChannelMessages non-Array forEach drops muted row in hide mode');
+        assert.deepEqual(Array.from(internal.wordMuteChannelHidden('c1')), ['c1:1'], 'records hidden key from ChannelMessages');
+
+        // Collapse mode via #9159 RowGenerator AST without mutating raw MessageRecord
+        internal.setSetting('wordMuteMode', 'collapse');
+        assert.deepEqual(Array.from(internal.wordMuteChannelHidden('c1')), [], 'switching mode clears stale wordMuteHiddenKeys');
+        const raw = { id: '1', channel_id: 'c1', content: 'buy spamword now', author: { id: '11111111111111111' } };
+        const rendered = { id: '1', channelId: 'c1', content: [{ type: 'text', content: 'buy spamword now' }], embeds: [{}], attachments: [{}], stickerItems: [{}], components: [{}] };
+        const out = internal.wordMuteMessageRow(rendered, raw);
+        assert.equal(out.content[0].type, 'subtext', 'replaces AST array with subtext notice node');
+        assert.ok(out.content[0].content[0].content.includes('spamword'), 'AST notice includes matched reason');
+        assert.equal(out.embeds.length, 0);
+        assert.equal(out.attachments.length, 0);
+        assert.equal(out.stickerItems.length, 0);
+        assert.equal(out.components.length, 0);
+        assert.equal(raw.content, 'buy spamword now', 'preserves original raw content for long-press reveal check');
+
+        // wordMuteApplyRow preserves MessageRecord class prototype
+        class FakeRecord {
+            constructor(data) { Object.assign(this, data); }
+            hasFlag() { return true; }
+        }
+        const rec = new FakeRecord(raw);
+        const cloned = internal.wordMuteApplyRow(rec);
+        assert.equal(typeof cloned.hasFlag, 'function', 'preserves MessageRecord prototype');
+        assert.equal(cloned.hasFlag(), true);
+        ok('wordMute handles non-Array ChannelMessages, #9159 AST collapse, and MessageRecord prototypes');
+    }
+
+    // 56. lastSeen 2-arg RTNFileManager.readFile persistence, 500 trim on merge, PRESENCE_UPDATES batch & invisible skip
+    {
+        const h = createHarness();
+        const { internal } = h;
+        const readCalls = [];
+        const stored = Array.from({ length: 495 }, (_, i) => ({
+            id: String(40000000000000000n + BigInt(i)),
+            name: `old${i}`,
+            kind: 'message',
+            at: h.getNow() - 60000 - i * 1000,
+        }));
+        internal.initFiles({
+            getConstants: () => ({ DocumentsDirPath: '/data/user/0/com.discord/files/' }),
+            fileExists: async (p) => p.endsWith('/fifix-lastseen.json'),
+            readFile: async (...args) => {
+                readCalls.push(args);
+                if (args[0].endsWith('/fifix-lastseen.json')) return JSON.stringify(stored);
+                return '{}';
+            },
+            writeFile: async () => {},
+        });
+        internal.setSetting('lastSeen', true);
+        internal.setSetting('lastSeenPresence', true);
+
+        // Live events arriving before async file read resolves (10 live + 495 stored -> trimmed to 500)
+        for (let i = 0; i < 10; i++) {
+            internal.lastSeenRecord(String(50000000000000000n + BigInt(i)), 'typing', `live${i}`);
+        }
+        internal.lastSeenLoad();
+        await h.flush();
+
+        const lsRead = readCalls.find(a => typeof a[0] === 'string' && a[0].endsWith('/fifix-lastseen.json'));
+        assert.ok(lsRead, 'lastSeenLoad called readFile with DocumentsDirPath + /fifix-lastseen.json');
+        assert.equal(lsRead.length, 2, 'uses 2-arg RTNFileManager.readFile(path, "utf8") signature');
+        assert.equal(lsRead[1], 'utf8');
+        assert.equal(internal.lastSeenMap.size, 500, 'trims merged disk+live entries to 500 max');
+        assert.equal(internal.lastSeenMap.has('50000000000000009'), true, 'keeps newest live entry after trim');
+
+        // PRESENCE_UPDATES batch + invisible/offline exclusion
+        const subs = new Map();
+        internal.lastSeenInit({ subscribe(t, fn) { if (!subs.has(t)) subs.set(t, []); subs.get(t).push(fn); } });
+        for (const fn of (subs.get('PRESENCE_UPDATES') || [])) {
+            fn({
+                updates: [
+                    { user: { id: '60000000000000001', username: 'vis' }, status: 'dnd' },
+                    { user: { id: '60000000000000002', username: 'off' }, status: 'offline' },
+                    { user: { id: '60000000000000003', username: 'inv' }, status: 'invisible' },
+                ],
+            });
+        }
+        assert.equal(internal.lastSeenMap.has('60000000000000001'), true, 'records active user from PRESENCE_UPDATES');
+        assert.equal(internal.lastSeenMap.has('60000000000000002'), false, 'skips offline status');
+        assert.equal(internal.lastSeenMap.has('60000000000000003'), false, 'skips invisible status');
+        ok('lastSeen uses 2-arg readFile, trims merged LRU to 500, and handles PRESENCE_UPDATES batches');
+    }
+
+    // 57. noDelete numeric epoch-ms edit versions, Moment-like timestamp + BigInt export safety, deferred sheet open
+    {
+        const h = createHarness();
+        const { internal } = h;
+        const now = h.getNow();
+        internal.edits.set('c:numOld', { id: 'numOld', channelId: 'c', versions: [{ content: 'old', at: now - 10 * 86400000 }] });
+        internal.edits.set('c:numNew', { id: 'numNew', channelId: 'c', versions: [{ content: 'new', at: now - 2 * 86400000 }] });
+        internal.deleted.set('c:mom', {
+            id: 'mom',
+            channelId: 'c',
+            savedAt: now - 1 * 86400000,
+            message: { id: 'mom', author: { username: 'm' }, content: 'hi', timestamp: { toISOString: () => '2026-12-06T08:00:00.000Z', valueOf: () => now - 86400000 } },
+        });
+        internal.setSetting('noDeleteMaxDays', 7);
+        assert.equal(internal.edits.has('c:numOld'), false, 'prunes numeric epoch-ms edit timestamp older than 7d');
+        assert.equal(internal.edits.has('c:numNew'), true, 'keeps recent numeric epoch-ms edit timestamp');
+        assert.ok(internal.noDeleteFormatAt(now).startsWith('2026-12-07'), 'formats numeric epoch-ms timestamp cleanly');
+
+        let copied = '';
+        h.ctx.__d((g, r, id, ia, m) => { m.exports = { Clipboard: { setString: s => { copied = s; } } }; }, 7946, []);
+        h.__r(7946);
+        internal.noDeleteExportJson();
+        const parsed = JSON.parse(copied);
+        assert.equal(parsed.deleted[0].timestamp, '2026-12-06T08:00:00.000Z', 'normalizes Moment-like timestamp in export');
+        assert.ok(SRC.includes('later(() => noDeleteViewHistory(key, message), 60)'), 'defers edit history sheet open after hideActionSheet');
+        ok('noDelete handles numeric edit timestamps, Moment-like export normalization, and deferred sheet open');
+    }
+
+    // 58. betterFolders defers mid-dispatch collapse, guards non-iterable store return, and resets startup flag on LOGOUT
+    {
+        const h = createHarness();
+        const { ctx, __r, internal } = h;
+        let ret = { weird: true };
+        ctx.__d((g, r, id, ia, m, e) => {
+            Object.defineProperty(e, '__esModule', { value: true });
+            e.default = { getExpandedFolders: () => ret };
+        }, 6909, []);
+        __r(6909);
+
+        let dispatching = true;
+        const dispatched = [];
+        const subs = new Map();
+        const flux = {
+            isDispatching: () => dispatching,
+            subscribe(t, fn) { if (!subs.has(t)) subs.set(t, []); subs.get(t).push(fn); },
+            dispatch(ev) {
+                if (dispatching) throw new Error('Cannot dispatch in the middle of a dispatch');
+                dispatched.push(ev);
+                if (ret instanceof Set) ret.delete(ev.folderId);
+            },
+        };
+        internal.setSetting('betterFolders', true);
+        internal.setSetting('betterFoldersCollapseStart', true);
+        internal.betterFoldersInit(flux);
+
+        // Non-iterable store return does not throw
+        assert.equal(internal.betterFoldersCollapseAll(null), 0, 'guards non-iterable getExpandedFolders return');
+
+        // Mid-dispatch defers safely
+        ret = new Set(['a', 'b']);
+        internal.betterFoldersCollapseAll(null);
+        assert.equal(dispatched.length, 0, 'does not dispatch synchronously while isDispatching() is true');
+        dispatching = false;
+        h.advance(10);
+        assert.equal(dispatched.length, 2, 'flushes deferred collapse once dispatch completes');
+
+        // LOGOUT resets started flag so next account's CONNECTION_OPEN collapses again
+        ret = new Set(['c']);
+        for (const fn of (subs.get('CONNECTION_OPEN') || [])) fn({ type: 'CONNECTION_OPEN' });
+        h.advance(500);
+        assert.equal(ret.size, 0, 'first CONNECTION_OPEN collapses');
+        for (const fn of (subs.get('LOGOUT') || [])) fn({ type: 'LOGOUT' });
+        ret = new Set(['d']);
+        for (const fn of (subs.get('CONNECTION_OPEN') || [])) fn({ type: 'CONNECTION_OPEN' });
+        h.advance(500);
+        assert.equal(ret.size, 0, 'second CONNECTION_OPEN after LOGOUT collapses again');
+        ok('betterFolders defers mid-dispatch calls, guards non-iterables, and resets on LOGOUT');
+    }
+
+    // 59. Static RTNFileManager signature check, stronger ReDoS rejection, and escaped-pipe spoilers in fixEmbeds
+    {
+        const h = createHarness();
+        const { internal } = h;
+        assert.equal(/files\.readFile\(\s*["']documents["']/.test(SRC), false, 'no invalid 3-arg files.readFile("documents", ...) calls remain');
+        assert.equal(/files\.writeFile\(\s*path\s*,/.test(SRC), false, 'no invalid 3-arg files.writeFile(path, ...) calls remain');
+
+        const redos = [
+            '/(a{1,5}){1,5}/i',
+            '/((a+))+$/i',
+            '/(foo)\\1+/i',
+            '/safe\\d+/i',
+        ].join('\n');
+        const rules = internal.compileWordRules(redos, 80);
+        assert.equal(rules.length, 1, 'rejects curly nested quantifiers, nested group quantifiers, and quantified backrefs');
+        assert.equal(rules[0].label, '/safe\\d+/i');
+
+        internal.setSetting('fixEmbeds', true);
+        internal.setSetting('fixEmbedsSkipSpoilers', true);
+        const s1 = internal.fixContent('||part1 \\| https://x.com/u/status/1|| and https://x.com/u/status/2');
+        assert.ok(s1.startsWith('||part1 \\| https://x.com/u/status/1||'), 'escaped pipe inside spoiler keeps spoiler intact');
+        assert.ok(s1.includes('fixupx.com/u/status/2') || s1.includes('fxtwitter.com/u/status/2'), 'still rewrites link outside spoiler');
+        ok('RTNFileManager call signatures, ReDoS guard, and escaped-pipe spoiler scanning pass');
     }
 
     console.log(`\nissue regressions OK: ${passed}/${passed} passed`);
