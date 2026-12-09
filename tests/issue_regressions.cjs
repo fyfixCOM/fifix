@@ -3231,6 +3231,33 @@ async function run() {
         ok('shareMediaAsFile (#10234) turns on Discord\'s own file share only while the switch is on');
     }
 
+    // 80. originalQuality (#8873, #8889, #8892): allowOptimization, the video transcode skip and HEIC quality change only while the switch is on.
+    {
+        const h = createHarness({ originalQuality: true });
+        const { ctx, __r, internal } = h;
+        const seen = [];
+        ctx.__d((g, r, id, ia, m) => {
+            m.exports = { CloudUpload: class {
+                constructor() { this.allowOptimization = true; }
+                reactNativeCompressAndExtractData() { seen.push(this.allowOptimization); return 'prepared'; }
+            } };
+        }, 8873, []);
+        ctx.__d((g, r, id, ia, m) => { m.exports = { canSkipVideoTranscode: () => false }; }, 8889, []);
+        ctx.__d((g, r, id, ia, m) => { m.exports = { getAdaptiveImageCompressionQuality: () => 0.4 }; }, 8892, []);
+        const { CloudUpload } = __r(8873), video = __r(8889), image = __r(8892);
+        const skip = (size, limit) => video.canSkipVideoTranscode({}, { width: 1920, height: 1080 }, size, limit);
+        assert.equal(new CloudUpload().reactNativeCompressAndExtractData(), 'prepared', 'off: the upload is prepared as before');
+        assert.equal(skip(5e6, 10e6), false, 'off: Discord decides the transcode');
+        assert.equal(image.getAdaptiveImageCompressionQuality(1e7), 0.4, 'off: Discord picks the HEIC quality');
+        internal.setSetting('originalQuality', true);
+        new CloudUpload().reactNativeCompressAndExtractData();
+        assert.deepEqual(seen, [true, false], 'on: Discord reads allowOptimization off');
+        assert.equal(skip(5e6, 10e6), true, 'on: a video under the limit goes up as it is');
+        assert.equal(skip(15e6, 10e6), false, 'on: a video over the limit is still made to fit');
+        assert.equal(image.getAdaptiveImageCompressionQuality(1e7), 0.95, 'on: HEIC converts at 0.95');
+        ok('originalQuality (#8873, #8889, #8892) sends photos and videos as they are only while the switch is on');
+    }
+
     console.log(`\nissue regressions OK: ${passed}/${passed} passed`);
     process.exit(0);
 }

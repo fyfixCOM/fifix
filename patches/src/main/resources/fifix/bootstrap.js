@@ -81,6 +81,7 @@
     if (features.quietReplies) selectModules([1388, 6362, 12643]);
     if (features.viewRaw) selectModules([12633, 10895, 18839, 11148, 19068, 15675, 7940, 7948]);
     if (features.compressUploads) selectModules([8873, 8889, 9025]);
+    if (features.originalQuality) selectModules([8873, 8889, 8892]);
     if (features.timeoutDuration) selectModules([5209, 5218, 9159, 14561]);
     if (features.dndBanners) selectModules([7316, 11018, 11031]);
     if (features.landscapeFull) targetModules[5485] = 1;
@@ -292,7 +293,7 @@
         wordMute:false, wordMuteList:"", wordMuteMode:"collapse", wordMuteMaxChars:0, wordMuteMaxLines:0, wordMuteOwn:true, wordMuteDms:true,
         lastSeen:false, lastSeenMessages:true, lastSeenTyping:true, lastSeenVoice:true, lastSeenPresence:true,
         noMosaic:false, noMosaicAttachments:true, noMosaicEmbeds:true,
-        shareMediaAsFile:false,
+        shareMediaAsFile:false, originalQuality:false,
         silentRead:false, silentReadScope:"all", silentReadAckOnSend:true,
         channelNotes:false,
         readingAnchor:false,
@@ -1625,7 +1626,7 @@
         localNicknames:[9521, "TagIcon"], betterFolders:[8072, "FolderIcon"], wordMute:[13803, "FiltersHorizontalIcon"], lastSeen:[6032, "ClockIcon"],
         noMosaic:[10735, "ImagesIcon"], silentRead:[7633, "EyeSlashIcon"], channelNotes:[9125, "PaperIcon"], readingAnchor:[10539, "PinIcon"],
         swipeGuards:[8069, "ChatIcon"], hideReactions:[10409, "ReactionIcon"], unreadDigest:[10996, "BellIcon"], linkSafety:[11224, "ShieldIcon"],
-        shareMediaAsFile:[12289, "ShareIcon"]};
+        shareMediaAsFile:[12289, "ShareIcon"], originalQuality:[10733, "UploadIcon"]};
     const bcIcons = new Map();
     function bcIcon(id, name, fallback) {
         const slot = id + ":" + name;
@@ -1811,6 +1812,7 @@
         lastSeen:["Last seen", "Last active", "Online log", "Activity tracker", "Offline"],
         noMosaic:["Mosaic", "Media grid", "Photo collage", "Gallery", "Attachments", "Stack photos"],
         shareMediaAsFile:["Share", "Share file", "Send file", "Share picture", "Share video", "Share sheet"],
+        originalQuality:["Original quality", "Full quality", "No compression", "Uncompressed", "HD", "Upload quality", "Photo quality", "Video quality"],
         silentRead:["Ghost read", "Silent read", "Unread", "Read receipt", "No ack", "Lurk"],
         channelNotes:["Channel note", "Memo", "DM note", "Scratchpad", "Reminder", "Notepad"],
         readingAnchor:["Reading anchor", "Last read", "Resume reading", "Scroll back", "Position", "Bookmark"],
@@ -2627,6 +2629,7 @@
         withOptions("sending", "noTyping", "FIFIX_NOTYPING", "Hide typing indicator", "Others won't see when you're typing. Supports scope and allowlist.", "Typing indicator", NoTypingSettings);
         toggle("sending", "picker", "Show file sizes when attaching", "Photos and videos in the picker show their size.");
         toggle("sending", "anonFiles", "Anonymous file names", "Files you send get a random name instead of the one on your phone.");
+        toggle("sending", "originalQuality", "Send original quality", "Photos and videos you send upload as they are, not as a smaller, compressed copy.");
         withOptions("sending", "compressUploads", "FIFIX_COMPRESSUPLOADS", "Compress big files", "Photos, videos and audio over Discord's file size limit are made smaller to fit as you send them, instead of being refused.", "Compress big files", CompressUploadsSettings);
         withOptions("sending", "quietReplies", "FIFIX_QUIETREPLIES", "Reply without pinging", "Replies start with the ping off, so nobody gets pinged unless you turn it on.", "Reply without pinging", QuietRepliesSettings);
         toggle("messages", "shareMediaAsFile", "Share media as file", "Share in the full-screen viewer sends the picture or video itself, not its link.");
@@ -21869,7 +21872,10 @@
         if (enabled("compressUploads") && enabled("compressUploadsVideos") && meta && typeof meta === "object" && typeof size === "number" &&
             typeof limit === "number" && size > limit)
             videoSeen.set(meta, {limit, plan:null});
-        return orig.apply(self, args);
+        const skip = orig.apply(self, args);
+        if (skip || !enabled("originalQuality") || typeof size !== "number" || typeof limit !== "number" || !(size <= limit)) return skip;
+        patchHit("originalQuality");
+        return true;
     }
     // Planned from the source's own size; Discord's answer (already cut to its quality tier) is only the fallback.
     function compressDimensions(orig, self, args) {
@@ -22019,6 +22025,24 @@
         }
         stopFirst("_cancel", true); stopFirst("cancel", true); stopFirst("removeFromMsgDraft", true);
         stopFirst("delete", true); stopFirst("handleComplete", false); stopFirst("handleError", false);
+    }
+    // ── 109. Send original quality (originalQuality): uploads skip Discord's compression. CloudUpload (#8873) passes
+    // allowOptimization off to Discord's native file step, which then copies JPEG, PNG, GIF and WebP byte for byte and
+    // converts only HEIC, at quality 0.95 from #8892. Videos under the limit skip the transcode in compressSkipCheck.
+    // Nothing is stripped here because Discord's server removes EXIF, GPS and video location from what arrives.
+    const originalInstrumented = new WeakSet();
+    function instrumentOriginalQuality(CloudUpload) {
+        if (typeof CloudUpload !== "function" || !CloudUpload.prototype || originalInstrumented.has(CloudUpload.prototype)) return;
+        const prototype = CloudUpload.prototype, orig = prototype.reactNativeCompressAndExtractData;
+        if (typeof orig !== "function") return;
+        originalInstrumented.add(prototype);
+        prototype.reactNativeCompressAndExtractData = function () {
+            if (enabled("originalQuality") && this.allowOptimization !== false) { this.allowOptimization = false; patchHit("originalQuality"); }
+            return orig.apply(this, arguments);
+        };
+    }
+    function originalQualityHeic(orig, self, args) {
+        return enabled("originalQuality") ? 0.95 : orig.apply(self, args);
     }
     // The preview: a 25 MB video in the message box, over the limit, shrinks to just under it and is sent.
     const COMPRESS_PREVIEW = {big:25 * 1048576, fit:19.2 * 1048576, limit:20 * 1048576};
@@ -31351,6 +31375,7 @@
         // clickableMentions: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // expandBar: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         compressUploads:[[8889, "calculateOptimalBitrate"], [9025, "getPreCompressionFileSize"]],
+        originalQuality:[[8873, "CloudUpload"], [8889, "canSkipVideoTranscode"], [8892, "getAdaptiveImageCompressionQuality"]],
         quietReplies:[[12643, "createPendingReply"], [12643, "createShallowPendingReply"]],
         // silentEdit: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
         // silentDelete: no named export to wrap in 355.10 - nothing to prove, so it is not claimed
@@ -34500,7 +34525,8 @@
             case 8633: return features.fullImages ? hookFullImagesViewer(exports) : exports;
             case 7655: return features.alwaysTrust && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "isTrustedDomain", alwaysTrustDomain)) : exports;
             case 12511: return features.alwaysTrust ? hookExport(exports, "isSuspiciousDownload", alwaysTrustFile) : exports;
-            case 8889: return features.compressUploads ? hookCompressVideo(exports) : exports;
+            case 8889: return features.compressUploads || features.originalQuality ? hookCompressVideo(exports) : exports;
+            case 8892: return features.originalQuality ? hookExport(exports, "getAdaptiveImageCompressionQuality", originalQualityHeic) : exports;
             case 9025: return features.compressUploads ? hookExport(exports, "getPreCompressionFileSize", compressPreSize) : exports;
             case 15081: return features.guildLurk ? hookComponent(exports, invitePreviewDetails) : exports;
             case 8134: return features.silentLeave && exports && exports.default ? replaceValue(exports, "default", hookExport(exports.default, "closePrivateChannel", silentLeaveClose)) : exports;
@@ -34755,6 +34781,7 @@
             typeof data(exports, "writeFile") === "function") initFiles(exports);
         if (features.voice && owns(exports, "CloudUpload")) instrumentCloudUpload(exports.CloudUpload);
         if (features.compressUploads && owns(exports, "CloudUpload")) instrumentCompressUpload(exports.CloudUpload);
+        if (features.originalQuality && owns(exports, "CloudUpload")) instrumentOriginalQuality(exports.CloudUpload);
         if (features.picker) {
             const patched = pickerComponent(exports);
             if (patched !== exports) { wireFeature("picker"); return patched; }
@@ -34821,7 +34848,7 @@
         1414:["fullImages"], 5177:["serverEdit"], 5485:["landscapeFull"], 5944:["cleanChannels"],
         6058:["platformIndicators"], 7316:["dndBanners"], 6925:["voiceOptions"], 7894:["systemEmoji"],
         7946:["cleanLinks"], 8134:["silentLeave"], 8660:["fixEmbeds", "silentDelete", "silentEdit", "mentionGuard", "duplicateGuard", "secretGuard", "inviteGuard", "tidyOutgoing", "autoCapitalize", "limitRepeats", "emoticonEmoji", "suppressLinkEmbeds", "randomTools", "timestampShortcuts", "spoilerShortcut", "capsGuard", "wallGuard"],
-        9159:["messageHighlight", "voice", "voiceDownload", "hideReactions", "linkSafety"], 8889:["compressUploads"], 8899:["anonFiles"],
+        9159:["messageHighlight", "voice", "voiceDownload", "hideReactions", "linkSafety"], 8889:["compressUploads", "originalQuality"], 8892:["originalQuality"], 8899:["anonFiles"],
         9196:["gestures"], 7655:["alwaysTrust"], 11157:["splitMessages"], 11865:["jumpToTop"],
         11299:["cloneExpressions"], 12633:["localBookmarks", "localEdit", "noDelete", "partialCopy", "viewRaw", "searchMessageWeb", "copyWithContext", "messageLinks", "readingAnchor"],
         12643:["quietReplies"], 10895:["fastDeleteChannels", "channelNotes"], 7399:["reviewDB"], 12004:["bulkDelete"],
