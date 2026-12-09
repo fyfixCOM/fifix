@@ -5449,7 +5449,7 @@
     },
     {
       "name": "Send original quality",
-      "description": "Photos and videos you send upload as they are, not as Discord's smaller, compressed copy. HEIC photos still become JPEG. Files over your upload limit are still made to fit.",
+      "description": "Photos and videos you send upload as they are, not as Discord's smaller, compressed copy. HEIC photos still become JPEG. Videos over your limit still shrink to fit; pair with Compress big files for oversized photos.",
       "default": true,
       "category": "Voice & Media",
       "dependencies": [

@@ -2163,7 +2163,7 @@ val shareMediaAsFile = bundledPlugin("shareMediaAsFile", "Share media as file",
 
 @Suppress("unused")
 val originalQuality = bundledPlugin("originalQuality", "Send original quality",
-    "Photos and videos you send upload as they are, not as Discord's smaller, compressed copy. HEIC photos still become JPEG. Files over your upload limit are still made to fit.")
+    "Photos and videos you send upload as they are, not as Discord's smaller, compressed copy. HEIC photos still become JPEG. Videos over your limit still shrink to fit; pair with Compress big files for oversized photos.")
 
 @Suppress("unused")
 val silentRead = bundledPlugin("silentRead", "Ghost read (no read receipts)",

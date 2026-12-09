@@ -22037,8 +22037,19 @@
         if (typeof orig !== "function") return;
         originalInstrumented.add(prototype);
         prototype.reactNativeCompressAndExtractData = function () {
-            if (enabled("originalQuality") && this.allowOptimization !== false) { this.allowOptimization = false; patchHit("originalQuality"); }
-            return orig.apply(this, arguments);
+            if (!enabled("originalQuality") || this.allowOptimization === false) return orig.apply(this, arguments);
+            const self = this, args = arguments, uri = compressUri(self);
+            if (enabled("compressUploads") && enabled("compressUploadsPhotos") ||
+                typeof uri !== "string" || !files || typeof files.getSize !== "function") {
+                self.allowOptimization = false; patchHit("originalQuality");
+                return orig.apply(self, args);
+            }
+            return compressSizeOf(uri).then(size => {
+                if (!(Number.isFinite(size) && size > compressLimit(self.item, self.channelId))) {
+                    self.allowOptimization = false; patchHit("originalQuality");
+                }
+                return orig.apply(self, args);
+            });
         };
     }
     function originalQualityHeic(orig, self, args) {

@@ -261,6 +261,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 8873 | `lib/uploader/CloudUpload.tsx` | NOT_STARTED, STARTED, UPLOADING | CloudUpload |
 | 8889 | `modules/media_uploads/native/VideoUploadUtils.tsx` | calculateOptimalBitrate, calculateTargetDimensions, canSkipVideoTranscode | VideoUploadUtils (Compress big files: video bitrate and size) |
 | 8890 | `modules/media_uploads/UploadLimits.tsx` | FREE_UPLOAD_LIMIT_BYTES, getEffectiveUploadLimit | UploadLimits (Compress big files) |
+| 8892 | `modules/media_uploads/ImageEncodingLadder.tsx` | getAdaptiveImageCompressionQuality | ImageEncodingLadder (Send original quality: HEIC quality) |
 | 8899 | `lib/uploader/native/CloudUploaderUtils.tsx` | default, prepareMessagePayload, getUploadPayload | CloudUploaderUtils (Anonymous file names) |
 | 8900 | `lib/uploader/UploadTargets.tsx` | getUploadTarget | UploadTargets (Compress big files: the limit for this chat) |
 | 9004 | `actions/DraftActionCreators.tsx` | default | DraftActionCreators (Selective copy and quote) |
@@ -290,6 +291,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 10133 | `modules/quests/QuestActionCreators.tsx` | SUCCESS, UNKNOWN_ERROR, fetchCurrentQuests | QuestActionCreators |
 | 10183 | `design/components/Icon/native/redesign/generated/StarIcon.tsx` | StarIcon | StarIcon |
 | 10205 | `modules/icymi/ICYMIStore.tsx` | ICYMIStore | ICYMIStore (Hidden channels keeps its real VIEW_CHANNEL answers) |
+| 10234 | `modules/media_viewer/native/MobileMediaViewerShareExperiment.tsx` | getMobileMediaViewerShareExperimentEnabled, useMobileMediaViewerShareExperimentEnabled | MobileMediaViewerShareExperiment (Share media as file) |
 | 10268 | `design/components/Icon/native/redesign/generated/ArrowAngleRightUpIcon.tsx` | ArrowAngleRightUpIcon | ArrowAngleRightUpIcon (Remove anything: Forward) |
 | 10324 | `design/components/Icon/native/redesign/generated/TrophyIcon.tsx` | TrophyIcon | TrophyIcon (Badge Completer) |
 | 10409 | `design/components/Icon/native/redesign/generated/ReactionIcon.tsx` | ReactionIcon | ReactionIcon |
@@ -386,6 +388,7 @@ The supported Discord version and bundle hash live in `DiscordPatches.kt` and `H
 | 12100 | `design/components/Icon/native/redesign/generated/ArrowsUpDownIcon.tsx` | ArrowsUpDownIcon | ArrowsUpDownIcon |
 | 12116 | `design/components/Icon/native/redesign/generated/QuoteIcon.tsx` | QuoteIcon | QuoteIcon |
 | 12123 | `modules/user_profile/native/UserProfileAlertUtils.tsx` | confirmRemoveFriend, confirmCancelFriendRequest | UserProfileAlertUtils (Friend guard) |
+| 12289 | `design/components/Icon/native/redesign/generated/ShareIcon.tsx` | ShareIcon | ShareIcon (Share media as file) |
 | 12295 | `design/components/Icon/native/redesign/generated/DoorExitIcon.tsx` | DoorExitIcon | DoorExitIcon |
 | 12318 | `design/components/Icon/native/redesign/generated/PauseIcon.tsx` | PauseIcon | PauseIcon (preview player) |
 | 12356 | `design/components/Icon/native/redesign/generated/ArrowLargeUpIcon.tsx` | ArrowLargeUpIcon | ArrowLargeUpIcon |
