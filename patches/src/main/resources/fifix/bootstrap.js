@@ -23693,7 +23693,7 @@
         ].filter(Boolean));
     }
 
-    // 7. Save avatars, banners & server icons (saveMediaAssets): resolves URLs via Discord AvatarUtils (#1417) & downloads via NativeMediaManager (#1447).
+    // 7. Save avatars, banners & server icons (saveMediaAssets): resolves URLs via Discord AvatarUtils (#1414) & downloads via NativeMediaManager (#1444).
     function saveMediaCopyUrl(label, url) {
         const ui = reviewUI(), clip = ui.clipboard || RN.Clipboard;
         if (!url) { reviewToast(ui, "No image available", bcIcon(7629, "CircleXIcon")); return; }
@@ -23702,20 +23702,23 @@
         haptic("IMPACT_LIGHT");
         reviewToast(ui, label, bcIcon(7930, "CircleCheckIcon"));
     }
-    function saveMediaDownload(label, url, featureKey, fileName) {
+    // Saves url with Discord's downloader and shows label, or copies the link when no downloader works.
+    // The second argument of downloadMediaAsset must be a number, and Discord's native side ignores its value. A string
+    // makes the TurboModule call throw. Discord names the saved file itself.
+    function saveMediaDownload(label, url, featureKey) {
         const ui = reviewUI();
         if (!url) { reviewToast(ui, "No image available", bcIcon(7629, "CircleXIcon")); return; }
         patchHit(featureKey || "saveMediaAssets");
         const utilMod = inspectedExport(8633);
         const highDl = utilMod && typeof utilMod.downloadMediaAsset === "function" ? utilMod.downloadMediaAsset : null;
         if (highDl) {
-            Promise.resolve().then(() => (fileName ? highDl(url, fileName) : highDl(url, 0))).then(
+            Promise.resolve().then(() => highDl(url, 0)).then(
                 () => { haptic("IMPACT_LIGHT"); reviewToast(ui, label, bcIcon(7930, "CircleCheckIcon")); },
                 () => {
                     const mediaMod = inspectedExport(1444, "default");
                     const rawDl = mediaMod && (mediaMod.downloadMediaAsset || mediaMod.saveImageToCameraRoll || mediaMod.saveToCameraRoll);
                     if (typeof rawDl === "function") {
-                        Promise.resolve().then(() => (fileName ? rawDl.call(mediaMod, url, fileName) : rawDl.call(mediaMod, url, 0))).then(
+                        Promise.resolve().then(() => rawDl.call(mediaMod, url, 0)).then(
                             () => { haptic("IMPACT_LIGHT"); reviewToast(ui, label, bcIcon(7930, "CircleCheckIcon")); },
                             () => saveMediaCopyUrl("Saved link to clipboard", url)
                         );
@@ -23727,7 +23730,7 @@
         const mediaMod = inspectedExport(1444, "default");
         const dl = mediaMod && (mediaMod.downloadMediaAsset || mediaMod.saveImageToCameraRoll || mediaMod.saveToCameraRoll);
         if (typeof dl === "function") {
-            Promise.resolve().then(() => (fileName ? dl.call(mediaMod, url, fileName) : dl.call(mediaMod, url, 0))).then(
+            Promise.resolve().then(() => dl.call(mediaMod, url, 0)).then(
                 () => { haptic("IMPACT_LIGHT"); reviewToast(ui, label, bcIcon(7930, "CircleCheckIcon")); },
                 () => saveMediaCopyUrl("Saved link to clipboard", url)
             );
@@ -28924,15 +28927,14 @@
             // phone's normal download notification and folder apply. Download every attachment sequentially (#10).
             if (list.length === 1) {
                 const attachment = list[0] || {};
-                saveMediaDownload(tr("Saving attachment"), attachment.url || attachment.proxy_url, "saveAttachments", attachment.filename);
+                saveMediaDownload(tr("Saving attachment"), attachment.url || attachment.proxy_url, "saveAttachments");
                 return;
             }
             const utilMod = inspectedExport(8633);
             const highDl = utilMod && typeof utilMod.downloadMediaAsset === "function" ? utilMod.downloadMediaAsset : null;
             const mediaMod = inspectedExport(1444, "default");
             const rawDl = mediaMod && (mediaMod.downloadMediaAsset || mediaMod.saveImageToCameraRoll || mediaMod.saveToCameraRoll);
-            const dlFn = highDl ? (u, fn) => (fn ? highDl(u, fn) : highDl(u, 0)) :
-                typeof rawDl === "function" ? (u, fn) => (fn ? rawDl.call(mediaMod, u, fn) : rawDl.call(mediaMod, u, 0)) : null;
+            const dlFn = highDl ? u => highDl(u, 0) : typeof rawDl === "function" ? u => rawDl.call(mediaMod, u, 0) : null;
             if (!dlFn) {
                 try { if (clip && clip.setString) clip.setString(urls.join("\n")); } catch (_) { void _; }
                 reviewToast(ui, tr("{n} links copied", {n:urls.length}), bcIcon(6023, "CopyIcon"));
@@ -28944,9 +28946,9 @@
                 if (!u) return;
                 later(() => {
                     try {
-                        Promise.resolve().then(() => dlFn(u, att.filename)).then(
+                        Promise.resolve().then(() => dlFn(u)).then(
                             () => { if (idx === list.length - 1) haptic("IMPACT_LIGHT"); },
-                            () => { if (rawDl && highDl) try { Promise.resolve(att.filename ? rawDl.call(mediaMod, u, att.filename) : rawDl.call(mediaMod, u, 0)).catch(() => {}); } catch (_) { void _; } }
+                            () => { if (rawDl && highDl) try { Promise.resolve(rawDl.call(mediaMod, u, 0)).catch(() => {}); } catch (_) { void _; } }
                         );
                     } catch (_) { void _; }
                 }, idx * 250, false);
@@ -29173,13 +29175,13 @@
             const ext = e.animated ? "gif" : "png";
             const url = "https://cdn.discordapp.com/emojis/" + e.id + "." + ext + "?size=256";
             return Row ? el(Row, {key:"e:" + e.id, label:":" + (e.name || e.id) + ":" + (e.animated ? " (GIF)" : ""), icon:rowIcon(15961, "ChatSmileIcon"),
-                onPress:() => saveMediaDownload("Emoji saved", url, "serverEmojiBrowser", (e.name || e.id) + "." + ext)}) : null;
+                onPress:() => saveMediaDownload("Emoji saved", url, "serverEmojiBrowser")}) : null;
         });
         const sRows = filteredStickers.map(st => {
             const ext = st.format_type === 4 ? "gif" : "png";
             const url = "https://media.discordapp.net/stickers/" + st.id + "." + ext + "?size=320";
             return Row ? el(Row, {key:"s:" + st.id, label:tr("Sticker: {name}", {name:st.name || st.id}), icon:rowIcon(10737, "StickerIcon"),
-                onPress:() => saveMediaDownload("Sticker saved", url, "serverEmojiBrowser", (st.name || st.id) + "." + ext)}) : null;
+                onPress:() => saveMediaDownload("Sticker saved", url, "serverEmojiBrowser")}) : null;
         });
         return serverEditScroll(ui, header, el(RN.View, {style:{paddingHorizontal:12, paddingBottom:24, gap:14}},
             searchBox ? el(RN.View, {key:"q", style:{paddingHorizontal:2}}, searchBox) : null,
@@ -29214,14 +29216,14 @@
                         const ext = e.animated ? "gif" : "png";
                         const url = "https://cdn.discordapp.com/emojis/" + e.id + "." + ext + "?size=256";
                         opts.push({label:":" + (e.name || e.id) + ":" + (e.animated ? " (GIF)" : ""), IconComponent:bcIcon(15961, "ChatSmileIcon"),
-                            onPress:() => saveMediaDownload("Emoji saved", url, "serverEmojiBrowser", (e.name || e.id) + "." + ext)});
+                            onPress:() => saveMediaDownload("Emoji saved", url, "serverEmojiBrowser")});
                     });
                     stickers.slice(0, 100).forEach(st => {
                         if (!st || !st.id) return;
                         const ext = st.format_type === 4 ? "gif" : "png";
                         const url = "https://media.discordapp.net/stickers/" + st.id + "." + ext + "?size=320";
                         opts.push({label:tr("Sticker: {name}", {name:st.name || st.id}), IconComponent:bcIcon(10737, "StickerIcon"),
-                            onPress:() => saveMediaDownload("Sticker saved", url, "serverEmojiBrowser", (st.name || st.id) + "." + ext)});
+                            onPress:() => saveMediaDownload("Sticker saved", url, "serverEmojiBrowser")});
                     });
                     openSimpleSheet(SERVER_EMOJI_SHEET, guild.name + " (" + emojis.length + " / " + stickers.length + ")", opts);
                 } catch (e) { dlog("W", "serverEmojiBrowser", e); }
