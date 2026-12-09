@@ -194,7 +194,7 @@
     if (features.hideReactions) selectModules([5155, 9159, 9184]);
     if (features.unreadDigest) selectModules([572, 1099, 5155, 5177, 5236, 6948, 6949, 7015, 7058, 7240, 7825, 7874, 16258]);
     if (features.linkSafety) selectModules([5998, 5999, 6034, 7653, 9159, 14561]);
-    const revision = "0.1.19";
+    const revision = "0.1.20";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
     // The exact Discord build these patches were compiled for (DiscordPatches.kt versionCode). Diagnostics compare it

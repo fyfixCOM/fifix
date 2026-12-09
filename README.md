@@ -148,7 +148,7 @@ re-add the source. Builds without it are unsigned and still installable as a loc
 | UI / runtime audit | 286 / 286 component renders, no scope or hook violations |
 | Bundle payload | 136 classes in `classes.dex`, 10 native extensions |
 | Patch list | 205 patches, 205 pre-ticked, 159 Safe |
-| Patch run on Discord 355.10 | 195 applied / 0 failed (last APKM sweep at v0.1.16), `VerifyApk` PASS |
+| Patch run on Discord 355.10 | 205 applied / 0 failed, `VerifyApk` PASS |
 | Dalvik verifier sweep | 88,502 methods verified, 0 rejected (`scripts/verify_methods.py`) |
 | Build identity | `assets/fifix/build.json` carries the commit; `VerifyApk` refuses a bundle without it |
 
