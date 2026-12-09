@@ -769,22 +769,22 @@ def audit_select_and_kotlin_parity():
         for k in sorted(bundled - known):
             errs.append(f"DiscordPatches.kt bundledPlugin({k!r}) missing from knownRuntimeFeatures")
     # Check selectModules coverage for every feature -> case in activatePlugins
+    # Reads every line that selects modules, wherever it sits in the file. A line with no condition selects for every
+    # build, and one under `if (features.a || features.b ...)` selects for each feature it names.
     core_sel = set()
-    m_core = re.search(r'selectModules\(\[([\d,\s]+)\]\);', bsrc[:2000])
-    if m_core:
-        core_sel.update(int(x) for x in re.findall(r'\d+', m_core.group(1)))
     feat_sel = {}
-    for line in bsrc[:12000].splitlines():
-        mf = re.search(r'if \(features\.(\w+)\)\s*(?:selectModules\(\[([\d,\s]+)\]|targetModules\[(\d+)\]\s*=\s*1|\{([^}]+)\})', line)
-        if mf:
-            fk = mf.group(1)
-            ids = set(int(x) for x in re.findall(r'\d+', mf.group(2) or mf.group(3) or mf.group(4) or ''))
-            feat_sel.setdefault(fk, set()).update(ids)
-        mf2 = re.search(r'if \(features\.(\w+)\s*\|\|\s*features\.(\w+)\)\s*selectModules\(\[([\d,\s]+)\]\)', line)
-        if mf2:
-            ids = set(int(x) for x in re.findall(r'\d+', mf2.group(3)))
-            feat_sel.setdefault(mf2.group(1), set()).update(ids)
-            feat_sel.setdefault(mf2.group(2), set()).update(ids)
+    for line in bsrc.splitlines():
+        lists = re.findall(r'selectModules\(\[([\d,\s]+)\]\)', line)
+        single = re.findall(r'targetModules\[(\d+)\]\s*=\s*1', line)
+        if not lists and not single:
+            continue
+        ids = set(int(x) for group in lists for x in re.findall(r'\d+', group)) | set(int(x) for x in single)
+        condition = re.match(r'\s*if \(([^)]*)\)', line)
+        if condition:
+            for fk in re.findall(r'features\.(\w+)', condition.group(1)):
+                feat_sel.setdefault(fk, set()).update(ids)
+        else:
+            core_sel.update(ids)
     m_act = re.search(r'function activatePlugins\(id, exports\) \{(.*?)^\s*default:\s*return exports;', bsrc, re.S | re.M)
     if m_act:
         body = m_act.group(1)
