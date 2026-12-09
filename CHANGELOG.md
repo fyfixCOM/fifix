@@ -19,6 +19,7 @@
 
 ### 🔧 Improvements
 
+* **Discord - Combined 0.1.18 + 0.1.19:** Skipped publishing a separate `0.1.18` release and rolled all `0.1.18` changes straight into `0.1.19`
 * **Discord - Cosmetics, typing & animations:** Added Display name styles and flat Enhanced role colors switches to `hideCosmetics`, server/DM scope and allowlists to `noTyping`, height presets and auto-expand to `expandBar`, and sticker, GIF thumbnail, and profile effect toggles to `reduceAnimations`
 * **Discord - Backup, upsells & translations:** Added clipboard JSON import/export across nicknames, channel notes, and reading anchors, included notes and anchors in full backups, expanded `hideUpsells`, exposed the custom typing preview switch, and updated all 29 locales (`195` → `203` patches)
 
