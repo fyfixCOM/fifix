@@ -3210,6 +3210,27 @@ async function run() {
         ok('revealMaskedLinks hides phantom Discord CDN hints on Nitro emojis/stickers while Mask links with name is cleanly labeled');
     }
 
+    // 79. shareMediaAsFile (#10234): the file-share experiment reads on only while the switch is on, and the original always runs.
+    {
+        const h = createHarness({ shareMediaAsFile: true });
+        const { ctx, __r, internal } = h;
+        const calls = [];
+        ctx.__d((g, r, id, ia, m) => {
+            m.exports = {
+                getMobileMediaViewerShareExperimentEnabled: () => { calls.push('get'); return false; },
+                useMobileMediaViewerShareExperimentEnabled: () => { calls.push('use'); return false; },
+            };
+        }, 10234, []);
+        const mod = __r(10234);
+        assert.equal(mod.getMobileMediaViewerShareExperimentEnabled(), false, 'off: Discord decides the share sheet');
+        assert.equal(mod.useMobileMediaViewerShareExperimentEnabled(), false, 'off: Discord decides the viewer actions');
+        internal.setSetting('shareMediaAsFile', true);
+        assert.equal(mod.getMobileMediaViewerShareExperimentEnabled(), true, 'on: the share sheet stages the file');
+        assert.equal(mod.useMobileMediaViewerShareExperimentEnabled(), true, 'on: the viewer uses the file share');
+        assert.deepEqual(calls, ['get', 'use', 'get', 'use'], 'the original runs on every call, on or off');
+        ok('shareMediaAsFile (#10234) turns on Discord\'s own file share only while the switch is on');
+    }
+
     console.log(`\nissue regressions OK: ${passed}/${passed} passed`);
     process.exit(0);
 }

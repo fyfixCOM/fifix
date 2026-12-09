@@ -1,6 +1,6 @@
 # Fifix Patches (`v0.1.19`)
 
-Total patches: **203** — target app: `com.discord` (Discord Android `355.10`).
+Total patches: **204** — target app: `com.discord` (Discord Android `355.10`).
 
 > Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; pre-ticked in Morphe, and gated by an in-app confirmation).
 
@@ -168,6 +168,7 @@ Total patches: **203** — target app: `com.discord` (Discord Android `355.10`).
 | `Send silent messages` | Safe | On | Sends messages silently without push notifications (@silent), with a quick toggle option. |
 | `Server info` | Safe | On | Hold a server's icon to see its details, boosts and friends there. Based on ServerInfo by fshin. |
 | `Server member & online count` | Safe | On | Displays live online and total member counts in server menus and headers using GuildMemberCountStore. |
+| `Share media as file` | Client-Only | On | Client-only: Share in the full-screen viewer sends the picture or video itself, not its link. Turns on Discord's own file sharing, which Discord is still testing. Only on this phone. |
 | `Share message as quote` | Safe | On | Adds a Share as quote action to message hold menus to send a formatted quote to any Android app via the system share sheet. |
 | `Shorten repeated characters` | Safe | On | Turns soooooo into sooo and !!!!!! into !!! before sending. Code and links are left alone. |
 | `Show device indicators` | Safe | On | Desktop, mobile, web, console or VR icons next to names, colored by status. |

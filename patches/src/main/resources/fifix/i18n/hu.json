@@ -2393,6 +2393,8 @@
     "Share": "Megosztás",
     "Share as quote": "Megosztás idézetként",
     "Share current activity": "Aktuális tevékenység megosztása",
+    "Share in the full-screen viewer sends the picture or video itself, not its link.": "A teljes képernyős Megosztás magát a képet vagy videót küldi, nem linket.",
+    "Share media as file": "Média megosztása fájlként",
     "Share message as quote": "Üzenetek megosztása idézetként",
     "Shares or copies the currently filtered log entries as text.": "Oszd meg vagy másold szövegként a jelenleg szűrt naplóbejegyzéseket.",
     "Sharp at any size, instead of Discord's small copy.": "Bármekkora méretben éles, a Discord kis másolata helyett.",

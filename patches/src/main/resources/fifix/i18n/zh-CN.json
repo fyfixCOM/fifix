@@ -2355,6 +2355,8 @@
     "Share": "分享",
     "Share as quote": "作为引用分享",
     "Share current activity": "分享当前活动",
+    "Share in the full-screen viewer sends the picture or video itself, not its link.": "在全屏查看中分享时，发送图片或视频本身，而不是链接。",
+    "Share media as file": "以文件形式分享媒体",
     "Share message as quote": "作为引用分享消息",
     "Shares or copies the currently filtered log entries as text.": "将当前筛选出的日志条目以文本形式分享或复制。",
     "Sharp at any size, instead of Discord's small copy.": "任何尺寸都清晰，不再是 Discord 的缩小版。",

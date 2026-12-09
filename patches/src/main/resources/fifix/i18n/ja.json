@@ -2355,6 +2355,8 @@
     "Share": "共有",
     "Share as quote": "引用として共有",
     "Share current activity": "現在のアクティビティを共有",
+    "Share in the full-screen viewer sends the picture or video itself, not its link.": "フルスクリーン表示で共有すると、リンクではなく画像や動画そのものを送ります。",
+    "Share media as file": "メディアをファイルとして共有",
     "Share message as quote": "メッセージを引用として共有",
     "Shares or copies the currently filtered log entries as text.": "現在絞り込んでいるログ項目をテキストとして共有またはコピーします。",
     "Sharp at any size, instead of Discord's small copy.": "Discordの小さな画像ではなく、どのサイズでも鮮明に表示します。",

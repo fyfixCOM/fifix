@@ -185,6 +185,7 @@
     if (features.wordMute) selectModules([1388, 5155, 6362, 9159, 12633, 14561]);
     if (features.lastSeen) selectModules([572, 1388, 12633]);
     if (features.noMosaic) selectModules([15186]);
+    if (features.shareMediaAsFile) selectModules([10234]);
     if (features.silentRead) selectModules([572, 1388, 5155, 5209, 7015, 7874, 10895]);
     if (features.channelNotes) selectModules([5155, 5177, 5209, 1099, 5926, 10895]);
     if (features.readingAnchor) selectModules([5155, 5177, 5209, 1099, 10895, 12633]);
@@ -291,6 +292,7 @@
         wordMute:false, wordMuteList:"", wordMuteMode:"collapse", wordMuteMaxChars:0, wordMuteMaxLines:0, wordMuteOwn:true, wordMuteDms:true,
         lastSeen:false, lastSeenMessages:true, lastSeenTyping:true, lastSeenVoice:true, lastSeenPresence:true,
         noMosaic:false, noMosaicAttachments:true, noMosaicEmbeds:true,
+        shareMediaAsFile:false,
         silentRead:false, silentReadScope:"all", silentReadAckOnSend:true,
         channelNotes:false,
         readingAnchor:false,
@@ -1622,7 +1624,8 @@
         messageLinkPreview:[6019, "LinkIcon"], favoriteChannels:[10183, "StarIcon"], serverEmojiBrowser:[15961, "ChatSmileIcon"],
         localNicknames:[9521, "TagIcon"], betterFolders:[8072, "FolderIcon"], wordMute:[13803, "FiltersHorizontalIcon"], lastSeen:[6032, "ClockIcon"],
         noMosaic:[10735, "ImagesIcon"], silentRead:[7633, "EyeSlashIcon"], channelNotes:[9125, "PaperIcon"], readingAnchor:[10539, "PinIcon"],
-        swipeGuards:[8069, "ChatIcon"], hideReactions:[10409, "ReactionIcon"], unreadDigest:[10996, "BellIcon"], linkSafety:[11224, "ShieldIcon"]};
+        swipeGuards:[8069, "ChatIcon"], hideReactions:[10409, "ReactionIcon"], unreadDigest:[10996, "BellIcon"], linkSafety:[11224, "ShieldIcon"],
+        shareMediaAsFile:[12289, "ShareIcon"]};
     const bcIcons = new Map();
     function bcIcon(id, name, fallback) {
         const slot = id + ":" + name;
@@ -1807,6 +1810,7 @@
         wordMute:["Mute word", "Filter", "Regex mute", "Spoiler mute", "Collapse long message", "Wall of text"],
         lastSeen:["Last seen", "Last active", "Online log", "Activity tracker", "Offline"],
         noMosaic:["Mosaic", "Media grid", "Photo collage", "Gallery", "Attachments", "Stack photos"],
+        shareMediaAsFile:["Share", "Share file", "Send file", "Share picture", "Share video", "Share sheet"],
         silentRead:["Ghost read", "Silent read", "Unread", "Read receipt", "No ack", "Lurk"],
         channelNotes:["Channel note", "Memo", "DM note", "Scratchpad", "Reminder", "Notepad"],
         readingAnchor:["Reading anchor", "Last read", "Resume reading", "Scroll back", "Position", "Bookmark"],
@@ -2341,7 +2345,7 @@
         bypassSlowmode:1, bypassGates:1, viewRaw:1, experiments:1, screenshotRedactor:1, hideMessage:1, saveAttachments:1,
         remindMe:1, sendGuardRail:1, localBookmarks:1, localEdit:1, customThemes:1, iconPacks:1, materialYou:1, cleanLinks:1,
         externalBrowser:1, tenorGifs:1, fixEmbeds:1, typingAvatars:1, typingIndicatorUnlock:1,
-        localNicknames:1, wordMute:1, lastSeen:1, noMosaic:1, silentRead:1};
+        localNicknames:1, wordMute:1, lastSeen:1, noMosaic:1, silentRead:1, shareMediaAsFile:1};
     // Kept out of RISKY_FEATURES on purpose: these send nothing to Discord and never touch the account. The one
     // exception below (pronounTags) reaches PronounDB with a user ID, which is why it says so in its own description.
     const NETWORK_FEATURES = {pronounTags:1, translate:1, translateOutgoing:1, reviewDB:1, tenorGifs:1, fixEmbeds:1};
@@ -2625,6 +2629,7 @@
         toggle("sending", "anonFiles", "Anonymous file names", "Files you send get a random name instead of the one on your phone.");
         withOptions("sending", "compressUploads", "FIFIX_COMPRESSUPLOADS", "Compress big files", "Photos, videos and audio over Discord's file size limit are made smaller to fit as you send them, instead of being refused.", "Compress big files", CompressUploadsSettings);
         withOptions("sending", "quietReplies", "FIFIX_QUIETREPLIES", "Reply without pinging", "Replies start with the ping off, so nobody gets pinged unless you turn it on.", "Reply without pinging", QuietRepliesSettings);
+        toggle("messages", "shareMediaAsFile", "Share media as file", "Share in the full-screen viewer sends the picture or video itself, not its link.");
         toggle("messages", "voiceDownload", "Download voice messages", "A Download button under each voice message saves it to your phone.");
         withOptions("messages", "backgroundMedia", "FIFIX_BACKGROUNDMEDIA", "Keep media playing", "Voice messages and audio keep playing when you leave Discord or turn off the screen, and videos pop out into a small window.", "Keep media playing", BackgroundMediaSettings);
         toggle("messages", "dndBanners", "Banners in Do Not Disturb", "New messages still pop up at the top while you're on Do Not Disturb, without a sound.");
@@ -30021,6 +30026,16 @@
         ].filter(Boolean));
     }
 
+    // ── 108. Share media as file (shareMediaAsFile): turns on Discord's own file share for the full-screen viewer, which
+    // waits behind the Apex experiment MobileMediaViewerShareExperiment (#10234). The original always runs first, because
+    // the use- variant calls React hooks, whose order must not change between renders.
+    function shareMediaAsFileHook(orig, self, args) {
+        const res = orig.apply(self, args);
+        if (!enabled("shareMediaAsFile")) return res;
+        patchHit("shareMediaAsFile");
+        return true;
+    }
+
     // 78. Disable Media Mosaic Grid (noMosaic): prevents multi-photo/video attachments and link previews from
     // collapsing into a cropped mosaic grid (#15186 MosaicMediaType.tsx). Leaves isVisualMedia untouched so images still preview.
     function noMosaicHook(settingKey) {
@@ -31483,6 +31498,7 @@
         wordMute:[[9159, "default"], [14561, "default"], [12633, "default"]],
         lastSeen:[[572, "default"], [12633, "default"]],
         noMosaic:[[15186, "getMosaicMediaTypeForAttachment"], [15186, "getMosaicMediaTypeForUnfurledMediaItem"]],
+        shareMediaAsFile:[[10234, "getMobileMediaViewerShareExperimentEnabled"], [10234, "useMobileMediaViewerShareExperimentEnabled"]],
         silentRead:[[7874, "ack"], [7874, "bulkAck"]],
         channelNotes:[[10895, "default"], [5155, "default"], [1099, "transitionTo"]],
         readingAnchor:[[12633, "default"], [10895, "default"], [1099, "transitionTo"]],
@@ -34099,6 +34115,10 @@
                 if (!features.noMosaic) return exports;
                 exports = hookExport(exports, "getMosaicMediaTypeForAttachment", noMosaicHook("noMosaicAttachments"));
                 return hookExport(exports, "getMosaicMediaTypeForUnfurledMediaItem", noMosaicHook("noMosaicEmbeds"));
+            case 10234:
+                if (!features.shareMediaAsFile) return exports;
+                exports = hookExport(exports, "getMobileMediaViewerShareExperimentEnabled", shareMediaAsFileHook);
+                return hookExport(exports, "useMobileMediaViewerShareExperimentEnabled", shareMediaAsFileHook);
             case 7874:
                 if (!features.silentRead) return exports;
                 if (exports && typeof exports.ack === "function") silentReadOrig.ack = exports.ack.__fifixOrig || exports.ack;
@@ -34808,7 +34828,7 @@
         7874:["silentRead"],
         15481:["copyBios"], 13808:["clickableMentions", "expandBar"],
         14561:["disableStickerAutopreview", "pastelize", "staffTag", "timeoutDuration"], 14603:["noTyping"],
-        15081:["guildLurk"], 15186:["noMosaic"], 15207:["favouriteAnything"], 15751:["listenAlong"], 15872:["mutualGroupDMs"],
+        15081:["guildLurk"], 15186:["noMosaic"], 10234:["shareMediaAsFile"], 15207:["favouriteAnything"], 15751:["listenAlong"], 15872:["mutualGroupDMs"],
         16119:["platformSpoof"], 16161:["fakeDeafen"], 18951:["hiddenChannels"],
         19068:["pauseInvites", "serverInfo"], 19074:["readAll"], 19174:["youBarSettings"],
         5998:["cleanLinks", "linkSafety"], 5999:["cleanLinks", "linkSafety"], 6034:["externalBrowser", "openSpotifyInApp", "linkSafety"], 7653:["openSpotifyInApp", "linkSafety"],

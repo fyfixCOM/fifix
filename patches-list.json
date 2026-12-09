@@ -5550,6 +5550,40 @@
       "options": []
     },
     {
+      "name": "Share media as file",
+      "description": "Client-only: Share in the full-screen viewer sends the picture or video itself, not its link. Turns on Discord's own file sharing, which Discord is still testing. Only on this phone.",
+      "default": true,
+      "category": "Voice & Media",
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "com.discord",
+          "name": "Discord",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#5865F2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "355.10 - Stable",
+              "versionCodes": {
+                "ARM64_V8A": 355010,
+                "ARMEABI_V7A": 355010,
+                "X86_64": 355010,
+                "X86": 355010
+              },
+              "isExperimental": false,
+              "minSdk": 26,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Share message as quote",
       "description": "Adds a Share as quote action to message hold menus to send a formatted quote to any Android app via the system share sheet.",
       "default": true,

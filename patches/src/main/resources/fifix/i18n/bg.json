@@ -2393,6 +2393,8 @@
     "Share": "Споделяне",
     "Share as quote": "Сподели като цитат",
     "Share current activity": "Споделяй текущата активност",
+    "Share in the full-screen viewer sends the picture or video itself, not its link.": "Споделянето на цял екран изпраща картинката или видеото като файл, а не като връзка.",
+    "Share media as file": "Споделяне на мултимедия като файл",
     "Share message as quote": "Сподели съобщения като цитати",
     "Shares or copies the currently filtered log entries as text.": "Споделете или копирайте текущо филтрираните записи от дневника като текст.",
     "Sharp at any size, instead of Discord's small copy.": "Остри във всякакъв размер вместо малкото копие на Discord.",

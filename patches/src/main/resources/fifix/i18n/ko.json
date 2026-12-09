@@ -2355,6 +2355,8 @@
     "Share": "공유",
     "Share as quote": "인용으로 공유",
     "Share current activity": "현재 활동 공유",
+    "Share in the full-screen viewer sends the picture or video itself, not its link.": "전체 화면에서 공유하면 링크가 아닌 이미지나 동영상 자체를 보냅니다.",
+    "Share media as file": "미디어를 파일로 공유",
     "Share message as quote": "메시지를 인용으로 공유",
     "Shares or copies the currently filtered log entries as text.": "현재 필터링된 로그 항목을 텍스트로 공유하거나 복사합니다.",
     "Sharp at any size, instead of Discord's small copy.": "Discord의 작은 사본 대신 어떤 크기에서도 선명합니다.",
