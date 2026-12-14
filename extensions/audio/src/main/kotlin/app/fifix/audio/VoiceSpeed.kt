@@ -26,10 +26,14 @@ object VoiceSpeed {
     private var modified = false
 
     @JvmStatic
-    fun registerVoicePlayer(context: Context?, player: Any?) {
+    fun registerContext(context: Context?) {
         if (context != null) {
             appContext = context.applicationContext ?: context
         }
+    }
+
+    @JvmStatic
+    fun registerVoicePlayer(player: Any?) {
         if (player != null && voicePlayerRef?.get() !== player) {
             voicePlayerRef = WeakReference(player)
         }

@@ -1,3 +1,10 @@
+## [0.1.22](https://github.com/fyfixCOM/fifix/compare/v0.1.21...v0.1.22) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **Discord - Voice note speed & background play (`voicePlayback`):** Fixed an immediate startup crash (`VerifyError`) in Discord 355.10 caused by `AudioPlayerManager` registering `VoiceSpeed` with an overwritten parameter register instead of `Application.onCreate` context and the singleton player field ([#19](https://github.com/fyfixCOM/fifix/issues/19), [#18](https://github.com/fyfixCOM/fifix/issues/18))
+* **Discord - Verification (`verify_methods.py`, `VerifyApk.kt`):** Fixed `verify_methods.py` missing `invoke-*` reference type mismatches and added Android SDK hierarchy assignability checks plus `VoiceSpeed` bytecode guards
+
 ## [0.1.21](https://github.com/fyfixCOM/fifix/compare/v0.1.20...v0.1.21) (2026-12-10)
 
 ### ✨ New Features

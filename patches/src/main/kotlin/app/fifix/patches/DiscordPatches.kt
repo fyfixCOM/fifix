@@ -2228,6 +2228,39 @@ val codecControl = bundledPlugin("codecControl", "Codec & voice quality control"
 
 internal const val VOICE_SPEED = "Lapp/fifix/audio/VoiceSpeed;"
 
+private fun assertParamUnwritten(
+    method: com.android.tools.smali.dexlib2.iface.Method,
+    beforeIndex: Int,
+    paramIndex: Int,
+    label: String
+) {
+    val impl = method.implementation ?: throw PatchException("$label: ${method.definingClass}->${method.name} has no implementation")
+    var totalParamRegs = if (java.lang.reflect.Modifier.isStatic(method.accessFlags)) 0 else 1
+    var paramOffset = -1
+    var cursor = 0
+    if (!java.lang.reflect.Modifier.isStatic(method.accessFlags)) {
+        if (paramIndex == 0) paramOffset = 0
+        cursor = 1
+    }
+    for (type in method.parameterTypes) {
+        if (cursor == paramIndex && paramOffset < 0) paramOffset = cursor
+        val width = if (type.toString() == "J" || type.toString() == "D") 2 else 1
+        cursor += width
+        totalParamRegs += width
+    }
+    if (paramOffset < 0) throw PatchException("$label: invalid parameter index p$paramIndex")
+    val targetReg = impl.registerCount - totalParamRegs + paramOffset
+    val code = impl.instructions.toList()
+    for (i in 0 until minOf(beforeIndex, code.size)) {
+        val ins = code[i]
+        if (!ins.opcode.setsRegister()) continue
+        val written = (ins as? OneRegisterInstruction)?.registerA ?: continue
+        if (written == targetReg) {
+            throw PatchException("$label: ${method.definingClass}->${method.name} overwrites p$paramIndex (v$targetReg) at instruction $i (${ins.opcode})")
+        }
+    }
+}
+
 private fun injectVoiceSpeed(
     method: app.morphe.patcher.util.proxy.mutableTypes.MutableMethod,
     exoField: String,
@@ -2244,6 +2277,7 @@ private fun injectVoiceSpeed(
     val retIndex = code.lastIndex
     if (retIndex < 0 || code[retIndex].opcode != Opcode.RETURN_VOID)
         throw PatchException("${method.definingClass}->${method.name} does not end with return-void")
+    assertParamUnwritten(method, retIndex, 0, "injectVoiceSpeed")
     requireUnpatched(method, VOICE_SPEED)
     method.addInstructions(retIndex, """
         move-object/from16 v0, p0
@@ -2277,6 +2311,16 @@ val voicePlayback = bytecodePatch(
     execute {
         additionalSelections += "voicePlayback"
 
+        insertAfterAppInit(
+            Fingerprint(
+                definingClass = "Lcom/discord/MainApplication;",
+                name = "onCreate",
+                returnType = "V",
+                parameters = listOf()
+            ).method,
+            "invoke-static {p0}, $VOICE_SPEED->registerContext(Landroid/content/Context;)V"
+        )
+
         val setRate = Fingerprint(
             definingClass = "Lcom/brentvatne/exoplayer/ReactExoplayerViewManager;",
             name = "setRate"
@@ -2306,26 +2350,19 @@ val voicePlayback = bytecodePatch(
         ).method
         val initInsns = audioInit.implementation?.instructions?.toList()
             ?: throw PatchException("AudioPlayerManager init has no implementation")
-        val audioFieldRef = initInsns.firstNotNullOfOrNull { ins ->
-            if (ins.opcode != Opcode.SPUT_OBJECT) return@firstNotNullOfOrNull null
+        val sputIdx = initInsns.indexOfFirst { ins ->
+            if (ins.opcode != Opcode.SPUT_OBJECT) return@indexOfFirst false
             val ref = (ins as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference
-                as? com.android.tools.smali.dexlib2.iface.reference.FieldReference ?: return@firstNotNullOfOrNull null
-            if (ref.definingClass == audioInit.definingClass && ref.type.startsWith("L")) ref else null
-        } ?: throw PatchException("AudioPlayerManager player field missing")
-        val initRet = initInsns.lastIndex
-        if (initRet < 0 || initInsns[initRet].opcode != Opcode.RETURN_VOID)
-            throw PatchException("AudioPlayerManager init does not end with return-void")
-        val initParamRegs = (if (java.lang.reflect.Modifier.isStatic(audioInit.accessFlags)) 0 else 1) + 1
-        if ((audioInit.implementation?.registerCount ?: 0) - initParamRegs < 2)
-            throw PatchException("AudioPlayerManager init needs 2 local registers")
+                as? com.android.tools.smali.dexlib2.iface.reference.FieldReference ?: return@indexOfFirst false
+            ref.definingClass == audioInit.definingClass && ref.type.startsWith("L")
+        }
+        if (sputIdx < 0) throw PatchException("AudioPlayerManager player field missing")
+        val playerReg = (initInsns[sputIdx] as OneRegisterInstruction).registerA
         requireUnpatched(audioInit, VOICE_SPEED)
-        val ctxParam = if (java.lang.reflect.Modifier.isStatic(audioInit.accessFlags)) "p0" else "p1"
-        val audioFieldStr = "${audioFieldRef.definingClass}->${audioFieldRef.name}:${audioFieldRef.type}"
-        audioInit.addInstructions(initRet, """
-            move-object/from16 v0, $ctxParam
-            sget-object v1, $audioFieldStr
-            invoke-static {v0, v1}, $VOICE_SPEED->registerVoicePlayer(Landroid/content/Context;Ljava/lang/Object;)V
-        """.trimIndent())
+        audioInit.addInstructions(
+            sputIdx + 1,
+            "invoke-static/range {v$playerReg .. v$playerReg}, $VOICE_SPEED->registerVoicePlayer(Ljava/lang/Object;)V"
+        )
 
         val playMatch = Fingerprint(
             returnType = "V",
