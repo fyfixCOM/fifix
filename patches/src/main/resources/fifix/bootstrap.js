@@ -202,7 +202,7 @@
     if (features.messageRequests) selectModules([1388, 5155, 7030, 7031, 10987]);
     if (features.pollTools) selectModules([5155, 5209, 8861, 10895, 12633, 13539]);
     if (features.codecControl) selectModules([6100, 6147, 16849]);
-    const revision = "0.1.23";
+    const revision = "0.1.24";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
     // The exact Discord build these patches were compiled for (DiscordPatches.kt versionCode). Diagnostics compare it
