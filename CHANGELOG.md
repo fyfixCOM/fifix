@@ -6,7 +6,7 @@
 
 ### 🐛 Bug Fixes
 
-* **Discord - Session keeper (`bootstrap.js`):** Fixed minimizing Discord being able to sign you out: a gateway close that arrives shaped like auth failure (code 4004) while the app is in the background is now held, the token is re-checked with GET /users/@me when the app returns, and the logout only runs if Discord really refuses the token. A token that still answers is dropped and the socket reconnects as itself; a real refusal (password change, sign-out everywhere) still signs you out ([#22](https://github.com/fyfixCOM/fifix/issues/22))
+* **Discord - Session keeper (`bootstrap.js`):** Fixed minimizing Discord being able to sign you out: a gateway close that arrives shaped like auth failure (code 4004) while the app is in the background is now held, the token is re-checked with GET `/users/@me` when the app returns, and the logout only runs if Discord really refuses the token. A token that still answers is dropped and the socket reconnects as itself; a real refusal (password change, sign-out everywhere) still signs you out ([#22](https://github.com/fyfixCOM/fifix/issues/22))
 
 ### 🔧 Improvements
 
